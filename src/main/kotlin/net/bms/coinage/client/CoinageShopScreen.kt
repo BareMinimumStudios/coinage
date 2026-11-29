@@ -1,6 +1,7 @@
 package net.bms.coinage.client
 
 import net.bms.coinage.ShopEditorData
+import net.bms.coinage.ShopTrade
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -12,6 +13,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.Slot
+import net.minecraft.world.item.ItemStack
 
 internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: Component) :
     ContainerScreen(menu, inventory, title) {
@@ -25,11 +27,18 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private lateinit var earlier: Button
     private lateinit var later: Button
     private var activityPage = 0
+    private val ownerView get() = ShopEditorData.isStockView(menu.slots[53].item)
+    private lateinit var manage: Button
+    private lateinit var previousOffers: Button
+    private lateinit var nextOffers: Button
+    private var offerRows = emptyList<OfferRow>()
 
-    private val activityOpen get() = ShopEditorData.isActivityOpen(menu.slots[51].item)
+    private val activityOpen get() = !ownerView && ShopEditorData.isActivityOpen(menu.slots[51].item)
     private val selected get() = menu.slots[36].item
-    private val ordering get() = !activityOpen && !selected.isEmpty
+    private val ordering get() = !ownerView && !activityOpen && !selected.isEmpty
     private val paneOpen get() = ordering || activityOpen
+    private val browsing get() = !ownerView && !paneOpen
+    private val pawn get() = ShopEditorData.isPawnShop(menu.slots[53].item)
     private val activityCount get() = (36..44).count { !menu.slots[it].item.isEmpty }
         .takeIf { !menu.slots[36].item.isEmpty } ?: 0
     private val lastActivityPage get() = ((activityCount - 1).coerceAtLeast(0)) / 3
@@ -48,6 +57,14 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         history = button("gui.coinage.recent_activity", 8, 126, 79, 12) { click(51) }
         edit = button("gui.coinage.edit_offers", 90, 126, 78, 12) {
             Minecraft.getInstance().setScreen(ShopEditScreen(this))
+        }
+        manage = button("gui.coinage.shop_manage", 90, 126, 78, 12) { click(47) }
+        previousOffers = button("gui.coinage.recent_later", 8, 108, 23, 16) { click(46) }
+        nextOffers = button("gui.coinage.recent_earlier", 145, 108, 23, 16) { click(52) }
+        previousOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.previous_shop_page")))
+        nextOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.next_shop_page")))
+        offerRows = (0 until ShopTrade.OFFERS_PER_PAGE).map { index ->
+            addRenderableWidget(OfferRow(index, leftPos + 8, topPos + 18 + index * 28))
         }
         earlier = button("gui.coinage.recent_earlier", 150, 39, 18, 13) { moveActivityPage(1) }
         later = button("gui.coinage.recent_later", 129, 39, 18, 13) { moveActivityPage(-1) }
@@ -83,6 +100,11 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     private fun refreshButtons() {
         val open = ordering
+        for (row in offerRows) row.refresh()
+        previousOffers.visible = browsing
+        nextOffers.visible = browsing
+        previousOffers.active = !menu.slots[46].item.isEmpty
+        nextOffers.active = !menu.slots[52].item.isEmpty
         for (button in listOf(one, stack, maximum, confirm, back)) button.visible = open
         val order = menu.slots[42].item
         val selectedSlot = ShopEditorData.previewQuantitySlot(order)
@@ -94,9 +116,12 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             "gui.coinage.order_summary", ShopEditorData.previewUnits(order), ShopEditorData.previewTotal(order))))
         confirm.message = Component.translatable(if (ShopEditorData.isPawnShop(menu.slots[53].item))
             "gui.coinage.confirm_sale_short" else "gui.coinage.confirm_purchase_short").withStyle(ChatFormatting.GREEN)
-        history.visible = canManage
-        history.message = Component.translatable(if (activityOpen) "gui.coinage.close_activity_short" else "gui.coinage.recent_activity")
-        edit.visible = canManage && ShopClient.available()
+        history.visible = canManage && !ownerView && !ordering
+        history.message = Component.translatable(if (activityOpen) "gui.coinage.back_to_offers" else "gui.coinage.recent_activity")
+        manage.visible = canManage && (ownerView || !ordering)
+        manage.setX(leftPos + if (ownerView) 8 else 90)
+        manage.message = Component.translatable(if (ownerView) "gui.coinage.back_to_offers" else "gui.coinage.shop_manage")
+        edit.visible = ownerView && ShopClient.available()
         activityPage = if (activityOpen) activityPage.coerceAtMost(lastActivityPage) else 0
         earlier.visible = activityOpen && lastActivityPage > 0
         later.visible = earlier.visible
@@ -105,9 +130,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     private fun showSlot(x: Int, y: Int): Boolean {
-        if (y == 108 && x == 116) return false
-        if (y == 90) return false
-        return !paneOpen || y !in 36..72
+        if (y == 18 || y == 90) return false
+        if (y == 108) return ownerView && x != 116
+        return y !in 36..72 || ownerView
     }
 
     override fun isHovering(x: Int, y: Int, width: Int, height: Int, mouseX: Double, mouseY: Double): Boolean =
@@ -118,7 +143,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     override fun renderLabels(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
-        graphics.drawString(font, font.plainSubstrByWidth(title.string, 160), 8, 6, INK)
+        val heading = if (ownerView) Component.translatable("gui.coinage.shop_stock_view") else title
+        graphics.drawString(font, font.plainSubstrByWidth(heading.string, 160), 8, 6, INK)
         if (!canManage) graphics.drawString(font, playerInventoryTitle, 8, 128, MUTED)
     }
 
@@ -127,7 +153,16 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         val top = topPos
         graphics.fill(left, top, left + imageWidth, top + imageHeight, 0xFF2D221E.toInt())
         graphics.fill(left, top, left + imageWidth, top + 2, 0xFFD7A257.toInt())
-        graphics.fill(left + 5, top + 17, left + 171, top + 35, 0xFF48332A.toInt())
+        if (ownerView) {
+            graphics.fill(left + 5, top + 17, left + 171, top + 35, 0xFF48332A.toInt())
+            graphics.drawString(font, Component.translatable("gui.coinage.shop_restock_hint"), left + 8, top + 22, MUTED)
+        } else if (browsing) {
+            val page = menu.slots[48].item.hoverName
+            graphics.drawString(font, page, left + (imageWidth - font.width(page)) / 2, top + 112, MUTED)
+            if (menu.slots[0].item.isEmpty) {
+                graphics.drawString(font, Component.translatable("gui.coinage.shop_no_offers"), left + 8, top + 28, MUTED)
+            }
+        }
         for (slot in menu.slots) {
             if (!showSlot(slot.x, slot.y)) continue
             val x = left + slot.x
@@ -144,14 +179,16 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             val quote = menu.slots[42].item
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)
+            val notice = menu.slots[43].item.takeUnless(ItemStack::isEmpty)?.hoverName
             val summary = when {
+                notice != null -> notice
                 quote.isEmpty -> Component.translatable("gui.coinage.order_choose_quantity")
                 else -> Component.translatable("gui.coinage.order_summary", units, total).let {
                     if (font.width(it) <= 157) it else Component.translatable("gui.coinage.order_short_total", total)
                 }
             }
             graphics.drawString(font, font.plainSubstrByWidth(summary.string, 157), left + 8, top + 78,
-                if (quote.isEmpty) MUTED else GOLD)
+                notice?.style?.color?.let { it.value or 0xFF000000.toInt() } ?: if (quote.isEmpty) MUTED else GOLD)
         } else if (activityOpen) {
             graphics.drawString(font, Component.translatable("gui.coinage.recent_activity"), left + 8, top + 42, GOLD)
             if (activityCount == 0) {
@@ -175,11 +212,60 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun renderTooltip(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         super.renderTooltip(graphics, mouseX, mouseY)
+        if (browsing && menu.carried.isEmpty) {
+            val offer = offerRows.firstOrNull { row ->
+                row.visible && mouseX in row.x until (row.x + row.width) && mouseY in row.y until (row.y + row.height)
+            }?.offer
+            if (offer != null) graphics.renderTooltip(font, offer, mouseX, mouseY)
+        }
         if (!activityOpen || !menu.carried.isEmpty || mouseX !in (leftPos + 7)..(leftPos + 168)) return
         val y = mouseY - topPos - 54
         if (y !in 0 until 51) return
         val receipt = receiptAt(y / 17) ?: return
         graphics.renderTooltip(font, receipt, mouseX, mouseY)
+    }
+
+    private inner class OfferRow(private val index: Int, x: Int, y: Int) :
+        Button(x, y, 160, 26, Component.empty(), { click(index) }, DEFAULT_NARRATION) {
+        val offer get() = menu.slots[index].item
+
+        fun refresh() {
+            visible = browsing && !offer.isEmpty
+            if (visible) message = Component.translatable("gui.coinage.offer_row_narration", offer.hoverName,
+                price(offer), availability(offer))
+        }
+
+        private fun price(stack: ItemStack): Component =
+            Component.translatable("gui.coinage.offer_row_price", ShopEditorData.offerPrice(stack))
+
+        private fun availability(stack: ItemStack): Component {
+            val units = ShopEditorData.availableUnits(stack)
+            val key = when {
+                units == ShopTrade.UNLIMITED -> if (pawn) "gui.coinage.pawn_unlimited" else "gui.coinage.stock_unlimited"
+                units == 0 -> if (pawn) "gui.coinage.pawn_unavailable" else "gui.coinage.stock_sold_out"
+                pawn -> "gui.coinage.pawn_accepting"
+                else -> "gui.coinage.stock_available"
+            }
+            return Component.translatable(key, units)
+        }
+
+        override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+            val stack = offer
+            if (stack.isEmpty) return
+            val highlight = isHoveredOrFocused
+            val available = ShopEditorData.availableUnits(stack)
+            graphics.fill(x, y, x + width, y + height, if (highlight) 0xFFD7A257.toInt() else 0xFF5B4237.toInt())
+            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1,
+                if (highlight) 0xFF513A2E.toInt() else 0xFF3A2B24.toInt())
+            graphics.renderItem(stack, x + 4, y + 5)
+            val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
+            val fullPrice = price(stack).string
+            val amount = if (font.width(fullPrice) <= 69) fullPrice
+                else Component.translatable("gui.coinage.offer_price_tooltip").string
+            graphics.drawString(font, font.plainSubstrByWidth(name.string, 132 - font.width(amount)), x + 24, y + 4, INK)
+            graphics.drawString(font, amount, x + width - 4 - font.width(amount), y + 4, GOLD)
+            graphics.drawString(font, availability(stack), x + 24, y + 15, if (available == 0) 0xFFFF8A80.toInt() else MUTED)
+        }
     }
 
     companion object {

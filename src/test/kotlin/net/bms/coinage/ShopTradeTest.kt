@@ -92,6 +92,34 @@ class ShopTradeTest {
         assertEquals(39, ShopEditorData.previewQuantitySlot(quote))
     }
 
+    @Test
+    fun `availability counts complete bundles and limits buyback by funds and storage`() {
+        val stock = SimpleContainer(1)
+        val offer = ShopOffer(0, 25, ItemStack(Items.WHEAT, 8))
+        stock.setItem(0, ItemStack(Items.WHEAT, 51))
+        assertEquals(48, ShopTrade.availableUnits(stock, 0, offer, 25, pawn = false, unlimited = false))
+        assertEquals(8, ShopTrade.availableUnits(stock, 100, offer, 25, pawn = true, unlimited = false))
+        assertEquals(0, ShopTrade.availableUnits(stock, 24, offer, 25, pawn = true, unlimited = false))
+        assertEquals(ShopTrade.UNLIMITED, ShopTrade.availableUnits(stock, 0, offer, 25, pawn = true, unlimited = true))
+    }
+
+    @Test
+    fun `rejections distinguish missing stock and funds from capacity problems`() {
+        val inventory = SimpleContainer(36)
+        val stock = SimpleContainer(1)
+        val offer = ShopOffer(0, 25, ItemStack(Items.WHEAT, 8))
+        fun reason(balance: Long, stored: Long, pawn: Boolean): ShopTrade.Failure =
+            (ShopTrade.evaluate(inventory, stock, balance, stored, offer, 25, 1, pawn, false) as ShopTrade.Rejected).reason
+        assertEquals(ShopTrade.Failure.PLAYER_FUNDS, reason(24, 0, false))
+        assertEquals(ShopTrade.Failure.SOLD_OUT, reason(25, 0, false))
+        assertEquals(ShopTrade.Failure.SHOP_FUNDS, reason(0, 24, true))
+        assertEquals(ShopTrade.Failure.PLAYER_ITEMS, reason(0, 25, true))
+        inventory.setItem(0, ItemStack(Items.WHEAT, 8))
+        stock.setItem(0, ItemStack(Items.DIRT, 64))
+        assertEquals(ShopTrade.Failure.SHOP_STORAGE, reason(0, 25, true))
+        assertEquals(8, inventory.getItem(0).count)
+    }
+
     companion object {
         @BeforeAll
         @JvmStatic

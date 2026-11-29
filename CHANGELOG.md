@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Shop price previews show the base price, current price, and time until the shared market resets.
 - Buy or sell in bulk from the dedicated shop screen with a visible order total before confirming. Shop owners can inspect their last nine completed trades.
+- Customer offer lists show current prices and availability. Shop owners restock in a separate Manage view, and rejected orders explain what needs to change.
 
 ### Changed
 

@@ -8,12 +8,13 @@ import net.minecraft.world.item.component.CustomData
 internal object ShopEditorData {
     private fun data(stack: ItemStack) = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
 
-    fun markMenu(stack: ItemStack, canManage: Boolean, next: Int, pawnShop: Boolean) {
+    fun markMenu(stack: ItemStack, canManage: Boolean, next: Int, pawnShop: Boolean, stockView: Boolean) {
         val tag = CompoundTag()
         tag.putBoolean("coinage_shop", true)
         tag.putBoolean("coinage_manage", canManage)
         tag.putInt("coinage_next_offer", next)
         if (pawnShop) tag.putBoolean("coinage_pawn_shop", true)
+        if (stockView) tag.putBoolean("coinage_stock_view", true)
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
 
@@ -29,10 +30,11 @@ internal object ShopEditorData {
     fun previewQuantitySlot(stack: ItemStack): Int = data(stack).getIntOr("coinage_quantity_slot", 0)
     fun previewTotal(stack: ItemStack): Long = data(stack).getLongOr("coinage_total", 0)
 
-    fun markOffer(stack: ItemStack, number: Int, price: Long) {
+    fun markOffer(stack: ItemStack, number: Int, price: Long, available: Int) {
         val tag = data(stack)
         tag.putInt("coinage_offer_number", number)
         tag.putLong("coinage_offer_price", price)
+        tag.putInt("coinage_available", available)
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
 
@@ -49,8 +51,10 @@ internal object ShopEditorData {
     fun canManage(stack: ItemStack): Boolean = data(stack).let {
         it.getBooleanOr("coinage_shop", false) && it.getBooleanOr("coinage_manage", false)
     }
+    fun isStockView(stack: ItemStack): Boolean = data(stack).getBooleanOr("coinage_stock_view", false)
     fun isPawnShop(stack: ItemStack): Boolean = data(stack).contains("coinage_pawn_shop")
     fun nextOffer(stack: ItemStack): Int = data(stack).getIntOr("coinage_next_offer", 1).coerceAtLeast(1)
     fun offerNumber(stack: ItemStack): Int = data(stack).getIntOr("coinage_offer_number", 0)
+    fun availableUnits(stack: ItemStack): Int = data(stack).getIntOr("coinage_available", 0)
     fun offerPrice(stack: ItemStack): Long = data(stack).getLongOr("coinage_offer_price", 0)
 }

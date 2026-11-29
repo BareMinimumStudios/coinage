@@ -13,48 +13,82 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     private var selected: ShopOffer? = null
     private var quote: Quote? = null
     private var activityOpen = false
+    private var notice: Component? = null
 
     private data class Quote(val batches: Int, val unitPrice: Long, val quantitySlot: Int)
 
     fun select(offer: ShopOffer, price: Long) {
         activityOpen = false
+        notice = null
         selected = offer
         quote = Quote(1, price, 38)
     }
 
-    fun click(slot: Int, player: ServerPlayer, canManage: Boolean): Boolean {
+    fun click(slot: Int, player: ServerPlayer, canManage: Boolean) {
         if (slot == 51 && canManage) {
             activityOpen = !activityOpen
             selected = null
             quote = null
-            return true
+            notice = null
+            return
         }
-        val offer = selected ?: return true
-        if (!shop.hasOffer(offer)) {
+        val offer = selected ?: return
+        if (slot == 44) {
             selected = null
             quote = null
-            return false
+            notice = null
+            return
+        }
+        if (slot == 42) {
+            val order = quote ?: return
+            quote = null
+            val reason = shop.trade(player, offer, order.batches, order.unitPrice)
+            if (reason == null) {
+                notice = Component.translatable("gui.coinage.order_complete").withStyle(ChatFormatting.GREEN)
+            } else showFailure(reason)
+            return
+        }
+        if (slot !in 38..40) return
+        if (!shop.hasOffer(offer)) {
+            quote = null
+            showFailure(ShopTrade.Failure.OFFER_CHANGED)
+            return
         }
         val current = shop.quote(offer, shop.market(player))
-        when (slot) {
-            38 -> quote = Quote(1, current, slot)
-            39 -> quote = Quote(offer.stack.maxStackSize / offer.stack.count, current, slot)
-            40 -> {
-                val max = shop.maxBatches(player, offer, current)
-                quote = if (max > 0) Quote(max, current, slot) else null
-                return max > 0
-            }
-            42 -> {
-                val order = quote ?: return false
-                quote = null
-                return shop.trade(player, offer, order.batches, order.unitPrice)
-            }
-            44 -> {
-                selected = null
-                quote = null
-            }
+        val batches = when (slot) {
+            38 -> 1
+            39 -> offer.stack.maxStackSize / offer.stack.count
+            else -> shop.maxBatches(player, offer, current)
         }
+        val result = shop.evaluate(player, offer, current, maxOf(1, batches))
+        if (result is ShopTrade.Rejected) {
+            quote = null
+            showFailure(result.reason)
+            return
+        }
+        if (batches == 0) return
+        notice = null
+        quote = Quote(batches, current, slot)
+    }
+
+    fun rejectStaleOrder(player: ServerPlayer): Boolean {
+        val offer = selected ?: return false
+        if (activityOpen) return false
+        val order = quote
+        val reason = when {
+            !shop.hasOffer(offer) -> ShopTrade.Failure.OFFER_CHANGED
+            order == null -> null
+            shop.quote(offer, shop.market(player)) != order.unitPrice -> ShopTrade.Failure.PRICE_CHANGED
+            else -> (shop.evaluate(player, offer, order.unitPrice, order.batches) as? ShopTrade.Rejected)?.reason
+        }
+        quote = null
+        if (reason != null) showFailure(reason)
+        else notice = Component.translatable("gui.coinage.trade_order_changed").withStyle(ChatFormatting.RED)
         return true
+    }
+
+    private fun showFailure(reason: ShopTrade.Failure) {
+        notice = Component.translatable("gui.coinage.trade_" + reason.key).withStyle(ChatFormatting.RED)
     }
 
     fun render(canManage: Boolean) {
@@ -76,12 +110,15 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             if (entries.isEmpty()) display.setItem(40, control(ItemStack(Items.PAPER), "gui.coinage.no_activity"))
             return
         }
-        val offer = selected?.takeIf(shop::hasOffer) ?: return
+        val offer = selected ?: return
         display.setItem(36, offer.stack.copy())
         display.setItem(38, control(ItemStack(Items.PAPER), "gui.coinage.quantity_one"))
         display.setItem(39, control(ItemStack(Items.CHEST), "gui.coinage.quantity_stack"))
         display.setItem(40, control(ItemStack(Items.HOPPER), "gui.coinage.quantity_max"))
         display.setItem(44, control(ItemStack(Items.BARRIER), "gui.coinage.cancel_order"))
+        notice?.let { message ->
+            display.setItem(43, ItemStack(Items.PAPER).apply { set(DataComponents.CUSTOM_NAME, message) })
+        }
         val order = quote ?: return
         val total = ShopTrade.total(order.unitPrice, order.batches) ?: return
         val units = offer.stack.count * order.batches

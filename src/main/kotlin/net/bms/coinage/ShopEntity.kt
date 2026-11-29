@@ -42,7 +42,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     private var cachedNextOfferNumber = 1
     internal var revision = 0L
         private set
-    internal val pageCount: Int get() = maxOf(1, ((offers.size.toLong() + 8) / 9).toInt())
+    internal val pageCount: Int get() = maxOf(1, ((offers.size.toLong() + ShopTrade.OFFERS_PER_PAGE - 1) / ShopTrade.OFFERS_PER_PAGE).toInt())
     val stock = ShopStock(this)
 
     private var displayItems: List<ItemStack> = emptyList()
@@ -98,8 +98,8 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     internal fun pageOffers(page: Int): List<ShopOffer> {
         val entries = orderedOffers()
-        val start = page.coerceIn(0, pageCount - 1) * 9
-        return entries.subList(start, minOf(start + 9, entries.size)).toList()
+        val start = page.coerceIn(0, pageCount - 1) * ShopTrade.OFFERS_PER_PAGE
+        return entries.subList(start, minOf(start + ShopTrade.OFFERS_PER_PAGE, entries.size)).toList()
     }
 
     private fun loadOffer(offer: ShopOffer) {
@@ -220,30 +220,38 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     internal fun hasOffer(offer: ShopOffer): Boolean = offers[offer.number] === offer
 
+    internal fun availability(offer: ShopOffer, unitPrice: Long): Int =
+        ShopTrade.availableUnits(stock, storedCoins, offer, unitPrice, shopBlock.pawn, shopBlock.unlimited)
+
     internal fun maxBatches(player: ServerPlayer, offer: ShopOffer, unitPrice: Long): Int {
         if (!hasOffer(offer)) return 0
         val balance = PurseLedger.get(player.server).balance(player.uuid)
         val max = minOf(ShopTrade.MAX_BATCHES.toLong(), Long.MAX_VALUE / unitPrice).toInt()
         for (batches in max downTo 1) {
-            if (plan(player, offer, unitPrice, batches, balance) != null) return batches
+            if (evaluate(player, offer, unitPrice, batches, balance) is ShopTrade.Plan) return batches
         }
         return 0
     }
 
-    private fun plan(player: ServerPlayer, offer: ShopOffer, unitPrice: Long, batches: Int, balance: Long): ShopTrade.Plan? =
-        ShopTrade.plan(player.inventory, stock, balance, storedCoins, offer, unitPrice, batches, shopBlock.pawn, shopBlock.unlimited)
+    internal fun evaluate(player: ServerPlayer, offer: ShopOffer, unitPrice: Long, batches: Int): ShopTrade.Result =
+        evaluate(player, offer, unitPrice, batches, PurseLedger.get(player.server).balance(player.uuid))
+
+    private fun evaluate(player: ServerPlayer, offer: ShopOffer, unitPrice: Long, batches: Int, balance: Long): ShopTrade.Result =
+        ShopTrade.evaluate(player.inventory, stock, balance, storedCoins, offer, unitPrice, batches, shopBlock.pawn, shopBlock.unlimited)
 
     fun trade(player: ServerPlayer, offer: Int): Boolean =
-        offers[offer]?.let { trade(player, it, 1) } ?: false
+        offers[offer]?.let { trade(player, it, 1) == null } ?: false
 
-    internal fun trade(player: ServerPlayer, offer: ShopOffer, batches: Int, quotedPrice: Long? = null): Boolean {
-        if (!hasOffer(offer)) return false
+    internal fun trade(player: ServerPlayer, offer: ShopOffer, batches: Int, quotedPrice: Long? = null): ShopTrade.Failure? {
+        if (!hasOffer(offer)) return ShopTrade.Failure.OFFER_CHANGED
         val market = market(player)
         val price = quote(offer, market)
-        if (quotedPrice != null && price != quotedPrice) return false
-        val total = ShopTrade.total(price, batches) ?: return false
+        if (quotedPrice != null && price != quotedPrice) return ShopTrade.Failure.PRICE_CHANGED
+        val total = ShopTrade.total(price, batches) ?: return ShopTrade.Failure.ORDER_LIMIT
         val ledger = PurseLedger.get(player.server)
-        val plan = plan(player, offer, price, batches, ledger.balance(player.uuid)) ?: return false
+        val result = evaluate(player, offer, price, batches, ledger.balance(player.uuid))
+        if (result is ShopTrade.Rejected) return result.reason
+        val plan = result as ShopTrade.Plan
         plan.apply(player.inventory, stock)
         ledger.setBalance(player.uuid, plan.balance)
         storedCoins = plan.storedCoins
@@ -256,7 +264,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
             ledger.setDirty()
         }
         player.containerMenu.broadcastChanges()
-        return true
+        return null
     }
 
     override fun getDisplayName(): Component =

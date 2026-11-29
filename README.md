@@ -54,9 +54,9 @@ Run `/coinage autocollect toggle` to change your preference, or use `/coinage au
 
 ## Shops and server settings
 
-Stock a shop with goods to sell. Fund a pawn shop to buy goods from players. Use **Edit Offers** in a shop you manage to set templates and prices. The automation toggle controls whether item transfer systems may access the shop's stock. It starts disabled.
+The customer view lists each offer’s item count, current price, and available stock or buyback capacity. Hover an offer to compare its base price with the live market price and see the reset timer. Select an offer to review the quantity and total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
 
-Hover over a shop offer to compare its base and current prices and see when the shared market resets. Click the offer, choose one offer, up to one item stack, or the maximum available (up to 64 offers), and review the item count and total before selecting **Buy** or **Sell**. Shop owners can open **Recent Trades** to see their shop’s last nine completed orders.
+Shop owners can open **Manage** to restock goods, fund a pawn shop, collect proceeds, toggle automation, or open **Edit Offers**. The automation toggle starts disabled. **Recent Trades** shows the shop’s last nine completed orders.
 
 Server settings use Fzzy Config under `config/coinage/`. Client settings include purse button visibility, HUD position, and balance notifications. Open **Purse button position** in Coinage's client settings to move the button in inventory, Creative, merchant, and pawn shop screens.
 
