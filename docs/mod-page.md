@@ -31,6 +31,16 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 
 Server owners can configure the economy through Fzzy Config and use datapacks to customize merchant offers and coin drops.
 
+## Screenshots
+
+![Player shop showing coin prices and stock](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.png)
+
+![Bulk order showing the item count and coin total](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.png)
+
+![Easy NPC trade showing a shared market price and the gold scrollbar](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.png)
+
+[See all six in-game screenshots](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots).
+
 ## Installation
 
 For **Coinage 0.1.2**, see the [release notes](https://github.com/BareMinimumStudios/coinage/blob/main/CHANGELOG.md#012---2026-11-29). Install the matching Coinage build and its dependencies on the server and each modded client. Use **Java 21** for Minecraft **1.21.1** or **Java 25** for **26.3**.

@@ -11,6 +11,16 @@ By pokesmells and Bare Minimum Studios.
 - Buy and sell through player shops, pawn shops, and configurable merchant offers.
 - Enable shared supply-and-demand pricing and optional Easy NPC integration on your server.
 
+## Screenshots
+
+![Player shop showing coin prices and stock](docs/screenshots/01-player-shop.png)
+
+![Bulk order showing the item count and coin total](docs/screenshots/03-bulk-order.png)
+
+![Easy NPC trade showing a shared market price and the gold scrollbar](docs/screenshots/06-easynpc-trading.png)
+
+[See all six in-game screenshots](docs/screenshots/).
+
 ## Install
 
 The current release is **0.1.2**. See the [changelog](CHANGELOG.md#012---2026-11-29) for the shop and trading updates.
