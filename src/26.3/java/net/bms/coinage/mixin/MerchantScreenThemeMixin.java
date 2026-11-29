@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MerchantScreen.class)
 abstract class MerchantScreenThemeMixin {
+    @Shadow @Final private static Identifier SCROLLER_DISABLED_SPRITE;
     @Shadow private int shopItem;
     @Shadow private int scrollOff;
 
@@ -24,6 +26,12 @@ abstract class MerchantScreenThemeMixin {
                                    int width, int height, int atlasWidth, int atlasHeight) {
         MerchantTheme.background(graphics, ((MerchantScreen) (Object) this).getMenu(),
             x, y, width, height, shopItem, scrollOff);
+    }
+
+    @Redirect(method = "extractScroller", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private void coinage$merchantThumb(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
+        MerchantTheme.scrollbarThumb(graphics, x, y, width, height, !SCROLLER_DISABLED_SPRITE.equals(sprite));
     }
 
     @ModifyArg(method = "extractLabels", at = @At(value = "INVOKE",

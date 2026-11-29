@@ -45,6 +45,19 @@ internal object MerchantTheme {
     }
 
     @JvmStatic
+    fun scrollbarThumb(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int, height: Int, enabled: Boolean) {
+        val face = if (enabled) ShopTheme.BRASS else finish.rail
+        val edge = if (enabled) ShopTheme.GOLD_EDGE else finish.grain
+        ShopTheme.bevel(graphics, x, y, x + width, y + height, face, edge, ShopTheme.WOOD_DARK)
+        val grip = y + height / 2
+        for (offset in -3..3 step 3) {
+            val line = grip + offset
+            graphics.fill(x + 1, line, x + width - 1, line + 1, ShopTheme.WOOD_DARK)
+            graphics.fill(x + 1, line + 1, x + width - 1, line + 2, edge)
+        }
+    }
+
+    @JvmStatic
     fun highlightOffer(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int, height: Int) {
         ShopTheme.bevel(graphics, x, y, x + width, y + height,
             ShopTheme.HOVER, ShopTheme.GOLD_EDGE, ShopTheme.WOOD_DARK)

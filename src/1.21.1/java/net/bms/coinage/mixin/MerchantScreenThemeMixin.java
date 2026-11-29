@@ -4,6 +4,7 @@ import net.bms.coinage.client.MerchantTheme;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
 import net.minecraft.resources.ResourceLocation;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MerchantScreen.class)
 abstract class MerchantScreenThemeMixin {
+    @Shadow @Final private static ResourceLocation SCROLLER_DISABLED_SPRITE;
     @Shadow private int shopItem;
-    @Shadow  int scrollOff;
+    @Shadow int scrollOff;
 
     @Redirect(method = "renderBg", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIFFIIII)V"))
@@ -23,6 +25,12 @@ abstract class MerchantScreenThemeMixin {
                                    int width, int height, int atlasWidth, int atlasHeight) {
         MerchantTheme.background(graphics, ((MerchantScreen) (Object) this).getMenu(),
             x, y, width, height, shopItem, scrollOff);
+    }
+
+    @Redirect(method = "renderScroller", at = @At(value = "INVOKE",
+        target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lnet/minecraft/resources/ResourceLocation;IIIII)V"))
+    private void coinage$merchantThumb(GuiGraphics graphics, ResourceLocation sprite, int x, int y, int z, int width, int height) {
+        MerchantTheme.scrollbarThumb(graphics, x, y, width, height, !SCROLLER_DISABLED_SPRITE.equals(sprite));
     }
 
     @ModifyArg(method = "renderLabels", at = @At(value = "INVOKE",
