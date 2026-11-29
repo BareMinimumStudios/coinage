@@ -54,7 +54,7 @@ Run `/coinage autocollect toggle` to change your preference, or use `/coinage au
 
 ## Shops and server settings
 
-The customer view lists each offer’s item count, current price, and available stock or buyback capacity. Hover an offer to compare its base price with the live market price and see the reset timer. Select an offer to review the quantity and total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
+The customer view lists each offer’s item count, current price, and available stock or buyback capacity. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer to review the quantity and total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
 
 Shop owners can open **Manage** to restock goods, fund a pawn shop, collect proceeds, toggle automation, or open **Edit Offers**. The automation toggle starts disabled. **Recent Trades** shows the shop’s last nine completed orders.
 

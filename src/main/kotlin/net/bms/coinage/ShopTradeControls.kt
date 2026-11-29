@@ -141,17 +141,19 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             item.set(DataComponents.LORE, ItemLore(lore + buildList {
-                add(Component.translatable("gui.coinage.base_price", base).withStyle(ChatFormatting.GRAY))
-                add(Component.translatable("gui.coinage.current_price", current).withStyle(ChatFormatting.GOLD))
+                val priceKey = if (pawn) "gui.coinage.price_paid" else "gui.coinage.price_cost"
+                add(Component.translatable(priceKey, current).withStyle(ChatFormatting.GOLD))
                 if (current != base) {
                     val rising = current > base
-                    val favorable = rising == pawn
                     val key = if (rising) "gui.coinage.market_up" else "gui.coinage.market_down"
-                    add(Component.translatable(key, maxOf(base, current) - minOf(base, current))
-                        .withStyle(if (favorable) ChatFormatting.GREEN else ChatFormatting.RED))
+                    val change = Component.translatable(key, maxOf(base, current) - minOf(base, current))
+                        .withStyle(if (rising == pawn) ChatFormatting.GREEN else ChatFormatting.RED)
+                    add(Component.translatable("gui.coinage.base_price", base)
+                        .withStyle(ChatFormatting.GRAY).append(change))
                 }
-                if (minutes != null) add(Component.translatable("gui.coinage.market_reset_minutes", minutes).withStyle(ChatFormatting.AQUA))
-                add(Component.translatable("gui.coinage.preview_trade").withStyle(ChatFormatting.GRAY))
+                if (minutes != null) {
+                    add(Component.translatable("gui.coinage.market_reset_minutes", minutes).withStyle(ChatFormatting.AQUA))
+                }
             }))
         }
     }
