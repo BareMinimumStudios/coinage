@@ -35,7 +35,7 @@ internal class PursePopupScreen(val parent: AbstractContainerScreen<*>) : Screen
         val anchor = PursePopupClient.anchor(parent)
         left = (anchor.first - 36).coerceIn(0, (width - 43).coerceAtLeast(0))
         top = (anchor.second + 15).coerceIn(0, (height - 71).coerceAtLeast(0))
-        purse = addRenderableWidget(PurseSpriteButton(anchor.first, anchor.second, 11, 13, title, 62, 0, inset = parent is CoinageShopScreen) {
+        purse = addRenderableWidget(PurseSpriteButton(anchor.first, anchor.second, 11, 13, title, 62, 0, inset = PursePopupClient.usesInsetIcon(parent)) {
             if (PurseDraw.shiftDown() && PursePopupClient.quickAvailable()) deposit() else onClose()
         })
         tooltipRevision = -1L
