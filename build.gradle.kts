@@ -45,8 +45,12 @@ subprojects {
             forRepository { maven("https://jitpack.io") }
             filter { includeModule("com.github.boxbeam", "Crunch") }
         }
-        maven("https://api.modrinth.com/maven")
-        maven("https://maven.fzzyhmstrs.me/")
+        maven("https://api.modrinth.com/maven") {
+            content { includeGroup("maven.modrinth") }
+        }
+        maven("https://maven.fzzyhmstrs.me/") {
+            content { includeGroup("me.fzzyhmstrs") }
+        }
         maven("https://maven.fabricmc.net/")
         maven("https://maven.neoforged.net/releases")
         maven("https://thedarkcolour.github.io/KotlinForForge/") {
