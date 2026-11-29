@@ -10,7 +10,14 @@ import net.minecraft.resources.Identifier
 internal object CurrencyTooltip {
     private val font = FontDescription.Resource(Identifier.fromNamespaceAndPath(MOD_ID, "purse_coins"))
 
-    fun appendRows(value: Long, rates: ExchangeRates, append: (Component) -> Unit) {
+    fun inline(value: Long, rates: ExchangeRates, color: ChatFormatting): Component = Component.empty().apply {
+        appendRows(value, rates, color) { row ->
+            if (siblings.isNotEmpty()) append("  ")
+            append(row)
+        }
+    }
+
+    fun appendRows(value: Long, rates: ExchangeRates, color: ChatFormatting = ChatFormatting.GRAY, append: (Component) -> Unit) {
         var remaining = value
         val numbers = NumberFormat.getIntegerInstance(Locale.ROOT)
         for (tier in CoinTier.entries.asReversed()) {
@@ -23,7 +30,7 @@ internal object CurrencyTooltip {
             val spacing = if (tier == CoinTier.PLATINUM) '\ue005' else '\ue004'
             append(Component.empty()
                 .append(Component.literal("$icon$spacing").withStyle { it.withFont(font).withColor(0xffffff) })
-                .append(Component.literal(numbers.format(count)).withStyle(ChatFormatting.GRAY)))
+                .append(Component.literal(numbers.format(count)).withStyle(color)))
         }
     }
 }

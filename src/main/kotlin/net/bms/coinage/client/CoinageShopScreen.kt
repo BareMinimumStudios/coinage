@@ -1,5 +1,7 @@
 package net.bms.coinage.client
 
+import net.bms.coinage.ClientPurseState
+import net.bms.coinage.CurrencyTooltip
 import net.bms.coinage.ShopEditorData
 import net.bms.coinage.ShopTrade
 import net.minecraft.ChatFormatting
@@ -46,28 +48,28 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun init() {
         super.init()
-        one = button("gui.coinage.order_one_short", 8, 58, 50, 16) { click(38) }
-        stack = button("gui.coinage.order_stack_short", 63, 58, 50, 16) { click(39) }
-        maximum = button("gui.coinage.order_max_short", 118, 58, 50, 16) { click(40) }
+        one = button("gui.coinage.order_one_short", 8, 56, 52, 16) { click(38) }
+        stack = button("gui.coinage.order_stack_short", 62, 56, 52, 16) { click(39) }
+        maximum = button("gui.coinage.order_max_short", 116, 56, 52, 16) { click(40) }
         one.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_one")))
         stack.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_stack")))
         maximum.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_max")))
-        back = button("gui.back", 8, 92, 54, 15) { click(44) }
-        confirm = button("gui.coinage.confirm_purchase_short", 68, 92, 100, 15) { click(42) }
-        history = button("gui.coinage.recent_activity", 8, 126, 79, 12) { click(51) }
-        edit = button("gui.coinage.edit_offers", 90, 126, 78, 12) {
+        back = button("gui.back", 8, 92, 52, 16) { click(44) }
+        confirm = button("gui.coinage.confirm_purchase_short", 62, 92, 106, 16) { click(42) }
+        history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
+        edit = button("gui.coinage.edit_offers", 90, 18, 78, 16) {
             Minecraft.getInstance().setScreen(ShopEditScreen(this))
         }
-        manage = button("gui.coinage.shop_manage", 90, 126, 78, 12) { click(47) }
-        previousOffers = button("gui.coinage.recent_later", 8, 108, 23, 16) { click(46) }
-        nextOffers = button("gui.coinage.recent_earlier", 145, 108, 23, 16) { click(52) }
+        manage = button("gui.coinage.shop_manage", 90, 108, 59, 16) { click(47) }
+        previousOffers = button("gui.coinage.recent_later", 8, 108, 16, 16) { click(46) }
+        nextOffers = button("gui.coinage.recent_earlier", 152, 108, 16, 16) { click(52) }
         previousOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.previous_shop_page")))
         nextOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.next_shop_page")))
         offerRows = (0 until ShopTrade.OFFERS_PER_PAGE).map { index ->
-            addRenderableWidget(OfferRow(index, leftPos + 8, topPos + 18 + index * 28))
+            addRenderableWidget(OfferRow(index, leftPos + 8, topPos + 18 + index * 26))
         }
-        earlier = button("gui.coinage.recent_earlier", 150, 39, 18, 13) { moveActivityPage(1) }
-        later = button("gui.coinage.recent_later", 129, 39, 18, 13) { moveActivityPage(-1) }
+        earlier = button("gui.coinage.recent_earlier", 152, 38, 16, 16) { moveActivityPage(1) }
+        later = button("gui.coinage.recent_later", 134, 38, 16, 16) { moveActivityPage(-1) }
         earlier.setTooltip(Tooltip.create(Component.translatable("gui.coinage.older_trades")))
         later.setTooltip(Tooltip.create(Component.translatable("gui.coinage.newer_trades")))
         refreshButtons()
@@ -101,8 +103,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private fun refreshButtons() {
         val open = ordering
         for (row in offerRows) row.refresh()
-        previousOffers.visible = browsing
-        nextOffers.visible = browsing
+        previousOffers.visible = browsing && (!menu.slots[46].item.isEmpty || !menu.slots[52].item.isEmpty)
+        nextOffers.visible = previousOffers.visible
         previousOffers.active = !menu.slots[46].item.isEmpty
         nextOffers.active = !menu.slots[52].item.isEmpty
         for (button in listOf(one, stack, maximum, confirm, back)) button.visible = open
@@ -115,11 +117,13 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         confirm.setTooltip(if (!confirm.active) null else Tooltip.create(Component.translatable(
             "gui.coinage.order_summary", ShopEditorData.previewUnits(order), ShopEditorData.previewTotal(order))))
         confirm.message = Component.translatable(if (ShopEditorData.isPawnShop(menu.slots[53].item))
-            "gui.coinage.confirm_sale_short" else "gui.coinage.confirm_purchase_short").withStyle(ChatFormatting.GREEN)
+            "gui.coinage.confirm_sale_short" else "gui.coinage.confirm_purchase_short")
         history.visible = canManage && !ownerView && !ordering
         history.message = Component.translatable(if (activityOpen) "gui.coinage.back_to_offers" else "gui.coinage.recent_activity")
         manage.visible = canManage && (ownerView || !ordering)
         manage.setX(leftPos + if (ownerView) 8 else 90)
+        manage.setY(topPos + if (ownerView) 18 else 108)
+        manage.width = if (ownerView) 78 else 59
         manage.message = Component.translatable(if (ownerView) "gui.coinage.back_to_offers" else "gui.coinage.shop_manage")
         edit.visible = ownerView && ShopClient.available()
         activityPage = if (activityOpen) activityPage.coerceAtMost(lastActivityPage) else 0
@@ -144,65 +148,64 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun renderLabels(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         val heading = if (ownerView) Component.translatable("gui.coinage.shop_stock_view") else title
-        graphics.drawString(font, font.plainSubstrByWidth(heading.string, 160), 8, 6, INK)
-        if (!canManage) graphics.drawString(font, playerInventoryTitle, 8, 128, MUTED)
+        graphics.drawString(font, font.plainSubstrByWidth(heading.string, 160), 8, 6, INK, false)
+        graphics.drawString(font, playerInventoryTitle, 8, 128, INK, false)
     }
 
     override fun renderBg(graphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
+        super.renderBg(graphics, partialTick, mouseX, mouseY)
         val left = leftPos
         val top = topPos
-        graphics.fill(left, top, left + imageWidth, top + imageHeight, 0xFF2D221E.toInt())
-        graphics.fill(left, top, left + imageWidth, top + 2, 0xFFD7A257.toInt())
+        graphics.fill(left + 7, top + 17, left + 169, top + 35, CHEST)
         if (ownerView) {
-            graphics.fill(left + 5, top + 17, left + 171, top + 35, 0xFF48332A.toInt())
-            graphics.drawString(font, Component.translatable("gui.coinage.shop_restock_hint"), left + 8, top + 22, MUTED)
-        } else if (browsing) {
+            graphics.fill(left + 7, top + 89, left + 169, top + 107, CHEST)
+        } else {
+            graphics.fill(left + 7, top + 35, left + 169, top + 125, CHEST)
+        }
+        if (browsing) {
             val page = menu.slots[48].item.hoverName
-            graphics.drawString(font, page, left + (imageWidth - font.width(page)) / 2, top + 112, MUTED)
-            if (menu.slots[0].item.isEmpty) {
-                graphics.drawString(font, Component.translatable("gui.coinage.shop_no_offers"), left + 8, top + 28, MUTED)
-            }
-        }
-        for (slot in menu.slots) {
-            if (!showSlot(slot.x, slot.y)) continue
-            val x = left + slot.x
-            val y = top + slot.y
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, 0xFF503A30.toInt())
-            graphics.fill(x, y, x + 16, y + 16, 0xFF211915.toInt())
-        }
-        if (paneOpen) {
-            graphics.fill(left + 5, top + 36, left + 171, top + 107, 0xFF3A2B24.toInt())
+            if (previousOffers.visible)
+                graphics.drawString(font, page, left + (imageWidth - font.width(page)) / 2, top + 96, MUTED, false)
+            if (menu.slots[0].item.isEmpty)
+                graphics.drawString(font, Component.translatable("gui.coinage.shop_no_offers"), left + 8, top + 28, MUTED, false)
         }
         if (ordering) {
             graphics.renderItem(selected, left + 8, top + 39)
-            graphics.drawString(font, font.plainSubstrByWidth(selected.hoverName.string, 138), left + 29, top + 43, INK)
+            graphics.drawString(font, font.plainSubstrByWidth(selected.hoverName.string, 138), left + 29, top + 43, INK, false)
             val quote = menu.slots[42].item
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)
             val notice = menu.slots[43].item.takeUnless(ItemStack::isEmpty)?.hoverName
             val summary = when {
-                notice != null -> notice
+                notice != null -> Component.literal(notice.string)
                 quote.isEmpty -> Component.translatable("gui.coinage.order_choose_quantity")
-                else -> Component.translatable("gui.coinage.order_summary", units, total).let {
-                    if (font.width(it) <= 157) it else Component.translatable("gui.coinage.order_short_total", total)
+                else -> {
+                    val coins = priceCoins(total)
+                    val count = Component.translatable("gui.coinage.order_item_count", units)
+                    val combined = Component.empty().append(count).append("  ").append(coins)
+                    when {
+                        font.width(combined) <= 157 -> combined
+                        font.width(coins) <= 157 -> coins
+                        else -> Component.translatable("gui.coinage.offer_price_tooltip")
+                    }
                 }
             }
-            graphics.drawString(font, font.plainSubstrByWidth(summary.string, 157), left + 8, top + 78,
-                notice?.style?.color?.let { it.value or 0xFF000000.toInt() } ?: if (quote.isEmpty) MUTED else GOLD)
+            val color = if (notice == null) INK else if (notice.style.color == SUCCESS_STYLE) SUCCESS else ERROR
+            graphics.drawString(font, summary, left + 8, top + 78, color, false)
         } else if (activityOpen) {
-            graphics.drawString(font, Component.translatable("gui.coinage.recent_activity"), left + 8, top + 42, GOLD)
+            graphics.drawString(font, Component.translatable("gui.coinage.recent_activity"), left + 8, top + 42, GOLD, false)
             if (activityCount == 0) {
-                graphics.drawString(font, Component.translatable("gui.coinage.no_activity"), left + 8, top + 61, MUTED)
+                graphics.drawString(font, Component.translatable("gui.coinage.no_activity"), left + 8, top + 61, MUTED, false)
             }
             for (row in 0..2) {
                 val receipt = receiptAt(row) ?: break
                 val y = top + 54 + row * 17
                 val hovered = mouseX in (left + 7)..(left + 168) && mouseY in y until (y + 17)
-                graphics.fill(left + 7, y, left + 169, y + 16, if (hovered) 0xFF584034.toInt() else 0xFF30231D.toInt())
+                graphics.fill(left + 7, y, left + 169, y + 16, if (hovered) 0xFFE5D5A9.toInt() else 0xFFD2C9AF.toInt())
                 graphics.renderItem(receipt, left + 9, y)
-                graphics.drawString(font, font.plainSubstrByWidth(receipt.hoverName.string, 137), left + 28, y, INK)
+                graphics.drawString(font, font.plainSubstrByWidth(receipt.hoverName.string, 137), left + 28, y, INK, false)
                 val total = receipt.get(DataComponents.LORE)?.lines()?.firstOrNull() ?: continue
-                graphics.drawString(font, font.plainSubstrByWidth(total.string, 137), left + 28, y + 8, GOLD)
+                graphics.drawString(font, font.plainSubstrByWidth(total.string, 137), left + 28, y + 8, GOLD, false)
             }
         }
     }
@@ -226,7 +229,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     private inner class OfferRow(private val index: Int, x: Int, y: Int) :
-        Button(x, y, 160, 26, Component.empty(), { click(index) }, DEFAULT_NARRATION) {
+        Button(x, y, 160, 24, Component.empty(), { click(index) }, DEFAULT_NARRATION) {
         val offer get() = menu.slots[index].item
 
         fun refresh() {
@@ -254,23 +257,29 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             if (stack.isEmpty) return
             val highlight = isHoveredOrFocused
             val available = ShopEditorData.availableUnits(stack)
-            graphics.fill(x, y, x + width, y + height, if (highlight) 0xFFD7A257.toInt() else 0xFF5B4237.toInt())
+            graphics.fill(x, y, x + width, y + height, if (highlight) 0xFF947039.toInt() else 0xFF8D8471.toInt())
             graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1,
-                if (highlight) 0xFF513A2E.toInt() else 0xFF3A2B24.toInt())
+                if (highlight) 0xFFE5D5A9.toInt() else 0xFFD2C9AF.toInt())
             graphics.renderItem(stack, x + 4, y + 5)
             val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
-            val fullPrice = price(stack).string
-            val amount = if (font.width(fullPrice) <= 69) fullPrice
-                else Component.translatable("gui.coinage.offer_price_tooltip").string
-            graphics.drawString(font, font.plainSubstrByWidth(name.string, 132 - font.width(amount)), x + 24, y + 4, INK)
-            graphics.drawString(font, amount, x + width - 4 - font.width(amount), y + 4, GOLD)
-            graphics.drawString(font, availability(stack), x + 24, y + 15, if (available == 0) 0xFFFF8A80.toInt() else MUTED)
+            val coins = priceCoins(ShopEditorData.offerPrice(stack))
+            val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
+            graphics.drawString(font, font.plainSubstrByWidth(name.string, 132 - font.width(amount)), x + 24, y + 4, INK, false)
+            graphics.drawString(font, amount, x + width - 4 - font.width(amount), y + 4, GOLD, false)
+            graphics.drawString(font, availability(stack), x + 24, y + 15, if (available == 0) ERROR else MUTED, false)
         }
     }
 
+    private fun priceCoins(value: Long): Component =
+        CurrencyTooltip.inline(value, ClientPurseState.rates, ChatFormatting.DARK_GRAY)
+
     companion object {
-        private const val INK = 0xFFFFF0DD.toInt()
-        private const val GOLD = 0xFFFFD494.toInt()
-        private const val MUTED = 0xFFD0B6A5.toInt()
+        private val SUCCESS_STYLE = Component.empty().withStyle(ChatFormatting.GREEN).style.color
+        private const val CHEST = 0xFFC6C6C6.toInt()
+        private const val ERROR = 0xFF94352C.toInt()
+        private const val SUCCESS = 0xFF286832.toInt()
+        private const val INK = 0xFF373228.toInt()
+        private const val GOLD = 0xFF76541C.toInt()
+        private const val MUTED = 0xFF575047.toInt()
     }
 }
