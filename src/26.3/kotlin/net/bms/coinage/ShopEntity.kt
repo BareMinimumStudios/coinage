@@ -41,6 +41,9 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     var storedCoins = 0L
         private set
     private val offers = TreeMap<Int, ShopOffer>()
+    private val activity = ArrayDeque<ShopActivity>()
+
+    internal fun recentActivity(): List<ShopActivity> = activity.toList()
     private var cachedOffers: List<ShopOffer>? = null
     private var cachedNextOfferNumber = 1
     internal var revision = 0L
@@ -218,48 +221,44 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         return market?.quote(item, offer.price, expression) ?: offer.price
     }
 
-    fun trade(player: ServerPlayer, offer: Int): Boolean =
-        offers[offer]?.let { trade(player, it) } ?: false
+    internal fun secondsUntilReset(player: ServerPlayer, market: ShopMarket): Long =
+        market.secondsUntilReset(player.level().server.overworld().gameTime)
 
-    internal fun trade(player: ServerPlayer, offer: ShopOffer, quotedPrice: Long? = null): Boolean {
-        if (offers[offer.number] !== offer) return false
-        val template = offer.stack
+    internal fun hasOffer(offer: ShopOffer): Boolean = offers[offer.number] === offer
+
+    internal fun maxBatches(player: ServerPlayer, offer: ShopOffer, unitPrice: Long): Int {
+        if (!hasOffer(offer)) return 0
+        val balance = PurseLedger.get(player.level().server).balance(player.uuid)
+        val max = minOf(ShopTrade.MAX_BATCHES.toLong(), Long.MAX_VALUE / unitPrice).toInt()
+        for (batches in max downTo 1) {
+            if (plan(player, offer, unitPrice, batches, balance) != null) return batches
+        }
+        return 0
+    }
+
+    private fun plan(player: ServerPlayer, offer: ShopOffer, unitPrice: Long, batches: Int, balance: Long): ShopTrade.Plan? =
+        ShopTrade.plan(player.inventory, stock, balance, storedCoins, offer, unitPrice, batches, shopBlock.pawn, shopBlock.unlimited)
+
+    fun trade(player: ServerPlayer, offer: Int): Boolean =
+        offers[offer]?.let { trade(player, it, 1) } ?: false
+
+    internal fun trade(player: ServerPlayer, offer: ShopOffer, batches: Int, quotedPrice: Long? = null): Boolean {
+        if (!hasOffer(offer)) return false
         val market = market(player)
         val price = quote(offer, market)
         if (quotedPrice != null && price != quotedPrice) return false
-        if (template.isEmpty || price <= 0) return false
+        val total = ShopTrade.total(price, batches) ?: return false
         val ledger = PurseLedger.get(player.level().server)
-        val balance = ledger.balance(player.uuid)
-        val pawn = shopBlock.pawn
-        val unlimited = shopBlock.unlimited
-        if (pawn) {
-            if ((!unlimited && storedCoins < price) || balance > Long.MAX_VALUE - price) return false
-            val playerSnapshot = InventoryTransactions.snapshot(player.inventory)
-            val stockSnapshot = InventoryTransactions.snapshot(stock)
-            if (!InventoryTransactions.removeMatching(player.inventory, template) || (!unlimited && !InventoryTransactions.insert(stock, template.copy()))) {
-                InventoryTransactions.restore(player.inventory, playerSnapshot)
-                InventoryTransactions.restore(stock, stockSnapshot)
-                return false
-            }
-            ledger.setBalance(player.uuid, balance + price)
-            if (!unlimited) storedCoins -= price
-        } else {
-            if (storedCoins > Long.MAX_VALUE - price) return false
-            val payment = CurrencyPayment.plan(player.inventory, balance, price) ?: return false
-            val playerSnapshot = InventoryTransactions.snapshot(player.inventory)
-            val stockSnapshot = InventoryTransactions.snapshot(stock)
-            payment.apply(player.inventory)
-            if ((!unlimited && !InventoryTransactions.removeMatching(stock, template)) || !InventoryTransactions.insert(player.inventory, template.copy())) {
-                InventoryTransactions.restore(player.inventory, playerSnapshot)
-                InventoryTransactions.restore(stock, stockSnapshot)
-                return false
-            }
-            ledger.setBalance(player.uuid, payment.balance)
-            storedCoins += price
-        }
+        val plan = plan(player, offer, price, batches, ledger.balance(player.uuid)) ?: return false
+        plan.apply(player.inventory, stock)
+        ledger.setBalance(player.uuid, plan.balance)
+        storedCoins = plan.storedCoins
+        val units = offer.stack.count * batches
+        activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units, total))
+        if (activity.size > ShopActivity.LIMIT) activity.removeLast()
         setChanged()
         if (market != null && owner != player.uuid) {
-            market.record(BuiltInRegistries.ITEM.getKey(template.item).toString(), if (pawn) -template.count else template.count)
+            market.record(BuiltInRegistries.ITEM.getKey(offer.stack.item).toString(), if (shopBlock.pawn) -units else units)
             ledger.setDirty()
         }
         player.containerMenu.broadcastChanges()
@@ -284,6 +283,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         tag.putLong("coins", storedCoins)
         tag.putBoolean("automation", automationEnabled)
         tag.store("offerList", ShopOffer.LIST_CODEC, orderedOffers())
+        if (activity.isNotEmpty()) tag.store("recentTrades", ShopActivity.LIST_CODEC, activity.toList())
         val stockTag = tag.child("stock")
         ContainerHelper.saveAllItems(stockTag, NonNullList.withSize(27, ItemStack.EMPTY).also { list ->
             for (slot in list.indices) list[slot] = stock.getItem(slot)
@@ -299,6 +299,8 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         owner = tag.read("owner", UUIDUtil.CODEC).orElse(null)
         storedCoins = tag.getLongOr("coins", 0).coerceAtLeast(0)
         automationEnabled = tag.getBooleanOr("automation", false)
+        activity.clear()
+        activity.addAll(tag.read("recentTrades", ShopActivity.LIST_CODEC).orElse(emptyList()))
         offers.clear()
         cachedOffers = null
         val savedOffers = tag.childrenList("offerList")

@@ -5,6 +5,8 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 
 internal object InventoryTransactions {
+    private fun storageSize(container: Container): Int = if (container is Inventory) 36 else container.containerSize
+
     fun snapshot(container: Container): List<ItemStack> =
         (0 until container.containerSize).map { container.getItem(it).copy() }
 
@@ -13,8 +15,15 @@ internal object InventoryTransactions {
         container.setChanged()
     }
 
-    fun insert(container: Container, incoming: ItemStack): Boolean {
-        val limit = if (container is Inventory) 36 else container.containerSize
+    fun applyChanges(container: Container, updated: Container) {
+        for (slot in 0 until container.containerSize) {
+            val stack = updated.getItem(slot)
+            if (!ItemStack.matches(container.getItem(slot), stack)) container.setItem(slot, stack)
+        }
+        container.setChanged()
+    }
+
+    fun insert(container: Container, incoming: ItemStack, limit: Int = storageSize(container)): Boolean {
         for (emptySlots in listOf(false, true)) {
             for (slot in 0 until limit) {
                 val stack = container.getItem(slot)
@@ -32,8 +41,7 @@ internal object InventoryTransactions {
         return false
     }
 
-    fun removeMatching(container: Container, template: ItemStack): Boolean {
-        val limit = if (container is Inventory) 36 else container.containerSize
+    fun removeMatching(container: Container, template: ItemStack, limit: Int = storageSize(container)): Boolean {
         var remaining = template.count
         for (slot in 0 until limit) {
             val stack = container.getItem(slot)

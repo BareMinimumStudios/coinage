@@ -21,6 +21,8 @@ internal class ShopMarket {
         dirty()
     }
 
+    fun secondsUntilReset(now: Long): Long = (resetAt - now).coerceAtLeast(0) / 20
+
     fun record(item: String, units: Int) {
         val next = ((pressure[item] ?: 0) + units.coerceIn(-50, 50)).coerceIn(-50, 50)
         setPressure(item, next)

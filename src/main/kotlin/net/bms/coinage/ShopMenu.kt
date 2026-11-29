@@ -17,6 +17,7 @@ import net.minecraft.world.item.component.ItemLore
 internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: ShopEntity, private val remoteName: String? = null) :
     AbstractContainerMenu(MenuType.GENERIC_9x6, id) {
     private val display = SimpleContainer(54)
+    private val trades = ShopTradeControls(shop, display)
     private val viewer = playerInventory.player
     private var page = 0
     private var shownPage = -1
@@ -24,6 +25,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     private var shownOffers = emptyList<ShopOffer>()
     private var shownPrices = emptyList<Long>()
     private var marketRevision = -1L
+    private var marketResetMinutes: Long? = null
     private var marketExpression: String? = null
 
     init {
@@ -51,10 +53,14 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
 
     private fun updateDisplay() {
         page = page.coerceIn(0, shop.pageCount - 1)
-        val market = (viewer as? ServerPlayer)?.let(shop::market)
+        val player = viewer as? ServerPlayer
+        val market = player?.let(shop::market)
+        val resetMinutes = market?.let { (shop.secondsUntilReset(player, it) + 59) / 60 }
         val revision = market?.revision ?: -1
         val expression = CurrencyValues.configuration?.market?.pricePercent
-        if (shownPage == page && shownRevision == shop.revision && marketRevision == revision && marketExpression == expression) return
+        if (shownPage == page && shownRevision == shop.revision && marketRevision == revision &&
+            marketExpression == expression && marketResetMinutes == resetMinutes) return
+        marketResetMinutes = resetMinutes
         marketRevision = revision
         marketExpression = expression
         shownPage = page
@@ -66,7 +72,10 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             val item = offer?.stack?.copy() ?: ItemStack.EMPTY
             if (offer != null) item.set(DataComponents.CUSTOM_NAME, Component.translatable(
                 "gui.coinage.numbered_offer", offer.number + 1, offer.stack.hoverName, shownPrices[slot]))
-            if (offer != null) ShopEditorData.markOffer(item, offer.number + 1, shownPrices[slot])
+            if (offer != null) {
+                ShopEditorData.markOffer(item, offer.number + 1, shownPrices[slot])
+                ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes)
+            }
             display.setItem(slot, item)
         }
         display.setItem(46, if (page > 0) ItemStack(Items.ARROW).apply {
@@ -102,6 +111,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             }))
             ShopEditorData.markMenu(this, canManage(viewer), shop.nextOfferNumber, shop.shopBlock.pawn)
         })
+        trades.render(canManage(viewer))
     }
 
     fun rejectStaleClick(player: ServerPlayer) {
@@ -128,12 +138,19 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
         if (slot in 0..8) {
             if (player is ServerPlayer && type == ClickType.PICKUP && button == 0) {
                 val offer = shownOffers.getOrNull(slot) ?: return
-                if (!shop.trade(player, offer, shownPrices[slot])) player.displayClientMessage(Component.translatable("gui.coinage.trade_failed"), true)
+                trades.select(offer, shownPrices[slot])
+                trades.render(canManage(player))
                 broadcastChanges()
             }
             return
         }
         if (slot in 36..53) {
+            if ((slot in 36..44 || slot == 51) && player is ServerPlayer && type == ClickType.PICKUP && button == 0) {
+                if (!trades.click(slot, player, canManage(player))) player.displayClientMessage(Component.translatable("gui.coinage.order_unavailable"), true)
+                trades.render(canManage(player))
+                broadcastChanges()
+                return
+            }
             if (type == ClickType.PICKUP && button in 0..1) {
                 if (slot == 46) page = if (button == 1) 0 else (page - 1).coerceAtLeast(0)
                 if (slot == 52) page = if (button == 1) shop.pageCount - 1 else (page + 1).coerceAtMost(shop.pageCount - 1)
