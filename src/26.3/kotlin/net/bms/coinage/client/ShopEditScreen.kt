@@ -33,10 +33,13 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     private val currentItem get(): ItemStack = if (useExisting) selected ?: ItemStack.EMPTY
         else shopMenu.carried.takeUnless { it.isEmpty } ?: client.player?.mainHandItem ?: ItemStack.EMPTY
 
+    private val panelLeft get() = (width - PANEL_WIDTH) / 2
+    private val panelTop get() = (height - PANEL_HEIGHT) / 2
+
     override fun init() {
-        val left = (width - 288) / 2
-        val top = (height - 208) / 2
-        number = addRenderableWidget(EditBox(font, left + 16, top + 38, 78, 14,
+        val left = panelLeft
+        val top = panelTop
+        number = addRenderableWidget(EditBox(font, left + 15, top + 34, 52, 12,
             Component.translatable("gui.coinage.offer_number"))).apply {
             setBordered(false)
             setMaxLength(10)
@@ -54,35 +57,35 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
                 updateSource()
             }
         }
-        price = addRenderableWidget(EditBox(font, left + 16, top + 69, 256, 14,
+        price = addRenderableWidget(EditBox(font, left + 15, top + 62, 194, 12,
             Component.translatable("gui.coinage.offer_price"))).apply {
             setBordered(false)
             setMaxLength(ShopEditPayloads.MAX_EXPRESSION)
             value = savedPrice
             setResponder { savedPrice = it }
         }
-        control(Component.literal("<"), left + 105, top + 36, 22) { select(-1) }
-        control(Component.literal(">"), left + 131, top + 36, 22) { select(1) }
-        control(Component.translatable("gui.coinage.new_offer"), left + 159, top + 36, 117) {
+        control(Component.literal("<"), left + 76, top + 33, 18) { select(-1) }
+        control(Component.literal(">"), left + 98, top + 33, 18) { select(1) }
+        control(Component.translatable("gui.coinage.new_offer"), left + 122, top + 33, 91) {
             number.value = ShopEditorData.nextOffer(shopMenu.slots[53].item).toString()
             price.value = "silver"
             useExisting = false
             updateSource()
         }
-        source = control(Component.empty(), left + 12, top + 135, 264) {
+        source = control(Component.empty(), left + 12, top + 112, 201) {
             useExisting = !useExisting
             updateSource()
         }
-        save = control(Component.translatable("gui.coinage.save_offer"), left + 12, top + 159, 84, primary = true) { submit(false) }
+        save = control(Component.translatable("gui.coinage.save_offer"), left + 24, top + 131, 55, primary = true) { submit(false) }
         delete = control(Component.translatable("gui.coinage.delete_offer").withStyle(ChatFormatting.RED),
-            left + 102, top + 159, 84) { submit(true) }
-        control(Component.translatable("gui.cancel"), left + 192, top + 159, 84) { onClose() }
+            left + 85, top + 131, 55) { submit(true) }
+        control(Component.translatable("gui.cancel"), left + 146, top + 131, 55) { onClose() }
         updateSource()
         setInitialFocus(price)
     }
 
     private fun control(label: Component, x: Int, y: Int, width: Int, primary: Boolean = false, action: () -> Unit): Button =
-        addRenderableWidget(ShopTheme.Control(font, x, y, width, 16, label, primary, action))
+        addRenderableWidget(ShopTheme.Control(font, x, y, width, 14, label, primary, action))
 
     private fun updateSource() {
         if (::source.isInitialized) source.message = Component.translatable(
@@ -145,38 +148,42 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     override fun isPauseScreen() = false
 
     override fun extractRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        val left = (width - 288) / 2
-        val top = (height - 208) / 2
+        val left = panelLeft
+        val top = panelTop
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
-        ShopTheme.frame(graphics, left, top, 288, 208)
+        ShopTheme.frame(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT)
         graphics.text(font, title, left + 12, top + 6, ShopTheme.GOLD, false)
-        graphics.text(font, Component.translatable("gui.coinage.offer_number"), left + 12, top + 24, ShopTheme.INK, false)
-        graphics.text(font, Component.translatable("gui.coinage.offer_price"), left + 12, top + 55, ShopTheme.INK, false)
-        graphics.text(font, Component.translatable("gui.coinage.offer_template"), left + 12, top + 89, ShopTheme.INK, false)
-        field(graphics, left + 12, top + 33, 86, number.isFocused)
-        field(graphics, left + 12, top + 64, 264, price.isFocused)
-        ShopTheme.bevel(graphics, left + 12, top + 101, left + 276, top + 130,
+        graphics.text(font, Component.translatable("gui.coinage.offer_number"), left + 12, top + 21, ShopTheme.INK, false)
+        graphics.text(font, Component.translatable("gui.coinage.offer_price"), left + 12, top + 49, ShopTheme.INK, false)
+        graphics.text(font, Component.translatable("gui.coinage.offer_template"), left + 12, top + 78, ShopTheme.INK, false)
+        field(graphics, left + 12, top + 31, 58, number.isFocused)
+        field(graphics, left + 12, top + 59, 201, price.isFocused)
+        ShopTheme.bevel(graphics, left + 12, top + 88, left + 213, top + 109,
             ShopTheme.PANEL, ShopTheme.WOOD_DARK, ShopTheme.WOOD_LIGHT)
-        ShopTheme.bevel(graphics, left + 16, top + 106, left + 34, top + 124,
+        ShopTheme.bevel(graphics, left + 14, top + 90, left + 32, top + 108,
             ShopTheme.SLOT, ShopTheme.SLOT_SHADE, ShopTheme.WOOD_LIGHT)
         val item = currentItem
         val description = if (!item.isEmpty) {
-            graphics.item(item, left + 17, top + 107)
+            graphics.item(item, left + 15, top + 91)
             Component.literal("${item.count} × ${item.hoverName.string}")
         } else Component.translatable(
             if (useExisting) "gui.coinage.existing_offer_hint" else "gui.coinage.empty_template_hint")
-        font.split(description, 226).take(2).forEachIndexed { index, line ->
-            graphics.text(font, line, left + 40, top + 106 + index * 10,
+        font.split(description, 173).take(2).forEachIndexed { index, line ->
+            graphics.text(font, line, left + 36, top + 90 + index * 9,
                 if (item.isEmpty) ShopTheme.MUTED else ShopTheme.INK, false)
         }
-        font.split(status, 264).take(2).forEachIndexed { index, line ->
-            graphics.text(font, line, left + 12, top + 181 + index * 10, ShopTheme.INK, false)
+        font.split(status, 201).take(2).forEachIndexed { index, line ->
+            graphics.text(font, line, left + 12, top + 150 + index * 9, ShopTheme.INK, false)
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
     private fun field(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int, focused: Boolean) {
-        ShopTheme.bevel(graphics, x, y, x + width, y + 19, ShopTheme.SLOT,
+        ShopTheme.bevel(graphics, x, y, x + width, y + 16, ShopTheme.SLOT,
             if (focused) ShopTheme.GOLD_EDGE else ShopTheme.SLOT_SHADE,
             if (focused) ShopTheme.GOLD_EDGE else ShopTheme.WOOD_LIGHT)
+    }
+    companion object {
+        private const val PANEL_WIDTH = 225
+        private const val PANEL_HEIGHT = 172
     }
 }
