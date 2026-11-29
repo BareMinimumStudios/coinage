@@ -32,8 +32,8 @@ internal object ShopTheme {
     ) {
         WALNUT(0xFF805736.toInt(), 0xFF9B7149.toInt(), 0xFF322119.toInt(), 0xFF513629.toInt(),
             BACKGROUND, HEADER, SLOT),
-        EBONY(0xFF573E2B.toInt(), 0xFF7F6143.toInt(), 0xFF211912.toInt(), 0xFF3B2B1F.toInt(),
-            0xFF392B20.toInt(), 0xFF2C2118.toInt(), 0xFF2B2018.toInt())
+        EBONY(0xFF654831.toInt(), 0xFF93714D.toInt(), 0xFF211912.toInt(), 0xFF503A29.toInt(),
+            0xFF413125.toInt(), 0xFF2C2118.toInt(), 0xFF302319.toInt())
     }
 
     fun finish(pawn: Boolean) = if (pawn) Finish.EBONY else Finish.WALNUT
@@ -103,7 +103,7 @@ internal object ShopTheme {
             val shown = if (font.width(message) <= width - 4) message
                 else Component.literal(fit(font, message.string, width - 4))
             val color = if (!active) MUTED else if (primary) GOLD else INK
-            graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
+            graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight + 2) / 2, color, false)
         }
     }
 
