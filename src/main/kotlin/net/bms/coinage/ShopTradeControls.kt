@@ -1,5 +1,6 @@
 package net.bms.coinage
 
+import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -59,7 +60,9 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     fun render(canManage: Boolean) {
         for (slot in 36..44) display.setItem(slot, ItemStack.EMPTY)
         display.setItem(51, if (canManage) control(ItemStack(Items.BOOK),
-            if (activityOpen) "gui.coinage.close_activity" else "gui.coinage.recent_activity") else ItemStack.EMPTY)
+            if (activityOpen) "gui.coinage.close_activity" else "gui.coinage.recent_activity").apply {
+            if (activityOpen) ShopEditorData.markActivityOpen(this)
+        } else ItemStack.EMPTY)
         if (canManage && activityOpen) {
             val entries = shop.recentActivity()
             for ((index, entry) in entries.withIndex()) {
@@ -67,7 +70,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                     set(DataComponents.CUSTOM_NAME, Component.translatable(
                         if (shop.shopBlock.pawn) "gui.coinage.activity_sale" else "gui.coinage.activity_purchase",
                         entry.player, entry.units, entry.item.hoverName))
-                    set(DataComponents.LORE, ItemLore(listOf(Component.translatable("gui.coinage.order_total", entry.price))))
+                    set(DataComponents.LORE, ItemLore(listOf(Component.translatable("gui.coinage.order_total", entry.price).withStyle(ChatFormatting.GOLD))))
                 })
             }
             if (entries.isEmpty()) display.setItem(40, control(ItemStack(Items.PAPER), "gui.coinage.no_activity"))
@@ -81,12 +84,15 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         display.setItem(44, control(ItemStack(Items.BARRIER), "gui.coinage.cancel_order"))
         val order = quote ?: return
         val total = ShopTrade.total(order.unitPrice, order.batches) ?: return
-        display.setItem(42, control(ItemStack(Items.EMERALD),
+        val units = offer.stack.count * order.batches
+        val confirmation = control(ItemStack(Items.EMERALD),
             if (shop.shopBlock.pawn) "gui.coinage.confirm_sale" else "gui.coinage.confirm_purchase",
             listOf(
-                Component.translatable("gui.coinage.order_quantity", offer.stack.count * order.batches, offer.stack.hoverName),
-                Component.translatable("gui.coinage.order_total", total)
-            )))
+                Component.translatable("gui.coinage.order_quantity", units, offer.stack.hoverName).withStyle(ChatFormatting.AQUA),
+                Component.translatable("gui.coinage.order_total", total).withStyle(ChatFormatting.GOLD)
+            ))
+        ShopEditorData.markOrderPreview(confirmation, units, total)
+        display.setItem(42, confirmation)
     }
 
     private fun control(item: ItemStack, name: String, lore: List<Component> = emptyList()): ItemStack = item.apply {
@@ -95,13 +101,20 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     }
 
     companion object {
-        fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?) {
+        fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             item.set(DataComponents.LORE, ItemLore(lore + buildList {
-                add(Component.translatable("gui.coinage.base_price", base))
-                add(Component.translatable("gui.coinage.current_price", current))
-                if (minutes != null) add(Component.translatable("gui.coinage.market_reset_minutes", minutes))
-                add(Component.translatable("gui.coinage.preview_trade"))
+                add(Component.translatable("gui.coinage.base_price", base).withStyle(ChatFormatting.GRAY))
+                add(Component.translatable("gui.coinage.current_price", current).withStyle(ChatFormatting.GOLD))
+                if (current != base) {
+                    val rising = current > base
+                    val favorable = rising == pawn
+                    val key = if (rising) "gui.coinage.market_up" else "gui.coinage.market_down"
+                    add(Component.translatable(key, maxOf(base, current) - minOf(base, current))
+                        .withStyle(if (favorable) ChatFormatting.GREEN else ChatFormatting.RED))
+                }
+                if (minutes != null) add(Component.translatable("gui.coinage.market_reset_minutes", minutes).withStyle(ChatFormatting.AQUA))
+                add(Component.translatable("gui.coinage.preview_trade").withStyle(ChatFormatting.GRAY))
             }))
         }
     }

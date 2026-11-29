@@ -71,10 +71,10 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             val offer = shownOffers.getOrNull(slot)
             val item = offer?.stack?.copy() ?: ItemStack.EMPTY
             if (offer != null) item.set(DataComponents.CUSTOM_NAME, Component.translatable(
-                "gui.coinage.numbered_offer", offer.number + 1, offer.stack.hoverName, shownPrices[slot]))
+                "gui.coinage.numbered_offer", offer.number + 1, offer.stack.hoverName))
             if (offer != null) {
                 ShopEditorData.markOffer(item, offer.number + 1, shownPrices[slot])
-                ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes)
+                ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes, shop.shopBlock.pawn)
             }
             display.setItem(slot, item)
         }

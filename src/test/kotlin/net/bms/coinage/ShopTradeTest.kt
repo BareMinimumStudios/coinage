@@ -1,5 +1,8 @@
 package net.bms.coinage
 
+import net.minecraft.ChatFormatting
+import net.minecraft.core.component.DataComponents
+import net.minecraft.network.chat.Component
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -62,6 +65,22 @@ class ShopTradeTest {
         assertNull(ShopTrade.plan(inventory, stock, 100, 0, offer, 1, 3, pawn = false, unlimited = true))
         assertNull(ShopTrade.total(Long.MAX_VALUE, 2))
         assertNull(ShopTrade.total(1, ShopTrade.MAX_BATCHES + 1))
+    }
+
+    @Test
+    fun `market tooltip colors follow the player side of the trade`() {
+        val offer = ItemStack(Items.WHEAT)
+        ShopTradeControls.preview(offer, 10, 12, 3, pawn = false)
+        val retail = offer.get(DataComponents.LORE)!!.lines()
+        assertEquals(Component.literal("").withStyle(ChatFormatting.GOLD).style.color, retail[1].style.color)
+        assertEquals(Component.literal("").withStyle(ChatFormatting.RED).style.color, retail[2].style.color)
+        assertEquals(Component.literal("").withStyle(ChatFormatting.AQUA).style.color, retail[3].style.color)
+
+        val pawnOffer = ItemStack(Items.WHEAT)
+        ShopTradeControls.preview(pawnOffer, 10, 12, null, pawn = true)
+        val pawn = pawnOffer.get(DataComponents.LORE)!!.lines()
+        assertEquals(Component.literal("").withStyle(ChatFormatting.GREEN).style.color, pawn[2].style.color)
+        assertEquals(4, pawn.size)
     }
 
     companion object {

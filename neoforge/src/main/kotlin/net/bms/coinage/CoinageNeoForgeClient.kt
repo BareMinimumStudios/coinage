@@ -55,7 +55,6 @@ class CoinageNeoForgeClient(modBus: IEventBus) {
         }
         NeoForge.EVENT_BUS.addListener { event: ScreenEvent.Init.Post ->
             PurseClient.inventoryButtons(event.screen).forEach(event::addListener)
-            ShopClient.buttons(event.screen).forEach(event::addListener)
             PurseAmountClient.buttons(event.screen).forEach(event::addListener)
         }
     }

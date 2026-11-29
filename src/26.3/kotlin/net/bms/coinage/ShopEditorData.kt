@@ -17,12 +17,32 @@ internal object ShopEditorData {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
 
+    fun markOrderPreview(stack: ItemStack, units: Int, total: Long) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+            putInt("coinage_units", units)
+            putLong("coinage_total", total)
+        }))
+    }
+
+    fun previewUnits(stack: ItemStack): Int = data(stack).getIntOr("coinage_units", 0)
+    fun previewTotal(stack: ItemStack): Long = data(stack).getLongOr("coinage_total", 0)
+
     fun markOffer(stack: ItemStack, number: Int, price: Long) {
         val tag = data(stack)
         tag.putInt("coinage_offer_number", number)
         tag.putLong("coinage_offer_price", price)
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
+
+    fun isShop(stack: ItemStack): Boolean = stack.get(DataComponents.CUSTOM_DATA)?.copyTag()?.getBooleanOr("coinage_shop", false) == true
+
+    fun markActivityOpen(stack: ItemStack) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+            putBoolean("coinage_activity", true)
+        }))
+    }
+
+    fun isActivityOpen(stack: ItemStack): Boolean = stack.get(DataComponents.CUSTOM_DATA)?.copyTag()?.getBooleanOr("coinage_activity", false) == true
 
     fun canManage(stack: ItemStack): Boolean = data(stack).let {
         it.getBooleanOr("coinage_shop", false) && it.getBooleanOr("coinage_manage", false)

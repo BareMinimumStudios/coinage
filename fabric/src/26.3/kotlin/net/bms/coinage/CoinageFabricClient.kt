@@ -64,7 +64,7 @@ object CoinageFabricClient : ClientModInitializer {
                 true
             }
             val buttons = PurseClient.inventoryButtons(screen)
-            val shopButtons = ShopClient.buttons(screen) + PurseAmountClient.buttons(screen)
+            val shopButtons = PurseAmountClient.buttons(screen)
             Screens.getWidgets(screen).addAll(buttons)
             Screens.getWidgets(screen).addAll(shopButtons)
         }
