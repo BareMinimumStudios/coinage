@@ -59,6 +59,8 @@
   "gui.coinage.selected_quantity": "› %s",
   "gui.coinage.base_price": "Usually %s bronze ",
   "gui.coinage.market_reset_minutes": "Prices reset in %s min",
+  "gui.coinage.shop_sells_items": "Sells items",
+  "gui.coinage.shop_buys_items": "Buys items",
   "gui.coinage.recent_activity": "Trades",
   "gui.coinage.close_activity": "Close Recent Trades",
   "gui.coinage.no_activity": "No trades yet",
