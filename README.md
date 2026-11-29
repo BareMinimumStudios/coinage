@@ -13,6 +13,8 @@ By pokesmells and Bare Minimum Studios.
 
 ## Install
 
+The current release is **0.1.2**. See the [changelog](CHANGELOG.md#012---2026-11-29) for the shop and trading updates.
+
 Pick the Coinage JAR for your exact Minecraft version and loader. Install Coinage and its dependencies on the server and on each modded client.
 
 | Minecraft | Java | Fabric dependencies | NeoForge dependencies |
@@ -24,7 +26,7 @@ The [target files](targets/) record the versions used to build and test each rel
 
 ## Use the purse
 
-Press **B**, click the purse icon in your inventory, or run `/coinage purse`. Use the arrows to adjust the number of coins for each denomination. Hold **Shift** to adjust by ten. The extraction button withdraws the selected coins, and **Ctrl**-clicking it puts the selected value into one money bag. **Shift**-click the purse icon to deposit all currency from your inventory. Hold **Shift + Ctrl** while clicking the extraction button to withdraw the full balance as coins if they fit.
+Press **B**, click the purse icon in your inventory or a trading screen, or run `/coinage purse`. The walnut-and-gold popup shows your selection beside the four coin icons. Use the arrows to adjust the number of coins for each denomination. Hold **Shift** to adjust by ten. The extraction button withdraws the selected coins, and **Ctrl**-clicking it puts the selected value into one money bag. **Shift**-click the purse icon to deposit all currency from your inventory. Hold **Shift + Ctrl** while clicking the extraction button to withdraw the full balance as coins if they fit.
 
 Coins stack to 100. The default rates are 100 bronze to 1 silver, 100 silver to 1 gold, and 100 gold to 1 platinum. Servers can change the three ratios in Fzzy Config. Enter plain amounts in bronze or use expressions such as `2 * silver + 5 * bronze`. Press Tab in a command to complete a coin name and see its value in bronze.
 
@@ -54,9 +56,9 @@ Run `/coinage autocollect toggle` to change your preference, or use `/coinage au
 
 ## Shops and server settings
 
-The customer view lists each offer’s item count, current price, and available stock or buyback capacity. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer to review the quantity and total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
+Regular shops **sell items** to players. Pawn shops **buy items** with coins their owners supply. The shop header shows the trade direction, and each offer lists its price in coins and has a stock or buying-capacity indicator. Use the wheel over the list, drag the gold scrollbar, or use the page arrows to browse longer lists. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer and choose **1 offer**, **1 stack**, or **Max** to preview the item count and coin total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
 
-Shop owners can open **Manage** to restock goods, fund a pawn shop, collect proceeds, toggle automation, or open **Edit Offers**. The automation toggle starts disabled. **Recent Trades** shows the shop’s last nine completed orders.
+Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. In a pawn shop, **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Trades** shows the shop’s last nine completed orders with item counts and coin totals.
 
 Server settings use Fzzy Config under `config/coinage/`. Client settings include purse button visibility, HUD position, and balance notifications. Open **Purse button position** in Coinage's client settings to move the button in inventory, Creative, merchant, and pawn shop screens.
 
@@ -83,6 +85,8 @@ The market persists across restarts and resets to base prices every two hours of
 To use the built-in Easy NPC trading screen instead, set up an NPC trade with one item on each side and a plain Coinage coin stack or money bag on one side. With market pricing enabled, those trades use the same world market as Coinage shops. The built-in trade screen uses the walnut merchant theme and shows the current quote with coin icons under **You pay** or **You get**. The NPC editor keeps the configured base price. Emerald trades, two-input trades, and vanilla villagers keep their existing pricing.
 
 ## Merchant datapacks
+
+Villagers, wandering traders, and Easy NPC use the familiar merchant layout with recessed slots and a gold scrollbar. The selected offer has **You pay** and **You get** labels, with coin icons and counts for Coinage currency.
 
 In `config/coinage/economy.toml`, use the `[merchantTrades]` section to choose how Coinage handles newly generated offers.
 

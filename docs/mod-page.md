@@ -17,22 +17,23 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 ## Coins and purses
 
 - **Bronze, silver, gold, and platinum.** Each coin tier stacks to 100. By default, 100 coins equal one coin of the next tier. Servers can adjust those rates.
-- **A purse for every player.** Press **B**, use the inventory button, or run `/coinage purse`. Withdraw coins, bundle money into bags, or use `/coinage pay` when player payments are enabled.
+- **A purse for every player.** Press **B**, use the inventory button, or run `/coinage purse`. Use the walnut-and-gold popup to withdraw coins or bundle money into bags. Use `/coinage pay` when player payments are enabled.
 - **Optional automatic collection.** Run `/coinage autocollect toggle` to send picked-up coins directly to your purse.
 - **Piggy banks and money bags.** Store spare change or carry a fixed amount in a bag. If the server drops purse money on death, compatible versions of You're in Grave Danger and GraveStone Mod can capture the dropped bag.
 
 ## Shops and trading
 
-- **Player shops and pawn shops.** Sell goods from your stock or buy them from other players with funds you supply. Server operators can also set up shops with unlimited stock or funds.
-- **Villagers and wandering traders.** Configure merchant offers and pay for eligible trades directly from your purse.
+- **Player shops and pawn shops.** Regular shops sell goods from stock. Pawn shops buy goods with coins the owner supplies. The header shows which way the trade goes, and each offer shows its price and availability. Use the wheel, gold scrollbar, or arrows to browse longer offer lists.
+- **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and coin total before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
+- **Villagers and wandering traders.** Trade in the familiar layout with recessed slots and clear **You pay** and **You get** labels. Coin prices and payouts show their icons and counts, and eligible trades can draw directly from your purse.
 - **Shared supply and demand.** When enabled, purchases and sales affect prices across participating shops. Prices return to their base values on a configurable timer, which defaults to two hours of game time at 20 TPS.
-- **Easy NPC integration.** Open a named Coinage shop from an NPC command or use shared market prices for eligible trades in Easy NPC’s trading screen.
+- **Easy NPC integration.** Open a named Coinage shop from an NPC command, or trade through Easy NPC’s built-in screen. Eligible NPC offers show the shared market quote with the same coin icons and trade labels.
 
 Server owners can configure the economy through Fzzy Config and use datapacks to customize merchant offers and coin drops.
 
 ## Installation
 
-Install the matching Coinage build and its dependencies on the server and each modded client. Use **Java 21** for Minecraft **1.21.1** or **Java 25** for **26.3**.
+For **Coinage 0.1.2**, see the [release notes](https://github.com/BareMinimumStudios/coinage/blob/main/CHANGELOG.md#012---2026-11-29). Install the matching Coinage build and its dependencies on the server and each modded client. Use **Java 21** for Minecraft **1.21.1** or **Java 25** for **26.3**.
 
 - **Fabric:** Fabric API, Fabric Language Kotlin, and Fzzy Config.
 - **NeoForge:** Kotlin for Forge and Fzzy Config.
