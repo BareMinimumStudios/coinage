@@ -63,20 +63,20 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         back = button("gui.back", 8, 92, 52, 16) { click(44) }
         confirm = button("gui.coinage.confirm_purchase_short", 62, 92, 106, 16) { click(42) }
         history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
-        edit = button("gui.coinage.edit_offers", 89, 18, 70, 16) {
+        edit = button("gui.coinage.edit_offers", 91, 20, 62, 12) {
             Minecraft.getInstance().gui.setScreen(ShopEditScreen(this))
         }
         manage = button("gui.coinage.shop_manage", 90, 108, 59, 16) {
             ownerHelp = false
             click(47)
         }
-        hoppers = button("gui.coinage.owner_hoppers", 17, 91, 70, 16) { click(45) }
-        collect = button("gui.coinage.owner_collect", 89, 91, 70, 16) { click(49) }
-        fundCoins = button("gui.coinage.owner_fund_coins", 45, 109, 39, 16) { click(50) }
+        hoppers = button("gui.coinage.owner_hoppers", 17, 93, 70, 12) { click(45) }
+        collect = button("gui.coinage.owner_collect", 89, 93, 70, 12) { click(49) }
+        fundCoins = button("gui.coinage.owner_fund_coins", 45, 111, 39, 12) { click(50) }
         fundCoins.setTooltip(Tooltip.create(Component.translatable("gui.coinage.owner_fund_coins_hint")))
-        fundPurse = button("gui.coinage.owner_fund_purse", 86, 109, 39, 16) { click(50, 1) }
+        fundPurse = button("gui.coinage.owner_fund_purse", 86, 111, 39, 12) { click(50, 1) }
         fundPurse.setTooltip(Tooltip.create(Component.translatable("gui.coinage.owner_fund_purse_hint")))
-        help = button("gui.coinage.owner_help", 129, 109, 39, 16) {
+        help = button("gui.coinage.owner_help", 129, 111, 39, 12) {
             ownerHelp = !ownerHelp
             refreshButtons()
         }
@@ -123,9 +123,11 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         for (row in offerRows) row.refresh()
         previousOffers.visible = (browsing || ownerView) && (!menu.slots[46].item.isEmpty || !menu.slots[52].item.isEmpty)
         nextOffers.visible = previousOffers.visible
-        previousOffers.setY(topPos + if (ownerView) 109 else 108)
-        nextOffers.setY(topPos + if (ownerView) 109 else 108)
+        previousOffers.setY(topPos + if (ownerView) 111 else 108)
+        nextOffers.setY(topPos + if (ownerView) 111 else 108)
         nextOffers.setX(leftPos + if (ownerView) 26 else 152)
+        previousOffers.setHeight(if (ownerView) 12 else 16)
+        nextOffers.setHeight(if (ownerView) 12 else 16)
         previousOffers.active = !menu.slots[46].item.isEmpty
         nextOffers.active = !menu.slots[52].item.isEmpty
         for (button in listOf(one, stack, maximum, confirm, back)) button.visible = open
@@ -142,9 +144,10 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         history.visible = canManage && !ownerView && !ordering
         history.message = Component.translatable(if (activityOpen) "gui.coinage.back_to_offers" else "gui.coinage.recent_activity")
         manage.visible = canManage && (ownerView || !ordering)
-        manage.setX(leftPos + if (ownerView) 17 else 90)
-        manage.setY(topPos + if (ownerView) 18 else 108)
-        manage.width = if (ownerView) 70 else 59
+        manage.setX(leftPos + if (ownerView) 23 else 90)
+        manage.setY(topPos + if (ownerView) 20 else 108)
+        manage.width = if (ownerView) 62 else 59
+        manage.setHeight(if (ownerView) 12 else 16)
         manage.message = Component.translatable(if (ownerView) "gui.coinage.back_to_offers" else "gui.coinage.shop_manage")
         edit.visible = ownerView && ShopClient.available()
         if (!ownerView) ownerHelp = false
@@ -155,19 +158,19 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         fundPurse.visible = fundCoins.visible
         if (ownerView) {
             val compact = previousOffers.visible && pawn
-            fundCoins.setX(leftPos + if (compact) 45 else 8)
-            fundCoins.width = if (compact) 39 else 52
-            fundPurse.setX(leftPos + if (compact) 86 else 62)
-            fundPurse.width = if (compact) 39 else 52
+            fundCoins.setX(leftPos + if (compact) 45 else 18)
+            fundCoins.width = if (compact) 39 else 44
+            fundPurse.setX(leftPos + if (compact) 86 else 66)
+            fundPurse.width = if (compact) 39 else 44
             help.setX(leftPos + when {
                 compact -> 129
-                pawn -> 116
-                else -> 89
+                pawn -> 114
+                else -> 111
             })
             help.width = when {
                 compact -> 39
-                pawn -> 52
-                else -> 70
+                pawn -> 44
+                else -> 48
             }
             val data = menu.slots[53].item
             val hoppersOn = ShopEditorData.isAutomationEnabled(data)
