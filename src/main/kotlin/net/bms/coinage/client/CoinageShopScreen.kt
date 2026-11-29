@@ -275,14 +275,21 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     override fun renderBg(graphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         val left = leftPos
         val top = topPos
-        graphics.fill(left, top, left + imageWidth, top + imageHeight, BACKGROUND)
-        graphics.fill(left, top, left + imageWidth, top + 2, GOLD_EDGE)
+        graphics.fill(left + 1, top, left + imageWidth - 1, top + imageHeight, OUTLINE)
+        graphics.fill(left, top + 1, left + imageWidth, top + imageHeight - 1, OUTLINE)
+        bevel(graphics, left + 1, top + 1, left + imageWidth - 1, top + imageHeight - 1,
+            BACKGROUND, WOOD_LIGHT, WOOD_DARK)
+        graphics.fill(left + 3, top + 3, left + imageWidth - 3, top + 16, HEADER)
+        graphics.fill(left + 3, top + 3, left + imageWidth - 3, top + 4, BRASS)
+        graphics.fill(left + 3, top + 16, left + imageWidth - 3, top + 17, WOOD_DARK)
+        bevel(graphics, left + 5, top + 137, left + 171, top + 215, PANEL, WOOD_DARK, BORDER)
         for (slot in menu.slots) {
             if (!showSlot(slot.y)) continue
             val x = left + slot.x
             val y = top + slot.y
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, BORDER)
-            graphics.fill(x, y, x + 16, y + 16, SLOT)
+            bevel(graphics, x - 1, y - 1, x + 17, y + 17, SLOT, SLOT_SHADE, WOOD_LIGHT)
+            graphics.fill(x, y, x + 16, y + 1, SLOT_EDGE)
+            graphics.fill(x, y + 1, x + 1, y + 16, SLOT_EDGE)
         }
         if (ownerView && !pawn && previousOffers.visible) {
             val page = menu.slots[48].item.hoverName
@@ -296,16 +303,22 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 graphics.drawString(font, line, left + 12, top + 42 + index * 10, INK, false)
             }
         }
-        if (paneOpen) graphics.fill(left + 5, top + (if (ordering) 32 else 36), left + 171, top + (if (ordering) 96 else 108), PANEL)
+        if (paneOpen) {
+            val insetTop = top + if (ordering) 32 else 36
+            val insetBottom = top + if (ordering) 96 else 108
+            bevel(graphics, left + 5, insetTop, left + 171, insetBottom, PANEL, WOOD_DARK, WOOD_LIGHT)
+        }
         if (browsing) {
             val page = pageLabel
             if (offerScrollbar) {
                 val x = left + SCROLL_X
                 val y = top + SCROLL_TOP
-                graphics.fill(x, y, left + 168, y + SCROLL_HEIGHT, SLOT)
+                bevel(graphics, x, y, left + 168, y + SCROLL_HEIGHT, SLOT, SLOT_SHADE, BORDER)
                 val thumbY = y + thumbOffset
-                graphics.fill(x, thumbY, left + 168, thumbY + thumbHeight, GOLD_EDGE)
-                graphics.fill(x + 1, thumbY + 1, left + 167, thumbY + thumbHeight - 1, HOVER)
+                bevel(graphics, x, thumbY, left + 168, thumbY + thumbHeight, BRASS, GOLD_EDGE, WOOD_DARK)
+                val gripY = thumbY + thumbHeight / 2
+                graphics.fill(x + 2, gripY - 1, left + 166, gripY, WOOD_DARK)
+                graphics.fill(x + 2, gripY, left + 166, gripY + 1, GOLD_EDGE)
             }
             if (previousOffers.visible)
                 graphics.drawString(font, page, left + (imageWidth - font.width(page)) / 2, top + 96, MUTED, false)
@@ -401,9 +414,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             if (stack.isEmpty) return
             val highlight = isHoveredOrFocused
             val available = ShopEditorData.availableUnits(stack)
-            graphics.fill(x, y, x + width, y + height, if (highlight) GOLD_EDGE else BORDER)
-            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1,
-                if (highlight) HOVER else PANEL)
+            bevel(graphics, x, y, x + width, y + height, if (highlight) HOVER else PANEL,
+                if (highlight) GOLD_EDGE else WOOD_LIGHT, WOOD_DARK)
+            bevel(graphics, x + 3, y + 3, x + 21, y + 21, SLOT, SLOT_SHADE, BORDER)
             graphics.renderItem(stack, x + 4, y + 5)
             val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
             val coins = priceCoins(ShopEditorData.offerPrice(stack))
@@ -419,19 +432,34 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
             val highlighted = active && isHoveredOrFocused
             val primary = this === confirm && active
-            val edge = if (highlighted || primary) GOLD_EDGE else BORDER
+            val edge = when {
+                highlighted || primary -> GOLD_EDGE
+                active -> WOOD_LIGHT
+                else -> BORDER
+            }
             val fill = when {
                 !active -> BACKGROUND
                 highlighted -> HOVER
-                else -> PANEL
+                primary -> HOVER
+                else -> BUTTON
             }
-            graphics.fill(x, y, x + width, y + height, edge)
-            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill)
+            bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
             val shown = if (font.width(message) <= width - 4) message
                 else Component.literal(font.plainSubstrByWidth(message.string, width - 4))
             val color = if (!active) MUTED else if (primary) GOLD else INK
             graphics.drawString(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
         }
+    }
+
+    private fun bevel(
+        graphics: GuiGraphics, left: Int, top: Int, right: Int, bottom: Int,
+        face: Int, upperEdge: Int, lowerEdge: Int
+    ) {
+        graphics.fill(left, top, right, bottom, face)
+        graphics.fill(left, top, right - 1, top + 1, upperEdge)
+        graphics.fill(left, top + 1, left + 1, bottom - 1, upperEdge)
+        graphics.fill(right - 1, top + 1, right, bottom, lowerEdge)
+        graphics.fill(left + 1, bottom - 1, right - 1, bottom, lowerEdge)
     }
 
     private fun priceCoins(value: Long): Component =
@@ -442,9 +470,17 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         private const val SCROLL_TOP = 18
         private const val SCROLL_HEIGHT = 76
         private val SUCCESS_STYLE = Component.empty().withStyle(ChatFormatting.GREEN).style.color
-        private const val BACKGROUND = 0xFF2D221E.toInt()
-        private const val PANEL = 0xFF3A2B24.toInt()
-        private const val SLOT = 0xFF211915.toInt()
+        private const val OUTLINE = 0xFF201510.toInt()
+        private const val BACKGROUND = 0xFF51392B.toInt()
+        private const val HEADER = 0xFF3C291F.toInt()
+        private const val PANEL = 0xFF432F25.toInt()
+        private const val SLOT = 0xFF38271F.toInt()
+        private const val SLOT_SHADE = 0xFF251812.toInt()
+        private const val SLOT_EDGE = 0xFF2D1D16.toInt()
+        private const val WOOD_LIGHT = 0xFF8D6549.toInt()
+        private const val WOOD_DARK = 0xFF2B1B14.toInt()
+        private const val BUTTON = 0xFF644635.toInt()
+        private const val BRASS = 0xFFA97942.toInt()
         private const val BORDER = 0xFF6E5040.toInt()
         private const val HOVER = 0xFF513A2E.toInt()
         private const val GOLD_EDGE = 0xFFD7A257.toInt()
