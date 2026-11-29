@@ -16,7 +16,7 @@
   "gui.coinage.price_paid": "Pays %s bronze per trade",
   "gui.coinage.shop_manage": "Manage",
   "gui.coinage.back_to_offers": "Offers",
-  "gui.coinage.shop_stock_view": "Manage shop stock",
+  "gui.coinage.shop_stock_view": "Shop stock",
   "gui.coinage.shop_restock_hint": "Edit stock or shop funds below",
   "gui.coinage.shop_no_offers": "No offers yet",
   "gui.coinage.offer_row_narration": "%s, %s, %s",

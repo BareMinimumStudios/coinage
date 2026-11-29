@@ -44,6 +44,15 @@ internal object ShopTheme {
         return font.plainSubstrByWidth(text, (width - font.width(ellipsis)).coerceAtLeast(0)) + ellipsis
     }
 
+    fun directionBadge(graphics: GuiGraphics, font: Font, right: Int, top: Int, finish: Finish): Int {
+        val key = if (finish == Finish.EBONY) "gui.coinage.shop_buys_items" else "gui.coinage.shop_sells_items"
+        val label = fit(font, Component.translatable(key).string, 72)
+        val left = right - font.width(label) - 8
+        graphics.fill(left, top, right, top + 11, finish.face)
+        graphics.drawString(font, label, left + 4, top + 2, GOLD, false)
+        return left
+    }
+
     fun shopRails(graphics: GuiGraphics, left: Int, top: Int, width: Int, height: Int, finish: Finish) {
         val right = left + width
         val bottom = top + height

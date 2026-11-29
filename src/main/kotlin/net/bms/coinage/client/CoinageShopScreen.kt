@@ -285,17 +285,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun renderLabels(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         val heading = if (ownerView) Component.translatable("gui.coinage.shop_stock_view") else title
-        val direction = if (browsing) {
-            val key = if (pawn) "gui.coinage.shop_buys_items" else "gui.coinage.shop_sells_items"
-            ShopTheme.fit(font, Component.translatable(key).string, 72)
-        } else ""
-        val directionLeft = 145 - font.width(direction)
-        val headingWidth = if (direction.isEmpty()) 142 else directionLeft - 16
+        val headingWidth = if (browsing || ownerView)
+            ShopTheme.directionBadge(graphics, font, 149, 4, finish) - 12 else 142
         graphics.drawString(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
-        if (direction.isNotEmpty()) {
-            graphics.fill(directionLeft - 4, 4, 149, 15, finish.face)
-            graphics.drawString(font, direction, directionLeft, 6, GOLD, false)
-        }
         graphics.drawString(font, playerInventoryTitle, 8, 128, INK, false)
     }
 
