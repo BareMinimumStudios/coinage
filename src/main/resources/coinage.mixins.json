@@ -28,6 +28,8 @@
   "client": [
     "CoinModelPropertyMixin",
     "ContainerScreenAccessor",
+    "MerchantScreenThemeMixin",
+    "MerchantOfferButtonThemeMixin",
     "CreativeScreenAccessor"
   ]
 }

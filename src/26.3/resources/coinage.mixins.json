@@ -27,6 +27,8 @@
   },
   "client": [
     "ContainerScreenAccessor",
+    "MerchantScreenThemeMixin",
+    "MerchantOfferButtonThemeMixin",
     "CreativeScreenAccessor"
   ]
 }
