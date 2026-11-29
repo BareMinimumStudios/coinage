@@ -138,6 +138,13 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
         shop.level?.getBlockEntity(shop.blockPos) === shop &&
             player.distanceToSqr(shop.blockPos.x + .5, shop.blockPos.y + .5, shop.blockPos.z + .5) <= 64
 
+    override fun clickMenuButton(player: Player, id: Int): Boolean {
+        if (stockView || !stillValid(player) || !carried.isEmpty || id !in 0 until shop.pageCount) return false
+        page = id
+        broadcastChanges()
+        return true
+    }
+
     override fun clicked(slot: Int, button: Int, type: ContainerInput, player: Player) {
         if (!stillValid(player)) return
         if (slot in 0..8) {

@@ -12,6 +12,9 @@ import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.contents.TranslatableContents
+import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket
+import kotlin.math.roundToInt
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.Slot
@@ -39,6 +42,17 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private var ownerHelp = false
     private lateinit var previousOffers: Button
     private lateinit var nextOffers: Button
+    private var scrollGrabOffset: Double? = null
+    private var requestedPage = -1
+    private val pageLabel get() = menu.slots[48].item.hoverName
+    private val pageArguments get() = (pageLabel.contents as? TranslatableContents)
+        ?.takeIf { it.key == "gui.coinage.shop_page" }?.args
+    private val pageCount get() = pageArguments?.getOrNull(1)?.toString()?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+    private val currentPage get() = (pageArguments?.getOrNull(0)?.toString()?.toIntOrNull() ?: 1) - 1
+    private val offerScrollbar get() = browsing && pageCount > 1
+    private val thumbHeight get() = (SCROLL_HEIGHT / pageCount).coerceAtLeast(12)
+    private val thumbOffset get() = (currentPage.toDouble() / (pageCount - 1) * (SCROLL_HEIGHT - thumbHeight)).roundToInt()
+
     private var offerRows = emptyList<OfferRow>()
 
     private val activityOpen get() = !ownerView && ShopEditorData.isActivityOpen(menu.slots[51].item)
@@ -54,14 +68,14 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun init() {
         super.init()
-        one = button("gui.coinage.order_one_short", 8, 56, 52, 16) { click(38) }
-        stack = button("gui.coinage.order_stack_short", 62, 56, 52, 16) { click(39) }
-        maximum = button("gui.coinage.order_max_short", 116, 56, 52, 16) { click(40) }
+        one = button("gui.coinage.order_one_short", 13, 52, 52, 12) { click(38) }
+        stack = button("gui.coinage.order_stack_short", 68, 52, 52, 12) { click(39) }
+        maximum = button("gui.coinage.order_max_short", 123, 52, 40, 12) { click(40) }
         one.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_one")))
         stack.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_stack")))
         maximum.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_max")))
-        back = button("gui.back", 8, 92, 52, 16) { click(44) }
-        confirm = button("gui.coinage.confirm_purchase_short", 62, 92, 106, 16) { click(42) }
+        back = button("gui.back", 39, 80, 42, 12) { click(44) }
+        confirm = button("gui.coinage.confirm_purchase_short", 85, 80, 52, 12) { click(42) }
         history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
         edit = button("gui.coinage.edit_offers", 91, 20, 62, 12) {
             Minecraft.getInstance().setScreen(ShopEditScreen(this))
@@ -117,6 +131,58 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         super.containerTick()
         refreshButtons()
     }
+
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, horizontal: Double, vertical: Double): Boolean {
+        if (offerScrollbar && vertical != 0.0 &&
+            mouseX >= leftPos + 8 && mouseX < leftPos + 168 &&
+            mouseY >= topPos + SCROLL_TOP && mouseY < topPos + SCROLL_TOP + SCROLL_HEIGHT) {
+            click(if (vertical > 0) 46 else 52)
+            return true
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontal, vertical)
+    }
+
+    private fun grabScrollbar(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        if (button != 0 || !offerScrollbar || !menu.carried.isEmpty ||
+            mouseX < leftPos + SCROLL_X || mouseX >= leftPos + 168) return false
+        val relativeY = mouseY - topPos - SCROLL_TOP
+        if (relativeY < 0 || relativeY >= SCROLL_HEIGHT) return false
+        val offset = relativeY - thumbOffset
+        scrollGrabOffset = if (offset >= 0 && offset < thumbHeight) offset else thumbHeight / 2.0
+        requestedPage = currentPage
+        dragScrollbar(mouseY, button)
+        return true
+    }
+
+    private fun dragScrollbar(mouseY: Double, button: Int): Boolean {
+        val grab = scrollGrabOffset ?: return false
+        if (button != 0) return false
+        if (offerScrollbar && menu.carried.isEmpty) {
+            val travel = SCROLL_HEIGHT - thumbHeight
+            val fraction = ((mouseY - topPos - SCROLL_TOP - grab) / travel).coerceIn(0.0, 1.0)
+            val page = (fraction * (pageCount - 1)).roundToInt()
+            if (page != requestedPage) {
+                Minecraft.getInstance().connection?.send(ServerboundContainerButtonClickPacket(menu.containerId, page))
+                requestedPage = page
+            }
+        }
+        return true
+    }
+
+    private fun releaseScrollbar(button: Int): Boolean {
+        if (button != 0 || scrollGrabOffset == null) return false
+        scrollGrabOffset = null
+        return true
+    }
+
+    override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean =
+        grabScrollbar(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button)
+
+    override fun mouseDragged(mouseX: Double, mouseY: Double, button: Int, dragX: Double, dragY: Double): Boolean =
+        dragScrollbar(mouseY, button) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY)
+
+    override fun mouseReleased(mouseX: Double, mouseY: Double, button: Int): Boolean =
+        releaseScrollbar(button) || super.mouseReleased(mouseX, mouseY, button)
 
     private fun refreshButtons() {
         val open = ordering
@@ -230,17 +296,25 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 graphics.drawString(font, line, left + 12, top + 42 + index * 10, INK, false)
             }
         }
-        if (paneOpen) graphics.fill(left + 5, top + 36, left + 171, top + 108, PANEL)
+        if (paneOpen) graphics.fill(left + 5, top + (if (ordering) 32 else 36), left + 171, top + (if (ordering) 96 else 108), PANEL)
         if (browsing) {
-            val page = menu.slots[48].item.hoverName
+            val page = pageLabel
+            if (offerScrollbar) {
+                val x = left + SCROLL_X
+                val y = top + SCROLL_TOP
+                graphics.fill(x, y, left + 168, y + SCROLL_HEIGHT, SLOT)
+                val thumbY = y + thumbOffset
+                graphics.fill(x, thumbY, left + 168, thumbY + thumbHeight, GOLD_EDGE)
+                graphics.fill(x + 1, thumbY + 1, left + 167, thumbY + thumbHeight - 1, HOVER)
+            }
             if (previousOffers.visible)
                 graphics.drawString(font, page, left + (imageWidth - font.width(page)) / 2, top + 96, MUTED, false)
             if (menu.slots[0].item.isEmpty)
                 graphics.drawString(font, Component.translatable("gui.coinage.shop_no_offers"), left + 8, top + 28, MUTED, false)
         }
         if (ordering) {
-            graphics.renderItem(selected, left + 8, top + 39)
-            graphics.drawString(font, font.plainSubstrByWidth(selected.hoverName.string, 138), left + 29, top + 43, INK, false)
+            graphics.renderItem(selected, left + 8, top + 35)
+            graphics.drawString(font, font.plainSubstrByWidth(selected.hoverName.string, 138), left + 29, top + 39, INK, false)
             val quote = menu.slots[42].item
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)
@@ -260,7 +334,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 }
             }
             val color = if (notice == null) INK else if (notice.style.color == SUCCESS_STYLE) SUCCESS else ERROR
-            graphics.drawString(font, summary, left + 8, top + 78, color, false)
+            graphics.drawString(font, summary, left + 8, top + 68, color, false)
         } else if (activityOpen) {
             graphics.drawString(font, Component.translatable("gui.coinage.recent_activity"), left + 8, top + 42, GOLD, false)
             if (activityCount == 0) {
@@ -302,6 +376,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         val offer get() = menu.slots[index].item
 
         fun refresh() {
+            width = if (offerScrollbar) 150 else 160
             visible = browsing && !offer.isEmpty
             if (visible) message = Component.translatable("gui.coinage.offer_row_narration", offer.hoverName,
                 price(offer), availability(offer))
@@ -333,7 +408,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
             val coins = priceCoins(ShopEditorData.offerPrice(stack))
             val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
-            graphics.drawString(font, font.plainSubstrByWidth(name.string, 132 - font.width(amount)), x + 24, y + 4, INK, false)
+            graphics.drawString(font, font.plainSubstrByWidth(name.string, width - 28 - font.width(amount)), x + 24, y + 4, INK, false)
             graphics.drawString(font, amount, x + width - 4 - font.width(amount), y + 4, GOLD, false)
             graphics.drawString(font, availability(stack), x + 24, y + 15, if (available == 0) ERROR else MUTED, false)
         }
@@ -363,6 +438,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         CurrencyTooltip.inline(value, ClientPurseState.rates, ChatFormatting.WHITE)
 
     companion object {
+        private const val SCROLL_X = 160
+        private const val SCROLL_TOP = 18
+        private const val SCROLL_HEIGHT = 76
         private val SUCCESS_STYLE = Component.empty().withStyle(ChatFormatting.GREEN).style.color
         private const val BACKGROUND = 0xFF2D221E.toInt()
         private const val PANEL = 0xFF3A2B24.toInt()
