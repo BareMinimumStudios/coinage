@@ -24,10 +24,12 @@ internal object MerchantTheme {
         for (row in 0 until minOf(7, menu.offers.size - scroll)) {
             val y = top + 17 + row * 20
             val active = row + scroll == selected
-            ShopTheme.bevel(graphics, left + 5, y, left + 94, y + 20,
+            ShopTheme.bevel(graphics, left + 5, y, left + 93, y + 20,
                 if (active) ShopTheme.HOVER else finish.face,
                 if (active) ShopTheme.GOLD_EDGE else finish.grain, ShopTheme.WOOD_DARK)
         }
+        ShopTheme.bevel(graphics, left + 93, top + 17, left + 102, top + height - 7,
+            finish.slot, finish.grain, ShopTheme.WOOD_DARK)
         for (slot in menu.slots) {
             val x = left + slot.x
             val y = top + slot.y
