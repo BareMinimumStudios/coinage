@@ -124,6 +124,7 @@ subprojects {
             "javaCompatibility" to "JAVA_$targetJava",
             "kotlinLoaderVersion" to pins.getProperty("kotlin_loader_range"),
             "neoForgeVersion" to pins.getProperty("neoforge_version"),
+            "neoForgeIconProperty" to if (modernTarget) "iconFile" else "logoFile",
             "fabricKotlinVersion" to pins.getProperty("fabric_kotlin_version")
         )
         inputs.properties(values)
