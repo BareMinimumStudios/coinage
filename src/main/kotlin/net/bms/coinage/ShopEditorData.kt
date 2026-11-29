@@ -17,14 +17,16 @@ internal object ShopEditorData {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
 
-    fun markOrderPreview(stack: ItemStack, units: Int, total: Long) {
+    fun markOrderPreview(stack: ItemStack, units: Int, total: Long, quantitySlot: Int) {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
             putInt("coinage_units", units)
             putLong("coinage_total", total)
+            putInt("coinage_quantity_slot", quantitySlot)
         }))
     }
 
     fun previewUnits(stack: ItemStack): Int = data(stack).getInt("coinage_units")
+    fun previewQuantitySlot(stack: ItemStack): Int = data(stack).getInt("coinage_quantity_slot")
     fun previewTotal(stack: ItemStack): Long = data(stack).getLong("coinage_total")
 
     fun markOffer(stack: ItemStack, number: Int, price: Long) {

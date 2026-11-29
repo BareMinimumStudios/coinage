@@ -14,12 +14,12 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     private var quote: Quote? = null
     private var activityOpen = false
 
-    private data class Quote(val batches: Int, val unitPrice: Long)
+    private data class Quote(val batches: Int, val unitPrice: Long, val quantitySlot: Int)
 
     fun select(offer: ShopOffer, price: Long) {
         activityOpen = false
         selected = offer
-        quote = Quote(1, price)
+        quote = Quote(1, price, 38)
     }
 
     fun click(slot: Int, player: ServerPlayer, canManage: Boolean): Boolean {
@@ -37,11 +37,11 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         }
         val current = shop.quote(offer, shop.market(player))
         when (slot) {
-            38 -> quote = Quote(1, current)
-            39 -> quote = Quote(offer.stack.maxStackSize / offer.stack.count, current)
+            38 -> quote = Quote(1, current, slot)
+            39 -> quote = Quote(offer.stack.maxStackSize / offer.stack.count, current, slot)
             40 -> {
                 val max = shop.maxBatches(player, offer, current)
-                quote = if (max > 0) Quote(max, current) else null
+                quote = if (max > 0) Quote(max, current, slot) else null
                 return max > 0
             }
             42 -> {
@@ -91,7 +91,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                 Component.translatable("gui.coinage.order_quantity", units, offer.stack.hoverName).withStyle(ChatFormatting.AQUA),
                 Component.translatable("gui.coinage.order_total", total).withStyle(ChatFormatting.GOLD)
             ))
-        ShopEditorData.markOrderPreview(confirmation, units, total)
+        ShopEditorData.markOrderPreview(confirmation, units, total, order.quantitySlot)
         display.setItem(42, confirmation)
     }
 

@@ -83,6 +83,15 @@ class ShopTradeTest {
         assertEquals(4, pawn.size)
     }
 
+    @Test
+    fun `a quote preserves which quantity control the player selected`() {
+        val quote = ItemStack(Items.WHEAT)
+        ShopEditorData.markOrderPreview(quote, 64, 352, 39)
+        assertEquals(64, ShopEditorData.previewUnits(quote))
+        assertEquals(352L, ShopEditorData.previewTotal(quote))
+        assertEquals(39, ShopEditorData.previewQuantitySlot(quote))
+    }
+
     companion object {
         @BeforeAll
         @JvmStatic
