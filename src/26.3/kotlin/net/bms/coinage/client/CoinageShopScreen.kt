@@ -86,8 +86,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     private fun button(key: String, x: Int, y: Int, w: Int, h: Int, action: () -> Unit): Button =
-        addRenderableWidget(Button.builder(Component.translatable(key)) { action() }
-            .bounds(leftPos + x, topPos + y, w, h).build())
+        addRenderableWidget(ShopButton(leftPos + x, topPos + y, w, h, Component.translatable(key), action))
 
     private fun click(index: Int) {
         if (!menu.carried.isEmpty) return
@@ -153,15 +152,18 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick)
         val left = leftPos
         val top = topPos
-        graphics.fill(left + 7, top + 17, left + 169, top + 35, CHEST)
-        if (ownerView) {
-            graphics.fill(left + 7, top + 89, left + 169, top + 107, CHEST)
-        } else {
-            graphics.fill(left + 7, top + 35, left + 169, top + 125, CHEST)
+        graphics.fill(left, top, left + imageWidth, top + imageHeight, BACKGROUND)
+        graphics.fill(left, top, left + imageWidth, top + 2, GOLD_EDGE)
+        for (slot in menu.slots) {
+            if (!showSlot(slot.x, slot.y) && !(ownerView && slot.y == 108 && slot.x == 116)) continue
+            val x = left + slot.x
+            val y = top + slot.y
+            graphics.fill(x - 1, y - 1, x + 17, y + 17, BORDER)
+            graphics.fill(x, y, x + 16, y + 16, SLOT)
         }
+        if (paneOpen) graphics.fill(left + 5, top + 36, left + 171, top + 108, PANEL)
         if (browsing) {
             val page = menu.slots[48].item.hoverName
             if (previousOffers.visible)
@@ -201,7 +203,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 val receipt = receiptAt(row) ?: break
                 val y = top + 54 + row * 17
                 val hovered = mouseX in (left + 7)..(left + 168) && mouseY in y until (y + 17)
-                graphics.fill(left + 7, y, left + 169, y + 16, if (hovered) 0xFFE5D5A9.toInt() else 0xFFD2C9AF.toInt())
+                graphics.fill(left + 7, y, left + 169, y + 16, if (hovered) HOVER else PANEL)
                 graphics.item(receipt, left + 9, y)
                 graphics.text(font, font.plainSubstrByWidth(receipt.hoverName.string, 137), left + 28, y, INK, false)
                 val total = receipt.get(DataComponents.LORE)?.lines()?.firstOrNull() ?: continue
@@ -257,9 +259,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             if (stack.isEmpty) return
             val highlight = isHoveredOrFocused
             val available = ShopEditorData.availableUnits(stack)
-            graphics.fill(x, y, x + width, y + height, if (highlight) 0xFF947039.toInt() else 0xFF8D8471.toInt())
+            graphics.fill(x, y, x + width, y + height, if (highlight) GOLD_EDGE else BORDER)
             graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1,
-                if (highlight) 0xFFE5D5A9.toInt() else 0xFFD2C9AF.toInt())
+                if (highlight) HOVER else PANEL)
             graphics.item(stack, x + 4, y + 5)
             val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
             val coins = priceCoins(ShopEditorData.offerPrice(stack))
@@ -270,16 +272,41 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         }
     }
 
+    private inner class ShopButton(x: Int, y: Int, width: Int, height: Int, label: Component, action: () -> Unit) :
+        Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
+        override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+            val highlighted = active && isHoveredOrFocused
+            val primary = this === confirm && active
+            val edge = if (highlighted || primary) GOLD_EDGE else BORDER
+            val fill = when {
+                !active -> BACKGROUND
+                highlighted -> HOVER
+                else -> PANEL
+            }
+            graphics.fill(x, y, x + width, y + height, edge)
+            graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill)
+            val shown = if (font.width(message) <= width - 6) message
+                else Component.literal(font.plainSubstrByWidth(message.string, width - 6))
+            val color = if (!active) MUTED else if (primary) GOLD else INK
+            graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
+        }
+    }
+
     private fun priceCoins(value: Long): Component =
-        CurrencyTooltip.inline(value, ClientPurseState.rates, ChatFormatting.DARK_GRAY)
+        CurrencyTooltip.inline(value, ClientPurseState.rates, ChatFormatting.WHITE)
 
     companion object {
         private val SUCCESS_STYLE = Component.empty().withStyle(ChatFormatting.GREEN).style.color
-        private const val CHEST = 0xFFC6C6C6.toInt()
-        private const val ERROR = 0xFF94352C.toInt()
-        private const val SUCCESS = 0xFF286832.toInt()
-        private const val INK = 0xFF373228.toInt()
-        private const val GOLD = 0xFF76541C.toInt()
-        private const val MUTED = 0xFF575047.toInt()
+        private const val BACKGROUND = 0xFF2D221E.toInt()
+        private const val PANEL = 0xFF3A2B24.toInt()
+        private const val SLOT = 0xFF211915.toInt()
+        private const val BORDER = 0xFF6E5040.toInt()
+        private const val HOVER = 0xFF513A2E.toInt()
+        private const val GOLD_EDGE = 0xFFD7A257.toInt()
+        private const val ERROR = 0xFFFF8A80.toInt()
+        private const val SUCCESS = 0xFF9CDA96.toInt()
+        private const val INK = 0xFFFFF0DD.toInt()
+        private const val GOLD = 0xFFFFD494.toInt()
+        private const val MUTED = 0xFFD0B6A5.toInt()
     }
 }
