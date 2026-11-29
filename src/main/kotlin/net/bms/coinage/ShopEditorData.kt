@@ -18,6 +18,17 @@ internal object ShopEditorData {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
 
+    fun markOwnerControls(stack: ItemStack, automation: Boolean, coins: Long) {
+        val tag = data(stack).apply {
+            putBoolean("coinage_automation", automation)
+            putLong("coinage_stored", coins)
+        }
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
+    }
+
+    fun isAutomationEnabled(stack: ItemStack): Boolean = data(stack).getBoolean("coinage_automation")
+    fun storedCoins(stack: ItemStack): Long = data(stack).getLong("coinage_stored")
+
     fun markOrderPreview(stack: ItemStack, units: Int, total: Long, quantitySlot: Int) {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
             putInt("coinage_units", units)

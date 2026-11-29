@@ -8,11 +8,11 @@ import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.ContainerInput
 
 internal object ShopScreenClick {
-    fun send(menu: ChestMenu, index: Int) {
+    fun send(menu: ChestMenu, index: Int, button: Int = 0) {
         val client = Minecraft.getInstance()
         if (client.player?.containerMenu !== menu || !menu.carried.isEmpty) return
         client.connection?.send(ServerboundContainerClickPacket(
-            menu.containerId, menu.stateId, index.toShort(), 0, ContainerInput.PICKUP, Int2ObjectMaps.emptyMap(), HashedStack.EMPTY
+            menu.containerId, menu.stateId, index.toShort(), button.toByte(), ContainerInput.PICKUP, Int2ObjectMaps.emptyMap(), HashedStack.EMPTY
         ))
     }
 }

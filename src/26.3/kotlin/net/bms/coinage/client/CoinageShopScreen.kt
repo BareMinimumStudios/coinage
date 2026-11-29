@@ -31,6 +31,12 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private var activityPage = 0
     private val ownerView get() = ShopEditorData.isStockView(menu.slots[53].item)
     private lateinit var manage: Button
+    private lateinit var hoppers: Button
+    private lateinit var collect: Button
+    private lateinit var fundCoins: Button
+    private lateinit var fundPurse: Button
+    private lateinit var help: Button
+    private var ownerHelp = false
     private lateinit var previousOffers: Button
     private lateinit var nextOffers: Button
     private var offerRows = emptyList<OfferRow>()
@@ -57,14 +63,27 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         back = button("gui.back", 8, 92, 52, 16) { click(44) }
         confirm = button("gui.coinage.confirm_purchase_short", 62, 92, 106, 16) { click(42) }
         history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
-        edit = button("gui.coinage.edit_offers", 90, 18, 78, 16) {
+        edit = button("gui.coinage.edit_offers", 89, 18, 70, 16) {
             Minecraft.getInstance().gui.setScreen(ShopEditScreen(this))
         }
-        manage = button("gui.coinage.shop_manage", 90, 108, 59, 16) { click(47) }
+        manage = button("gui.coinage.shop_manage", 90, 108, 59, 16) {
+            ownerHelp = false
+            click(47)
+        }
+        hoppers = button("gui.coinage.owner_hoppers", 17, 91, 70, 16) { click(45) }
+        collect = button("gui.coinage.owner_collect", 89, 91, 70, 16) { click(49) }
+        fundCoins = button("gui.coinage.owner_fund_coins", 45, 109, 39, 16) { click(50) }
+        fundCoins.setTooltip(Tooltip.create(Component.translatable("gui.coinage.owner_fund_coins_hint")))
+        fundPurse = button("gui.coinage.owner_fund_purse", 86, 109, 39, 16) { click(50, 1) }
+        fundPurse.setTooltip(Tooltip.create(Component.translatable("gui.coinage.owner_fund_purse_hint")))
+        help = button("gui.coinage.owner_help", 129, 109, 39, 16) {
+            ownerHelp = !ownerHelp
+            refreshButtons()
+        }
         previousOffers = button("gui.coinage.recent_later", 8, 108, 16, 16) { click(46) }
         nextOffers = button("gui.coinage.recent_earlier", 152, 108, 16, 16) { click(52) }
-        previousOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.previous_shop_page")))
-        nextOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.next_shop_page")))
+        previousOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.owner_prev_page")))
+        nextOffers.setTooltip(Tooltip.create(Component.translatable("gui.coinage.owner_next_page")))
         offerRows = (0 until ShopTrade.OFFERS_PER_PAGE).map { index ->
             addRenderableWidget(OfferRow(index, leftPos + 8, topPos + 18 + index * 26))
         }
@@ -88,10 +107,10 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private fun button(key: String, x: Int, y: Int, w: Int, h: Int, action: () -> Unit): Button =
         addRenderableWidget(ShopButton(leftPos + x, topPos + y, w, h, Component.translatable(key), action))
 
-    private fun click(index: Int) {
+    private fun click(index: Int, button: Int = 0) {
         if (!menu.carried.isEmpty) return
         // Send the server slot action without predicting a pickup of a shop control.
-        ShopScreenClick.send(menu, index)
+        ShopScreenClick.send(menu, index, button)
     }
 
     override fun containerTick() {
@@ -102,8 +121,11 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private fun refreshButtons() {
         val open = ordering
         for (row in offerRows) row.refresh()
-        previousOffers.visible = browsing && (!menu.slots[46].item.isEmpty || !menu.slots[52].item.isEmpty)
+        previousOffers.visible = (browsing || ownerView) && (!menu.slots[46].item.isEmpty || !menu.slots[52].item.isEmpty)
         nextOffers.visible = previousOffers.visible
+        previousOffers.setY(topPos + if (ownerView) 109 else 108)
+        nextOffers.setY(topPos + if (ownerView) 109 else 108)
+        nextOffers.setX(leftPos + if (ownerView) 26 else 152)
         previousOffers.active = !menu.slots[46].item.isEmpty
         nextOffers.active = !menu.slots[52].item.isEmpty
         for (button in listOf(one, stack, maximum, confirm, back)) button.visible = open
@@ -120,11 +142,44 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         history.visible = canManage && !ownerView && !ordering
         history.message = Component.translatable(if (activityOpen) "gui.coinage.back_to_offers" else "gui.coinage.recent_activity")
         manage.visible = canManage && (ownerView || !ordering)
-        manage.setX(leftPos + if (ownerView) 8 else 90)
+        manage.setX(leftPos + if (ownerView) 17 else 90)
         manage.setY(topPos + if (ownerView) 18 else 108)
-        manage.width = if (ownerView) 78 else 59
+        manage.width = if (ownerView) 70 else 59
         manage.message = Component.translatable(if (ownerView) "gui.coinage.back_to_offers" else "gui.coinage.shop_manage")
         edit.visible = ownerView && ShopClient.available()
+        if (!ownerView) ownerHelp = false
+        hoppers.visible = ownerView
+        collect.visible = ownerView
+        help.visible = ownerView
+        fundCoins.visible = ownerView && pawn
+        fundPurse.visible = fundCoins.visible
+        if (ownerView) {
+            val compact = previousOffers.visible && pawn
+            fundCoins.setX(leftPos + if (compact) 45 else 8)
+            fundCoins.width = if (compact) 39 else 52
+            fundPurse.setX(leftPos + if (compact) 86 else 62)
+            fundPurse.width = if (compact) 39 else 52
+            help.setX(leftPos + when {
+                compact -> 129
+                pawn -> 116
+                else -> 89
+            })
+            help.width = when {
+                compact -> 39
+                pawn -> 52
+                else -> 70
+            }
+            val data = menu.slots[53].item
+            val hoppersOn = ShopEditorData.isAutomationEnabled(data)
+            hoppers.message = Component.translatable("gui.coinage.owner_hoppers",
+                Component.translatable(if (hoppersOn) "options.on" else "options.off"))
+            hoppers.setTooltip(Tooltip.create(menu.slots[45].item.hoverName))
+            val coins = ShopEditorData.storedCoins(data)
+            collect.active = coins > 0L
+            collect.setTooltip(Tooltip.create(if (collect.active) menu.slots[49].item.hoverName
+                else Component.translatable("gui.coinage.owner_nothing_to_collect")))
+            help.message = Component.translatable(if (ownerHelp) "gui.coinage.owner_stock" else "gui.coinage.owner_help")
+        }
         activityPage = if (activityOpen) activityPage.coerceAtMost(lastActivityPage) else 0
         earlier.visible = activityOpen && lastActivityPage > 0
         later.visible = earlier.visible
@@ -132,17 +187,14 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         later.active = activityPage > 0
     }
 
-    private fun showSlot(x: Int, y: Int): Boolean {
-        if (y == 18 || y == 90) return false
-        if (y == 108) return ownerView && x != 116
-        return y !in 36..72 || ownerView
-    }
+    private fun showSlot(y: Int): Boolean =
+        y >= 139 || (y in 36..72 && ownerView && !ownerHelp)
 
     override fun isHovering(x: Int, y: Int, width: Int, height: Int, mouseX: Double, mouseY: Double): Boolean =
-        showSlot(x, y) && super.isHovering(x, y, width, height, mouseX, mouseY)
+        showSlot(y) && super.isHovering(x, y, width, height, mouseX, mouseY)
 
     override fun extractSlot(graphics: GuiGraphicsExtractor, slot: Slot, mouseX: Int, mouseY: Int) {
-        if (showSlot(slot.x, slot.y)) super.extractSlot(graphics, slot, mouseX, mouseY)
+        if (showSlot(slot.y)) super.extractSlot(graphics, slot, mouseX, mouseY)
     }
 
     override fun extractLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
@@ -157,11 +209,23 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         graphics.fill(left, top, left + imageWidth, top + imageHeight, BACKGROUND)
         graphics.fill(left, top, left + imageWidth, top + 2, GOLD_EDGE)
         for (slot in menu.slots) {
-            if (!showSlot(slot.x, slot.y) && !(ownerView && slot.y == 108 && slot.x == 116)) continue
+            if (!showSlot(slot.y)) continue
             val x = left + slot.x
             val y = top + slot.y
             graphics.fill(x - 1, y - 1, x + 17, y + 17, BORDER)
             graphics.fill(x, y, x + 16, y + 16, SLOT)
+        }
+        if (ownerView && !pawn && previousOffers.visible) {
+            val page = menu.slots[48].item.hoverName
+            if (font.width(page) <= 43)
+                graphics.text(font, page, left + 64 - font.width(page) / 2, top + 113, MUTED, false)
+        }
+        if (ownerView && ownerHelp) {
+            graphics.fill(left + 7, top + 35, left + 169, top + 89, PANEL)
+            val helpText = Component.translatable(if (pawn) "gui.coinage.owner_help_pawn" else "gui.coinage.owner_help_shop")
+            font.split(helpText, 150).take(4).forEachIndexed { index, line ->
+                graphics.text(font, line, left + 12, top + 42 + index * 10, INK, false)
+            }
         }
         if (paneOpen) graphics.fill(left + 5, top + 36, left + 171, top + 108, PANEL)
         if (browsing) {
@@ -285,8 +349,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             }
             graphics.fill(x, y, x + width, y + height, edge)
             graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill)
-            val shown = if (font.width(message) <= width - 6) message
-                else Component.literal(font.plainSubstrByWidth(message.string, width - 6))
+            val shown = if (font.width(message) <= width - 4) message
+                else Component.literal(font.plainSubstrByWidth(message.string, width - 4))
             val color = if (!active) MUTED else if (primary) GOLD else INK
             graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
         }

@@ -108,7 +108,9 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
                     else "gui.coinage.shop_payment_instructions"))
                 if (canManage(viewer)) add(Component.translatable("gui.coinage.shop_owner_instructions"))
             }))
-            ShopEditorData.markMenu(this, canManage(viewer), shop.nextOfferNumber, shop.shopBlock.pawn, stockView && canManage(viewer))
+            val manage = canManage(viewer)
+            ShopEditorData.markMenu(this, manage, shop.nextOfferNumber, shop.shopBlock.pawn, stockView && manage)
+            if (stockView && manage) ShopEditorData.markOwnerControls(this, shop.automationEnabled, shop.storedCoins)
         })
         trades.render(canManage(viewer))
     }
