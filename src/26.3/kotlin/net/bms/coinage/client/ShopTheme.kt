@@ -26,6 +26,25 @@ internal object ShopTheme {
     const val GOLD = 0xFFFFD494.toInt()
     const val MUTED = 0xFFD0B6A5.toInt()
 
+    enum class Finish(val rail: Int, val grain: Int, val tray: Int, val face: Int) {
+        WALNUT(0xFF805736.toInt(), 0xFF9B7149.toInt(), 0xFF322119.toInt(), 0xFF513629.toInt()),
+        EBONY(0xFF624238.toInt(), 0xFF8C6454.toInt(), 0xFF281C20.toInt(), 0xFF453039.toInt())
+    }
+
+    fun shopRails(graphics: GuiGraphicsExtractor, left: Int, top: Int, width: Int, height: Int, finish: Finish) {
+        val right = left + width
+        val bottom = top + height
+        bevel(graphics, left + 2, top + 4, left + 6, bottom - 4, finish.rail, finish.grain, WOOD_DARK)
+        bevel(graphics, right - 6, top + 4, right - 2, bottom - 4, finish.rail, finish.grain, WOOD_DARK)
+        bevel(graphics, left + 2, bottom - 7, right - 2, bottom - 2, finish.rail, finish.grain, WOOD_DARK)
+        for (offset in 24 until height - 14 step 29) {
+            graphics.fill(left + 4, top + offset, left + 5, top + offset + 9, finish.grain)
+            graphics.fill(right - 5, top + offset + 7, right - 4, top + offset + 16, WOOD_DARK)
+        }
+        graphics.fill(left + 4, bottom - 5, left + 6, bottom - 3, BRASS)
+        graphics.fill(right - 6, bottom - 5, right - 4, bottom - 3, BRASS)
+    }
+
     fun frame(graphics: GuiGraphicsExtractor, left: Int, top: Int, width: Int, height: Int) {
         graphics.fill(left + 1, top, left + width - 1, top + height, OUTLINE)
         graphics.fill(left, top + 1, left + width, top + height - 1, OUTLINE)

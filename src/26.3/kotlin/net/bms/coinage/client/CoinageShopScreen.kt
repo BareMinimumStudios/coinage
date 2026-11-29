@@ -80,6 +80,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private val paneOpen get() = ordering || activityOpen
     private val browsing get() = !ownerView && !paneOpen
     private val pawn get() = ShopEditorData.isPawnShop(menu.slots[53].item)
+    private val finish get() = if (pawn) ShopTheme.Finish.EBONY else ShopTheme.Finish.WALNUT
     private val activityCount get() = (36..44).count { !menu.slots[it].item.isEmpty }
         .takeIf { !menu.slots[36].item.isEmpty } ?: 0
     private val lastActivityPage get() = ((activityCount - 1).coerceAtLeast(0)) / 3
@@ -296,6 +297,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         val left = leftPos
         val top = topPos
         frame(graphics, left, top, imageWidth, imageHeight)
+        ShopTheme.shopRails(graphics, left, top, imageWidth, imageHeight, finish)
         bevel(graphics, left + 5, top + 137, left + 171, top + 215, PANEL, WOOD_DARK, BORDER)
         for (slot in menu.slots) {
             if (!showSlot(slot.y)) continue
@@ -323,6 +325,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             bevel(graphics, left + 5, insetTop, left + 171, insetBottom, PANEL, WOOD_DARK, WOOD_LIGHT)
         }
         if (browsing) {
+            bevel(graphics, left + 6, top + 17, left + 170, top + 96, finish.tray, SLOT_SHADE, finish.grain)
             val page = pageLabel
             if (offerScrollbar) {
                 val x = left + SCROLL_X
@@ -443,7 +446,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             if (stack.isEmpty) return
             val highlight = isHoveredOrFocused
             val available = ShopEditorData.availableUnits(stack)
-            bevel(graphics, x, y, x + width, y + height, if (highlight) HOVER else PANEL,
+            bevel(graphics, x, y, x + width, y + height, if (highlight) HOVER else finish.face,
                 if (highlight) GOLD_EDGE else WOOD_LIGHT, WOOD_DARK)
             bevel(graphics, x + 3, y + 3, x + 21, y + 21, SLOT, SLOT_SHADE, BORDER)
             graphics.item(stack, x + 4, y + 5)
@@ -452,8 +455,23 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
             graphics.text(font, font.plainSubstrByWidth(name.string, width - 28 - font.width(amount)), x + 24, y + 4, INK, false)
             graphics.text(font, amount, x + width - 4 - font.width(amount), y + 4, GOLD, false)
-            graphics.text(font, availability(stack), x + 24, y + 15, if (available == 0) ERROR else MUTED, false)
+            stockIcon(graphics, x + 24, y + 16, available)
+            val stockLabel = font.plainSubstrByWidth(availability(stack).string, width - 36)
+            graphics.text(font, stockLabel, x + 32, y + 15, if (available == 0) ERROR else MUTED, false)
         }
+    }
+
+    private fun stockIcon(graphics: GuiGraphicsExtractor, x: Int, y: Int, available: Int) {
+        val color = when (available) {
+            0 -> ERROR
+            ShopTrade.UNLIMITED -> GOLD
+            else -> SUCCESS
+        }
+        graphics.fill(x, y + 1, x + 1, y + 5, color)
+        graphics.fill(x + 4, y + 1, x + 5, y + 5, color)
+        graphics.fill(x + 1, y, x + 4, y + 1, color)
+        graphics.fill(x + 1, y + 5, x + 4, y + 6, color)
+        if (available != 0) graphics.fill(x + 1, y + 2, x + 4, y + 4, color)
     }
 
     private fun priceCoins(value: Long): Component =
