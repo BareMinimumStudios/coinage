@@ -1,0 +1,77 @@
+package net.bms.coinage.client
+
+import net.minecraft.client.gui.Font
+import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.Button
+import net.minecraft.network.chat.Component
+
+internal object ShopTheme {
+    const val OUTLINE = 0xFF201510.toInt()
+    const val BACKGROUND = 0xFF51392B.toInt()
+    const val HEADER = 0xFF3C291F.toInt()
+    const val PANEL = 0xFF432F25.toInt()
+    const val SLOT = 0xFF38271F.toInt()
+    const val SLOT_SHADE = 0xFF251812.toInt()
+    const val SLOT_EDGE = 0xFF2D1D16.toInt()
+    const val WOOD_LIGHT = 0xFF8D6549.toInt()
+    const val WOOD_DARK = 0xFF2B1B14.toInt()
+    const val BUTTON = 0xFF644635.toInt()
+    const val BRASS = 0xFFA97942.toInt()
+    const val BORDER = 0xFF6E5040.toInt()
+    const val HOVER = 0xFF513A2E.toInt()
+    const val GOLD_EDGE = 0xFFD7A257.toInt()
+    const val ERROR = 0xFFFF8A80.toInt()
+    const val SUCCESS = 0xFF9CDA96.toInt()
+    const val INK = 0xFFFFF0DD.toInt()
+    const val GOLD = 0xFFFFD494.toInt()
+    const val MUTED = 0xFFD0B6A5.toInt()
+
+    fun frame(graphics: GuiGraphicsExtractor, left: Int, top: Int, width: Int, height: Int) {
+        graphics.fill(left + 1, top, left + width - 1, top + height, OUTLINE)
+        graphics.fill(left, top + 1, left + width, top + height - 1, OUTLINE)
+        bevel(graphics, left + 1, top + 1, left + width - 1, top + height - 1,
+            BACKGROUND, WOOD_LIGHT, WOOD_DARK)
+        graphics.fill(left + 3, top + 3, left + width - 3, top + 16, HEADER)
+        graphics.fill(left + 3, top + 3, left + width - 3, top + 4, BRASS)
+        graphics.fill(left + 3, top + 16, left + width - 3, top + 17, WOOD_DARK)
+    }
+
+    fun bevel(
+        graphics: GuiGraphicsExtractor, left: Int, top: Int, right: Int, bottom: Int,
+        face: Int, upperEdge: Int, lowerEdge: Int
+    ) {
+        graphics.fill(left, top, right, bottom, face)
+        graphics.fill(left, top, right - 1, top + 1, upperEdge)
+        graphics.fill(left, top + 1, left + 1, bottom - 1, upperEdge)
+        graphics.fill(right - 1, top + 1, right, bottom, lowerEdge)
+        graphics.fill(left + 1, bottom - 1, right - 1, bottom, lowerEdge)
+    }
+
+    class Control(
+        private val font: Font, x: Int, y: Int, width: Int, height: Int, label: Component,
+        private val primary: Boolean, action: () -> Unit
+    ) :
+        Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
+        override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+            val highlighted = active && isHoveredOrFocused
+            val primary = this.primary && active
+            val edge = when {
+                highlighted || primary -> GOLD_EDGE
+                active -> WOOD_LIGHT
+                else -> BORDER
+            }
+            val fill = when {
+                !active -> BACKGROUND
+                highlighted -> HOVER
+                primary -> HOVER
+                else -> BUTTON
+            }
+            bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
+            val shown = if (font.width(message) <= width - 4) message
+                else Component.literal(font.plainSubstrByWidth(message.string, width - 4))
+            val color = if (!active) MUTED else if (primary) GOLD else INK
+            graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
+        }
+    }
+
+}

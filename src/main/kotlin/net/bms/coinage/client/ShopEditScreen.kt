@@ -35,9 +35,10 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
 
     override fun init() {
         val left = (width - 288) / 2
-        val top = (height - 228) / 2
-        number = addRenderableWidget(EditBox(font, left + 12, top + 42, 86, 20,
+        val top = (height - 208) / 2
+        number = addRenderableWidget(EditBox(font, left + 16, top + 38, 78, 14,
             Component.translatable("gui.coinage.offer_number"))).apply {
+            setBordered(false)
             setMaxLength(10)
             setFilter { value -> value.all(Char::isDigit) }
             value = savedNumber
@@ -50,35 +51,35 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
                 updateSource()
             }
         }
-        price = addRenderableWidget(EditBox(font, left + 12, top + 80, 264, 20,
+        price = addRenderableWidget(EditBox(font, left + 16, top + 69, 256, 14,
             Component.translatable("gui.coinage.offer_price"))).apply {
+            setBordered(false)
             setMaxLength(ShopEditPayloads.MAX_EXPRESSION)
             value = savedPrice
             setResponder { savedPrice = it }
         }
-        addRenderableWidget(Button.builder(Component.literal("<")) { select(-1) }
-            .bounds(left + 104, top + 42, 22, 20).build())
-        addRenderableWidget(Button.builder(Component.literal(">")) { select(1) }
-            .bounds(left + 130, top + 42, 22, 20).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.coinage.new_offer")) {
+        control(Component.literal("<"), left + 105, top + 36, 22) { select(-1) }
+        control(Component.literal(">"), left + 131, top + 36, 22) { select(1) }
+        control(Component.translatable("gui.coinage.new_offer"), left + 159, top + 36, 117) {
             number.value = ShopEditorData.nextOffer(shopMenu.slots[53].item).toString()
             price.value = "silver"
             useExisting = false
             updateSource()
-        }.bounds(left + 158, top + 42, 118, 20).build())
-        source = addRenderableWidget(Button.builder(Component.empty()) {
+        }
+        source = control(Component.empty(), left + 12, top + 135, 264) {
             useExisting = !useExisting
             updateSource()
-        }.bounds(left + 12, top + 146, 264, 20).build())
-        save = addRenderableWidget(Button.builder(Component.translatable("gui.coinage.save_offer")) { submit(false) }
-            .bounds(left + 12, top + 172, 84, 20).build())
-        delete = addRenderableWidget(Button.builder(Component.translatable("gui.coinage.delete_offer").withStyle(ChatFormatting.RED)) { submit(true) }
-            .bounds(left + 102, top + 172, 84, 20).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel")) { onClose() }
-            .bounds(left + 192, top + 172, 84, 20).build())
+        }
+        save = control(Component.translatable("gui.coinage.save_offer"), left + 12, top + 159, 84, primary = true) { submit(false) }
+        delete = control(Component.translatable("gui.coinage.delete_offer").withStyle(ChatFormatting.RED),
+            left + 102, top + 159, 84) { submit(true) }
+        control(Component.translatable("gui.cancel"), left + 192, top + 159, 84) { onClose() }
         updateSource()
         setInitialFocus(price)
     }
+
+    private fun control(label: Component, x: Int, y: Int, width: Int, primary: Boolean = false, action: () -> Unit): Button =
+        addRenderableWidget(ShopTheme.Control(font, x, y, width, 16, label, primary, action))
 
     private fun updateSource() {
         if (::source.isInitialized) source.message = Component.translatable(
@@ -147,23 +148,37 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     override fun render(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         super.renderBackground(graphics, mouseX, mouseY, partialTick)
         val left = (width - 288) / 2
-        val top = (height - 228) / 2
+        val top = (height - 208) / 2
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
-        graphics.fill(left, top, left + 288, top + 228, 0xF21A1A1A.toInt())
-        graphics.fill(left, top, left + 288, top + 2, 0xFFF2F2F2.toInt())
-        graphics.drawString(font, title, left + 12, top + 12, 0xFFF2F2F2.toInt())
-        graphics.drawString(font, Component.translatable("gui.coinage.offer_number"), left + 12, top + 30, 0xFFF2F2F2.toInt())
-        graphics.drawString(font, Component.translatable("gui.coinage.offer_price"), left + 12, top + 68, 0xFFF2F2F2.toInt())
-        graphics.drawString(font, Component.translatable("gui.coinage.offer_template"), left + 12, top + 106, 0xFFF2F2F2.toInt())
+        ShopTheme.frame(graphics, left, top, 288, 208)
+        graphics.drawString(font, title, left + 12, top + 6, ShopTheme.GOLD, false)
+        graphics.drawString(font, Component.translatable("gui.coinage.offer_number"), left + 12, top + 24, ShopTheme.INK, false)
+        graphics.drawString(font, Component.translatable("gui.coinage.offer_price"), left + 12, top + 55, ShopTheme.INK, false)
+        graphics.drawString(font, Component.translatable("gui.coinage.offer_template"), left + 12, top + 89, ShopTheme.INK, false)
+        field(graphics, left + 12, top + 33, 86, number.isFocused)
+        field(graphics, left + 12, top + 64, 264, price.isFocused)
+        ShopTheme.bevel(graphics, left + 12, top + 101, left + 276, top + 130,
+            ShopTheme.PANEL, ShopTheme.WOOD_DARK, ShopTheme.WOOD_LIGHT)
+        ShopTheme.bevel(graphics, left + 16, top + 106, left + 34, top + 124,
+            ShopTheme.SLOT, ShopTheme.SLOT_SHADE, ShopTheme.WOOD_LIGHT)
         val item = currentItem
-        if (!item.isEmpty) {
-            graphics.renderItem(item, left + 12, top + 121)
-            graphics.drawString(font, font.plainSubstrByWidth("${item.count} × ${item.hoverName.string}", 218), left + 34, top + 125, 0xFFF2F2F2.toInt())
-        } else graphics.drawString(font, Component.translatable(if (useExisting)
-            "gui.coinage.existing_offer_hint" else "gui.coinage.empty_template_hint"), left + 12, top + 125, 0xFFB8B8B8.toInt())
+        val description = if (!item.isEmpty) {
+            graphics.renderItem(item, left + 17, top + 107)
+            Component.literal("${item.count} × ${item.hoverName.string}")
+        } else Component.translatable(
+            if (useExisting) "gui.coinage.existing_offer_hint" else "gui.coinage.empty_template_hint")
+        font.split(description, 226).take(2).forEachIndexed { index, line ->
+            graphics.drawString(font, line, left + 40, top + 106 + index * 10,
+                if (item.isEmpty) ShopTheme.MUTED else ShopTheme.INK, false)
+        }
         font.split(status, 264).take(2).forEachIndexed { index, line ->
-            graphics.drawString(font, line, left + 12, top + 201 + index * 10, 0xFFF2F2F2.toInt())
+            graphics.drawString(font, line, left + 12, top + 181 + index * 10, ShopTheme.INK, false)
         }
         super.render(graphics, mouseX, mouseY, partialTick)
+    }
+    private fun field(graphics: GuiGraphics, x: Int, y: Int, width: Int, focused: Boolean) {
+        ShopTheme.bevel(graphics, x, y, x + width, y + 19, ShopTheme.SLOT,
+            if (focused) ShopTheme.GOLD_EDGE else ShopTheme.SLOT_SHADE,
+            if (focused) ShopTheme.GOLD_EDGE else ShopTheme.WOOD_LIGHT)
     }
 }

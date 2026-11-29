@@ -1,5 +1,23 @@
 package net.bms.coinage.client
 
+import net.bms.coinage.client.ShopTheme.BUTTON
+import net.bms.coinage.client.ShopTheme.PANEL
+import net.bms.coinage.client.ShopTheme.SLOT
+import net.bms.coinage.client.ShopTheme.SLOT_SHADE
+import net.bms.coinage.client.ShopTheme.SLOT_EDGE
+import net.bms.coinage.client.ShopTheme.WOOD_LIGHT
+import net.bms.coinage.client.ShopTheme.WOOD_DARK
+import net.bms.coinage.client.ShopTheme.BRASS
+import net.bms.coinage.client.ShopTheme.BORDER
+import net.bms.coinage.client.ShopTheme.HOVER
+import net.bms.coinage.client.ShopTheme.GOLD_EDGE
+import net.bms.coinage.client.ShopTheme.ERROR
+import net.bms.coinage.client.ShopTheme.SUCCESS
+import net.bms.coinage.client.ShopTheme.INK
+import net.bms.coinage.client.ShopTheme.GOLD
+import net.bms.coinage.client.ShopTheme.MUTED
+import net.bms.coinage.client.ShopTheme.bevel
+import net.bms.coinage.client.ShopTheme.frame
 import net.bms.coinage.ClientPurseState
 import net.bms.coinage.CurrencyTooltip
 import net.bms.coinage.ShopEditorData
@@ -102,8 +120,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         offerRows = (0 until ShopTrade.OFFERS_PER_PAGE).map { index ->
             addRenderableWidget(OfferRow(index, leftPos + 8, topPos + 18 + index * 26))
         }
-        earlier = button("gui.coinage.recent_earlier", 152, 38, 16, 16) { moveActivityPage(1) }
-        later = button("gui.coinage.recent_later", 134, 38, 16, 16) { moveActivityPage(-1) }
+        earlier = button("gui.coinage.recent_earlier", 152, 38, 16, 12) { moveActivityPage(1) }
+        later = button("gui.coinage.recent_later", 134, 38, 16, 12) { moveActivityPage(-1) }
         earlier.setTooltip(Tooltip.create(Component.translatable("gui.coinage.older_trades")))
         later.setTooltip(Tooltip.create(Component.translatable("gui.coinage.newer_trades")))
         refreshButtons()
@@ -120,7 +138,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     private fun button(key: String, x: Int, y: Int, w: Int, h: Int, action: () -> Unit): Button =
-        addRenderableWidget(ShopButton(leftPos + x, topPos + y, w, h, Component.translatable(key), action))
+        addRenderableWidget(ShopTheme.Control(font, leftPos + x, topPos + y, w, h, Component.translatable(key),
+            key == "gui.coinage.confirm_purchase_short", action))
 
     private fun click(index: Int, button: Int = 0) {
         if (!menu.carried.isEmpty) return
@@ -276,13 +295,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         val left = leftPos
         val top = topPos
-        graphics.fill(left + 1, top, left + imageWidth - 1, top + imageHeight, OUTLINE)
-        graphics.fill(left, top + 1, left + imageWidth, top + imageHeight - 1, OUTLINE)
-        bevel(graphics, left + 1, top + 1, left + imageWidth - 1, top + imageHeight - 1,
-            BACKGROUND, WOOD_LIGHT, WOOD_DARK)
-        graphics.fill(left + 3, top + 3, left + imageWidth - 3, top + 16, HEADER)
-        graphics.fill(left + 3, top + 3, left + imageWidth - 3, top + 4, BRASS)
-        graphics.fill(left + 3, top + 16, left + imageWidth - 3, top + 17, WOOD_DARK)
+        frame(graphics, left, top, imageWidth, imageHeight)
         bevel(graphics, left + 5, top + 137, left + 171, top + 215, PANEL, WOOD_DARK, BORDER)
         for (slot in menu.slots) {
             if (!showSlot(slot.y)) continue
@@ -356,13 +369,28 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             }
             for (row in 0..2) {
                 val receipt = receiptAt(row) ?: break
-                val y = top + 54 + row * 17
-                val hovered = mouseX in (left + 7)..(left + 168) && mouseY in y until (y + 17)
-                graphics.fill(left + 7, y, left + 169, y + 16, if (hovered) HOVER else PANEL)
-                graphics.item(receipt, left + 9, y)
-                graphics.text(font, font.plainSubstrByWidth(receipt.hoverName.string, 137), left + 28, y, INK, false)
+                val y = top + RECEIPT_TOP + row * RECEIPT_HEIGHT
+                val hovered = mouseX in (left + 7)..(left + 168) && mouseY in y until (y + RECEIPT_HEIGHT)
+                bevel(graphics, left + 7, y, left + 169, y + RECEIPT_HEIGHT - 1, if (hovered) HOVER else BUTTON,
+                    if (hovered) GOLD_EDGE else WOOD_LIGHT, WOOD_DARK)
+                bevel(graphics, left + 8, y + 1, left + 27, y + RECEIPT_HEIGHT - 2, SLOT, SLOT_SHADE, BORDER)
+                graphics.item(receipt, left + 9, y + 1)
+                val trade = (receipt.hoverName.contents as? TranslatableContents)?.args
+                val itemName = trade?.getOrNull(2) as? Component
+                val title = if (itemName == null) receipt.hoverName else
+                    Component.translatable("gui.coinage.order_quantity", trade[1], itemName)
+                graphics.text(font, font.plainSubstrByWidth(title.string, 135), left + 30, y + 1, INK, false)
                 val total = receipt.get(DataComponents.LORE)?.lines()?.firstOrNull() ?: continue
-                graphics.text(font, font.plainSubstrByWidth(total.string, 137), left + 28, y + 8, GOLD, false)
+                val price = (total.contents as? TranslatableContents)?.args?.firstOrNull()?.toString()?.toLongOrNull()
+                val amount = price?.let(::priceCoins) ?: total
+                val amountWidth = font.width(amount)
+                if (amountWidth <= 135) {
+                    val playerWidth = 135 - amountWidth - 4
+                    if (playerWidth > 0)
+                        graphics.text(font, font.plainSubstrByWidth(trade?.firstOrNull()?.toString().orEmpty(), playerWidth),
+                            left + 30, y + 9, MUTED, false)
+                    graphics.text(font, amount, left + 165 - amountWidth, y + 9, GOLD, false)
+                }
             }
         }
     }
@@ -379,9 +407,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             if (offer != null) graphics.setTooltipForNextFrame(font, offer, mouseX, mouseY)
         }
         if (!activityOpen || !menu.carried.isEmpty || mouseX !in (leftPos + 7)..(leftPos + 168)) return
-        val y = mouseY - topPos - 54
-        if (y !in 0 until 51) return
-        val receipt = receiptAt(y / 17) ?: return
+        val y = mouseY - topPos - RECEIPT_TOP
+        if (y !in 0 until RECEIPT_HEIGHT * 3 || y % RECEIPT_HEIGHT == RECEIPT_HEIGHT - 1) return
+        val receipt = receiptAt(y / RECEIPT_HEIGHT) ?: return
         graphics.setTooltipForNextFrame(font, receipt, mouseX, mouseY)
     }
 
@@ -428,67 +456,15 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         }
     }
 
-    private inner class ShopButton(x: Int, y: Int, width: Int, height: Int, label: Component, action: () -> Unit) :
-        Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
-        override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
-            val highlighted = active && isHoveredOrFocused
-            val primary = this === confirm && active
-            val edge = when {
-                highlighted || primary -> GOLD_EDGE
-                active -> WOOD_LIGHT
-                else -> BORDER
-            }
-            val fill = when {
-                !active -> BACKGROUND
-                highlighted -> HOVER
-                primary -> HOVER
-                else -> BUTTON
-            }
-            bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
-            val shown = if (font.width(message) <= width - 4) message
-                else Component.literal(font.plainSubstrByWidth(message.string, width - 4))
-            val color = if (!active) MUTED else if (primary) GOLD else INK
-            graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
-        }
-    }
-
-    private fun bevel(
-        graphics: GuiGraphicsExtractor, left: Int, top: Int, right: Int, bottom: Int,
-        face: Int, upperEdge: Int, lowerEdge: Int
-    ) {
-        graphics.fill(left, top, right, bottom, face)
-        graphics.fill(left, top, right - 1, top + 1, upperEdge)
-        graphics.fill(left, top + 1, left + 1, bottom - 1, upperEdge)
-        graphics.fill(right - 1, top + 1, right, bottom, lowerEdge)
-        graphics.fill(left + 1, bottom - 1, right - 1, bottom, lowerEdge)
-    }
-
     private fun priceCoins(value: Long): Component =
         CurrencyTooltip.inline(value, ClientPurseState.rates, ChatFormatting.WHITE)
 
     companion object {
+        private const val RECEIPT_TOP = 52
+        private const val RECEIPT_HEIGHT = 18
         private const val SCROLL_X = 160
         private const val SCROLL_TOP = 18
         private const val SCROLL_HEIGHT = 76
         private val SUCCESS_STYLE = Component.empty().withStyle(ChatFormatting.GREEN).style.color
-        private const val OUTLINE = 0xFF201510.toInt()
-        private const val BACKGROUND = 0xFF51392B.toInt()
-        private const val HEADER = 0xFF3C291F.toInt()
-        private const val PANEL = 0xFF432F25.toInt()
-        private const val SLOT = 0xFF38271F.toInt()
-        private const val SLOT_SHADE = 0xFF251812.toInt()
-        private const val SLOT_EDGE = 0xFF2D1D16.toInt()
-        private const val WOOD_LIGHT = 0xFF8D6549.toInt()
-        private const val WOOD_DARK = 0xFF2B1B14.toInt()
-        private const val BUTTON = 0xFF644635.toInt()
-        private const val BRASS = 0xFFA97942.toInt()
-        private const val BORDER = 0xFF6E5040.toInt()
-        private const val HOVER = 0xFF513A2E.toInt()
-        private const val GOLD_EDGE = 0xFFD7A257.toInt()
-        private const val ERROR = 0xFFFF8A80.toInt()
-        private const val SUCCESS = 0xFF9CDA96.toInt()
-        private const val INK = 0xFFFFF0DD.toInt()
-        private const val GOLD = 0xFFFFD494.toInt()
-        private const val MUTED = 0xFFD0B6A5.toInt()
     }
 }
