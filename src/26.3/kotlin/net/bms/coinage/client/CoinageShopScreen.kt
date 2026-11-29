@@ -286,8 +286,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun extractLabels(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         val heading = if (ownerView) Component.translatable("gui.coinage.shop_stock_view") else title
-        val headingWidth = if (browsing || ownerView)
-            ShopTheme.directionBadge(graphics, font, 149, 4, finish) - 12 else 142
+        val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish) - 12
         graphics.text(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
         graphics.text(font, playerInventoryTitle, 8, 128, INK, false)
     }
