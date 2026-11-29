@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-29
+
 ### Added
 
 - Shop price previews show the base price, current price, and time until the shared market resets.
@@ -15,6 +17,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 
 - Updated Coinage to the Bare Minimum License v1.1.
+- Gave regular and pawn shops distinct wood finishes, compact controls, and clear buying and selling labels.
+- Retained the merchant layout for villagers and Easy NPC while adding recessed slots, gold scrollbars, and coin totals under **You pay** and **You get**.
+- Recolored the purse popup in walnut and gold while preserving the four coin icons.
+
+### Fixed
+
+- Kept the purse icon clear of the frame on shop and merchant screens.
+- Updated the 26.3 NeoForge mod icon metadata to use the supported field.
 
 ## [0.1.1] - 2026-11-27
 
@@ -34,6 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Open Coinage shops through Easy NPC or apply market prices to eligible Easy NPC trades.
 - Configure the economy through Fzzy Config and customize merchant offers and loot through datapacks.
 
-[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BareMinimumStudios/coinage/compare/7c9dbe9...v0.1.1
 [0.1.0-dev]: https://modrinth.com/mod/coinage-poke097/versions
