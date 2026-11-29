@@ -32,8 +32,8 @@ internal object ShopTheme {
     ) {
         WALNUT(0xFF805736.toInt(), 0xFF9B7149.toInt(), 0xFF322119.toInt(), 0xFF513629.toInt(),
             BACKGROUND, HEADER, SLOT),
-        EBONY(0xFF624238.toInt(), 0xFF8C6454.toInt(), 0xFF281C20.toInt(), 0xFF453039.toInt(),
-            0xFF423038.toInt(), 0xFF35252D.toInt(), 0xFF33242A.toInt())
+        EBONY(0xFF573E2B.toInt(), 0xFF7F6143.toInt(), 0xFF211912.toInt(), 0xFF3B2B1F.toInt(),
+            0xFF392B20.toInt(), 0xFF2C2118.toInt(), 0xFF2B2018.toInt())
     }
 
     fun finish(pawn: Boolean) = if (pawn) Finish.EBONY else Finish.WALNUT
