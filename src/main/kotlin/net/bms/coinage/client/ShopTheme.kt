@@ -26,9 +26,22 @@ internal object ShopTheme {
     const val GOLD = 0xFFFFD494.toInt()
     const val MUTED = 0xFFD0B6A5.toInt()
 
-    enum class Finish(val rail: Int, val grain: Int, val tray: Int, val face: Int) {
-        WALNUT(0xFF805736.toInt(), 0xFF9B7149.toInt(), 0xFF322119.toInt(), 0xFF513629.toInt()),
-        EBONY(0xFF624238.toInt(), 0xFF8C6454.toInt(), 0xFF281C20.toInt(), 0xFF453039.toInt())
+    enum class Finish(
+        val rail: Int, val grain: Int, val tray: Int, val face: Int,
+        val body: Int, val header: Int, val slot: Int
+    ) {
+        WALNUT(0xFF805736.toInt(), 0xFF9B7149.toInt(), 0xFF322119.toInt(), 0xFF513629.toInt(),
+            BACKGROUND, HEADER, SLOT),
+        EBONY(0xFF624238.toInt(), 0xFF8C6454.toInt(), 0xFF281C20.toInt(), 0xFF453039.toInt(),
+            0xFF423038.toInt(), 0xFF35252D.toInt(), 0xFF33242A.toInt())
+    }
+
+    fun finish(pawn: Boolean) = if (pawn) Finish.EBONY else Finish.WALNUT
+
+    fun fit(font: Font, text: String, width: Int): String {
+        if (font.width(text) <= width) return text
+        val ellipsis = "…"
+        return font.plainSubstrByWidth(text, (width - font.width(ellipsis)).coerceAtLeast(0)) + ellipsis
     }
 
     fun shopRails(graphics: GuiGraphics, left: Int, top: Int, width: Int, height: Int, finish: Finish) {
@@ -45,12 +58,12 @@ internal object ShopTheme {
         graphics.fill(right - 6, bottom - 5, right - 4, bottom - 3, BRASS)
     }
 
-    fun frame(graphics: GuiGraphics, left: Int, top: Int, width: Int, height: Int) {
+    fun frame(graphics: GuiGraphics, left: Int, top: Int, width: Int, height: Int, finish: Finish) {
         graphics.fill(left + 1, top, left + width - 1, top + height, OUTLINE)
         graphics.fill(left, top + 1, left + width, top + height - 1, OUTLINE)
         bevel(graphics, left + 1, top + 1, left + width - 1, top + height - 1,
-            BACKGROUND, WOOD_LIGHT, WOOD_DARK)
-        graphics.fill(left + 3, top + 3, left + width - 3, top + 16, HEADER)
+            finish.body, finish.grain, WOOD_DARK)
+        graphics.fill(left + 3, top + 3, left + width - 3, top + 16, finish.header)
         graphics.fill(left + 3, top + 3, left + width - 3, top + 4, BRASS)
         graphics.fill(left + 3, top + 16, left + width - 3, top + 17, WOOD_DARK)
     }
@@ -68,26 +81,27 @@ internal object ShopTheme {
 
     class Control(
         private val font: Font, x: Int, y: Int, width: Int, height: Int, label: Component,
-        private val primary: Boolean, action: () -> Unit
+        private val primary: Boolean, private val finish: () -> Finish, action: () -> Unit
     ) :
         Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
         override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+            val finish = finish()
             val highlighted = active && isHoveredOrFocused
             val primary = this.primary && active
             val edge = when {
                 highlighted || primary -> GOLD_EDGE
-                active -> WOOD_LIGHT
+                active -> finish.grain
                 else -> BORDER
             }
             val fill = when {
-                !active -> BACKGROUND
+                !active -> finish.body
                 highlighted -> HOVER
                 primary -> HOVER
-                else -> BUTTON
+                else -> finish.face
             }
             bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
             val shown = if (font.width(message) <= width - 4) message
-                else Component.literal(font.plainSubstrByWidth(message.string, width - 4))
+                else Component.literal(fit(font, message.string, width - 4))
             val color = if (!active) MUTED else if (primary) GOLD else INK
             graphics.drawString(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight) / 2, color, false)
         }

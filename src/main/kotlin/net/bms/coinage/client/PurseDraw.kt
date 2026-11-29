@@ -11,8 +11,11 @@ internal object PurseDraw {
     private val texture = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/purse_widget.png")
     private val panel = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/purse_panel.png")
 
-    fun region(graphics: GuiGraphics, x: Int, y: Int, u: Int, v: Int, width: Int, height: Int) {
-        graphics.blit(texture, x, y, width, height, u.toFloat(), v.toFloat(), width, height, 128, 64)
+    fun region(graphics: GuiGraphics, x: Int, y: Int, u: Int, v: Int, width: Int, height: Int, inset: Boolean = false) {
+        val shrink = if (inset) 2 else 0
+        val left = if (inset) x + 1 else x
+        val top = if (inset) y + 1 else y
+        graphics.blit(texture, left, top, width - shrink, height - shrink, u.toFloat(), v.toFloat(), width, height, 128, 64)
     }
 
     fun background(graphics: GuiGraphics, x: Int, y: Int) {
@@ -24,10 +27,10 @@ internal object PurseDraw {
 }
 
 internal class PurseSpriteButton(x: Int, y: Int, width: Int, height: Int, text: Component,
-    private val u: Int, private val v: Int, press: () -> Unit) :
+    private val u: Int, private val v: Int, private val inset: Boolean = false, press: () -> Unit) :
     Button(x, y, width, height, text, OnPress { press() }, DEFAULT_NARRATION) {
     override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         val state = if (active && isHoveredOrFocused) 1 else 0
-        PurseDraw.region(graphics, x, y, u, v + state * height, width, height)
+        PurseDraw.region(graphics, x, y, u, v + state * height, width, height, inset)
     }
 }

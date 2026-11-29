@@ -16,6 +16,7 @@ import net.minecraft.world.item.ItemStack
 internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     Screen(Component.translatable("gui.coinage.edit_offers")) {
     private val shopMenu = parent.menu
+    private val finish = ShopTheme.finish(ShopEditorData.isPawnShop(shopMenu.slots[53].item))
     private val client get() = Minecraft.getInstance()
     private lateinit var number: EditBox
     private lateinit var price: EditBox
@@ -85,7 +86,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     }
 
     private fun control(label: Component, x: Int, y: Int, width: Int, primary: Boolean = false, action: () -> Unit): Button =
-        addRenderableWidget(ShopTheme.Control(font, x, y, width, 14, label, primary, action))
+        addRenderableWidget(ShopTheme.Control(font, x, y, width, 14, label, primary, { finish }, action))
 
     private fun updateSource() {
         if (::source.isInitialized) source.message = Component.translatable(
@@ -151,7 +152,8 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         val left = panelLeft
         val top = panelTop
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
-        ShopTheme.frame(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT)
+        ShopTheme.frame(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT, finish)
+        ShopTheme.shopRails(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT, finish)
         graphics.text(font, title, left + 12, top + 6, ShopTheme.GOLD, false)
         graphics.text(font, Component.translatable("gui.coinage.offer_number"), left + 12, top + 21, ShopTheme.INK, false)
         graphics.text(font, Component.translatable("gui.coinage.offer_price"), left + 12, top + 49, ShopTheme.INK, false)
@@ -159,9 +161,9 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         field(graphics, left + 12, top + 31, 58, number.isFocused)
         field(graphics, left + 12, top + 59, 201, price.isFocused)
         ShopTheme.bevel(graphics, left + 12, top + 88, left + 213, top + 109,
-            ShopTheme.PANEL, ShopTheme.WOOD_DARK, ShopTheme.WOOD_LIGHT)
+            finish.tray, ShopTheme.WOOD_DARK, finish.grain)
         ShopTheme.bevel(graphics, left + 14, top + 90, left + 32, top + 108,
-            ShopTheme.SLOT, ShopTheme.SLOT_SHADE, ShopTheme.WOOD_LIGHT)
+            finish.slot, ShopTheme.SLOT_SHADE, finish.grain)
         val item = currentItem
         val description = if (!item.isEmpty) {
             graphics.item(item, left + 15, top + 91)
@@ -178,9 +180,9 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
     private fun field(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int, focused: Boolean) {
-        ShopTheme.bevel(graphics, x, y, x + width, y + 16, ShopTheme.SLOT,
+        ShopTheme.bevel(graphics, x, y, x + width, y + 16, finish.slot,
             if (focused) ShopTheme.GOLD_EDGE else ShopTheme.SLOT_SHADE,
-            if (focused) ShopTheme.GOLD_EDGE else ShopTheme.WOOD_LIGHT)
+            if (focused) ShopTheme.GOLD_EDGE else finish.grain)
     }
     companion object {
         private const val PANEL_WIDTH = 225

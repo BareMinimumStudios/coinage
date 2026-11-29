@@ -1,11 +1,8 @@
 package net.bms.coinage.client
 
-import net.bms.coinage.client.ShopTheme.BUTTON
-import net.bms.coinage.client.ShopTheme.PANEL
 import net.bms.coinage.client.ShopTheme.SLOT
 import net.bms.coinage.client.ShopTheme.SLOT_SHADE
 import net.bms.coinage.client.ShopTheme.SLOT_EDGE
-import net.bms.coinage.client.ShopTheme.WOOD_LIGHT
 import net.bms.coinage.client.ShopTheme.WOOD_DARK
 import net.bms.coinage.client.ShopTheme.BRASS
 import net.bms.coinage.client.ShopTheme.BORDER
@@ -79,7 +76,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private val paneOpen get() = ordering || activityOpen
     private val browsing get() = !ownerView && !paneOpen
     private val pawn get() = ShopEditorData.isPawnShop(menu.slots[53].item)
-    private val finish get() = if (pawn) ShopTheme.Finish.EBONY else ShopTheme.Finish.WALNUT
+    private val finish get() = ShopTheme.finish(pawn)
     private val activityCount get() = (36..44).count { !menu.slots[it].item.isEmpty }
         .takeIf { !menu.slots[36].item.isEmpty } ?: 0
     private val lastActivityPage get() = ((activityCount - 1).coerceAtLeast(0)) / 3
@@ -139,7 +136,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     private fun button(key: String, x: Int, y: Int, w: Int, h: Int, action: () -> Unit): Button =
         addRenderableWidget(ShopTheme.Control(font, leftPos + x, topPos + y, w, h, Component.translatable(key),
-            key == "gui.coinage.confirm_purchase_short", action))
+            key == "gui.coinage.confirm_purchase_short", { finish }, action))
 
     private fun click(index: Int, button: Int = 0) {
         if (!menu.carried.isEmpty) return
@@ -288,21 +285,21 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun renderLabels(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         val heading = if (ownerView) Component.translatable("gui.coinage.shop_stock_view") else title
-        graphics.drawString(font, font.plainSubstrByWidth(heading.string, 160), 8, 6, INK, false)
+        graphics.drawString(font, ShopTheme.fit(font, heading.string, 142), 8, 6, INK, false)
         graphics.drawString(font, playerInventoryTitle, 8, 128, INK, false)
     }
 
     override fun renderBg(graphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         val left = leftPos
         val top = topPos
-        frame(graphics, left, top, imageWidth, imageHeight)
+        frame(graphics, left, top, imageWidth, imageHeight, finish)
         ShopTheme.shopRails(graphics, left, top, imageWidth, imageHeight, finish)
-        bevel(graphics, left + 5, top + 137, left + 171, top + 215, PANEL, WOOD_DARK, BORDER)
+        bevel(graphics, left + 5, top + 137, left + 171, top + 215, finish.tray, WOOD_DARK, finish.grain)
         for (slot in menu.slots) {
             if (!showSlot(slot.y)) continue
             val x = left + slot.x
             val y = top + slot.y
-            bevel(graphics, x - 1, y - 1, x + 17, y + 17, SLOT, SLOT_SHADE, WOOD_LIGHT)
+            bevel(graphics, x - 1, y - 1, x + 17, y + 17, finish.slot, SLOT_SHADE, finish.grain)
             graphics.fill(x, y, x + 16, y + 1, SLOT_EDGE)
             graphics.fill(x, y + 1, x + 1, y + 16, SLOT_EDGE)
         }
@@ -312,7 +309,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 graphics.drawString(font, page, left + 64 - font.width(page) / 2, top + 113, MUTED, false)
         }
         if (ownerView && ownerHelp) {
-            graphics.fill(left + 7, top + 35, left + 169, top + 89, PANEL)
+            graphics.fill(left + 7, top + 35, left + 169, top + 89, finish.tray)
             val helpText = Component.translatable(if (pawn) "gui.coinage.owner_help_pawn" else "gui.coinage.owner_help_shop")
             font.split(helpText, 150).take(4).forEachIndexed { index, line ->
                 graphics.drawString(font, line, left + 12, top + 42 + index * 10, INK, false)
@@ -321,7 +318,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         if (paneOpen) {
             val insetTop = top + if (ordering) 32 else 36
             val insetBottom = top + if (ordering) 96 else 108
-            bevel(graphics, left + 5, insetTop, left + 171, insetBottom, PANEL, WOOD_DARK, WOOD_LIGHT)
+            bevel(graphics, left + 5, insetTop, left + 171, insetBottom, finish.tray, WOOD_DARK, finish.grain)
         }
         if (browsing) {
             bevel(graphics, left + 6, top + 17, left + 170, top + 96, finish.tray, SLOT_SHADE, finish.grain)
@@ -343,7 +340,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         }
         if (ordering) {
             graphics.renderItem(selected, left + 8, top + 35)
-            graphics.drawString(font, font.plainSubstrByWidth(selected.hoverName.string, 138), left + 29, top + 39, INK, false)
+            graphics.drawString(font, ShopTheme.fit(font, selected.hoverName.string, 135), left + 29, top + 39, INK, false)
             val quote = menu.slots[42].item
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)
@@ -373,15 +370,15 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 val receipt = receiptAt(row) ?: break
                 val y = top + RECEIPT_TOP + row * RECEIPT_HEIGHT
                 val hovered = mouseX in (left + 7)..(left + 168) && mouseY in y until (y + RECEIPT_HEIGHT)
-                bevel(graphics, left + 7, y, left + 169, y + RECEIPT_HEIGHT - 1, if (hovered) HOVER else BUTTON,
-                    if (hovered) GOLD_EDGE else WOOD_LIGHT, WOOD_DARK)
-                bevel(graphics, left + 8, y + 1, left + 27, y + RECEIPT_HEIGHT - 2, SLOT, SLOT_SHADE, BORDER)
+                bevel(graphics, left + 7, y, left + 169, y + RECEIPT_HEIGHT - 1, if (hovered) HOVER else finish.face,
+                    if (hovered) GOLD_EDGE else finish.grain, WOOD_DARK)
+                bevel(graphics, left + 8, y + 1, left + 27, y + RECEIPT_HEIGHT - 2, finish.slot, SLOT_SHADE, finish.grain)
                 graphics.renderItem(receipt, left + 9, y + 1)
                 val trade = (receipt.hoverName.contents as? TranslatableContents)?.args
                 val itemName = trade?.getOrNull(2) as? Component
                 val title = if (itemName == null) receipt.hoverName else
                     Component.translatable("gui.coinage.order_quantity", trade[1], itemName)
-                graphics.drawString(font, font.plainSubstrByWidth(title.string, 135), left + 30, y + 1, INK, false)
+                graphics.drawString(font, ShopTheme.fit(font, title.string, 135), left + 30, y + 1, INK, false)
                 val total = receipt.get(DataComponents.LORE)?.lines()?.firstOrNull() ?: continue
                 val price = (total.contents as? TranslatableContents)?.args?.firstOrNull()?.toString()?.toLongOrNull()
                 val amount = price?.let(::priceCoins) ?: total
@@ -446,16 +443,16 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             val highlight = isHoveredOrFocused
             val available = ShopEditorData.availableUnits(stack)
             bevel(graphics, x, y, x + width, y + height, if (highlight) HOVER else finish.face,
-                if (highlight) GOLD_EDGE else WOOD_LIGHT, WOOD_DARK)
-            bevel(graphics, x + 3, y + 3, x + 21, y + 21, SLOT, SLOT_SHADE, BORDER)
+                if (highlight) GOLD_EDGE else finish.grain, WOOD_DARK)
+            bevel(graphics, x + 3, y + 3, x + 21, y + 21, finish.slot, SLOT_SHADE, finish.grain)
             graphics.renderItem(stack, x + 4, y + 5)
             val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
             val coins = priceCoins(ShopEditorData.offerPrice(stack))
             val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
-            graphics.drawString(font, font.plainSubstrByWidth(name.string, width - 28 - font.width(amount)), x + 24, y + 4, INK, false)
+            graphics.drawString(font, ShopTheme.fit(font, name.string, width - 28 - font.width(amount)), x + 24, y + 4, INK, false)
             graphics.drawString(font, amount, x + width - 4 - font.width(amount), y + 4, GOLD, false)
             stockIcon(graphics, x + 24, y + 16, available)
-            val stockLabel = font.plainSubstrByWidth(availability(stack).string, width - 36)
+            val stockLabel = ShopTheme.fit(font, availability(stack).string, width - 36)
             graphics.drawString(font, stockLabel, x + 32, y + 15, if (available == 0) ERROR else MUTED, false)
         }
     }

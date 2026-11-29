@@ -28,7 +28,7 @@ internal object PursePopupClient {
 
     fun anchor(screen: AbstractContainerScreen<*>): Pair<Int, Int> {
         val access = screen as ContainerScreenAccessor
-        val offset = if (screen is CreativeModeInventoryScreen) 38 else access.`coinage$getWidth`() - 16
+        val offset = if (screen is CreativeModeInventoryScreen) 38 else access.`coinage$getWidth`() - if (screen is CoinageShopScreen) 20 else 16
         val settings = PurseClient.config.purseOffsets
         val (dx, dy) = when {
             screen is CreativeModeInventoryScreen -> settings.creativeX.get() to settings.creativeY.get()
@@ -38,7 +38,7 @@ internal object PursePopupClient {
             else -> settings.inventoryX.get() to settings.inventoryY.get()
         }
         val x = (access.`coinage$getLeft`() + offset + dx).coerceIn(0, (screen.width - 11).coerceAtLeast(0))
-        val y = (access.`coinage$getTop`() + 5 + dy).coerceIn(0, (screen.height - 13).coerceAtLeast(0))
+        val y = (access.`coinage$getTop`() + (if (screen is CoinageShopScreen) 2 else 5) + dy).coerceIn(0, (screen.height - 13).coerceAtLeast(0))
         return x to y
     }
 
@@ -57,7 +57,7 @@ internal object PursePopupClient {
     fun buttons(screen: Screen): List<Button> {
         if (screen !is AbstractContainerScreen<*> || !PurseClient.config.inventoryButton) return emptyList()
         val (x, y) = anchor(screen)
-        val button = PurseSpriteButton(x, y, 11, 13, Component.translatable("container.coinage.purse"), 62, 0) {
+        val button = PurseSpriteButton(x, y, 11, 13, Component.translatable("container.coinage.purse"), 62, 0, inset = screen is CoinageShopScreen) {
             if (PurseDraw.shiftDown() && quickAvailable()) {
                 quick(PurseWithdrawPayloads.Quick(screen.menu.containerId, PurseAmountClient.nextRequest(), 0))
             } else open(screen)
