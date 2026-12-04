@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-04
+
 ### Fixed
 
 - Keep the top face of blocks visible beneath regular, pawn, and inexhaustible shops.
@@ -48,7 +50,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Open Coinage shops through Easy NPC or apply market prices to eligible Easy NPC trades.
 - Configure the economy through Fzzy Config and customize merchant offers and loot through datapacks.
 
-[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/BareMinimumStudios/coinage/compare/7c9dbe9...v0.1.1
 [0.1.0-dev]: https://modrinth.com/mod/coinage-poke097/versions
