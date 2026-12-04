@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 
 class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
-    BaseEntityBlock(BlockBehaviour.Properties.of().strength(3f, 6f)) {
+    BaseEntityBlock(BlockBehaviour.Properties.of().strength(3f, 6f).noOcclusion()) {
     init {
         registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH))
     }
