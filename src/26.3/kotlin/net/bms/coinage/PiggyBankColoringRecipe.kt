@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 
-class PiggyBankColoringRecipe : CustomRecipe() {
+class PiggyBankColoringRecipe private constructor() : CustomRecipe() {
     override fun matches(input: CraftingInput, level: Level): Boolean = ingredients(input) != null
 
     private fun ingredients(input: CraftingInput): Pair<ItemStack, DyeColor>? {
@@ -40,6 +40,8 @@ class PiggyBankColoringRecipe : CustomRecipe() {
     override fun getSerializer(): RecipeSerializer<PiggyBankColoringRecipe> = SERIALIZER
 
     companion object {
-        val SERIALIZER = RecipeSerializer(MapCodec.unit(::PiggyBankColoringRecipe), StreamCodec.unit(PiggyBankColoringRecipe()))
+        // Recipe sync requires the exact instance returned by the data codec.
+        private val recipe = PiggyBankColoringRecipe()
+        val SERIALIZER = RecipeSerializer(MapCodec.unit(recipe), StreamCodec.unit(recipe))
     }
 }

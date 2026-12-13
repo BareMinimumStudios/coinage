@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a disconnect when NeoForge 26.3 syncs the piggy bank coloring recipe on world join (#2).
+
 ## [0.1.3] - 2026-12-04
 
 ### Fixed
