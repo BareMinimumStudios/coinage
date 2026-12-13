@@ -20,31 +20,38 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
     private val models = context.itemModelResolver()
 
     class State : BlockEntityRenderState() {
-        val item = ItemStackRenderState()
-        var isBlock = false
-        var rotation = 0f
+        val counter = Countertop()
+        val items = Array(3) { ItemStackRenderState() }
+        val blocks = BooleanArray(3)
     }
 
     override fun createRenderState() = State()
 
     override fun extractRenderState(shop: ShopEntity, state: State, partialTick: Float, camera: Vec3, breaking: ModelFeatureRenderer.CrumblingOverlay?) {
         super.extractRenderState(shop, state, partialTick, camera, breaking)
-        val stack = shop.displayStack
         val level = shop.level
-        models.updateForTopItem(state.item, stack, ItemDisplayContext.GROUND, level, null, 0)
-        if (level != null && !stack.isEmpty) state.lightCoords = LightCoordsUtil.getLightCoords(level, shop.blockPos.above())
-        state.isBlock = stack.item is BlockItem
-        state.rotation = (((level?.gameTime ?: 0L) % 144L) + partialTick) * 2.5f
+        state.counter.update(shop, partialTick)
+        if (level != null && state.counter.count > 0) state.lightCoords = LightCoordsUtil.getLightCoords(level, shop.blockPos.above())
+        for (index in 0 until state.counter.count) {
+            val stack = shop.displayItem(index)
+            models.updateForTopItem(state.items[index], stack, ItemDisplayContext.GROUND, level, null, index)
+            state.blocks[index] = stack.item is BlockItem
+        }
     }
 
     override fun submit(state: State, pose: PoseStack, nodes: SubmitNodeCollector, camera: CameraRenderState) {
-        if (state.item.isEmpty) return
-        val scale = if (state.isBlock) .95f else .85f
-        pose.pushPose()
-        pose.translate(.5, if (state.isBlock) .85 else .95, .5)
-        pose.scale(scale, scale, scale)
-        pose.rotateDegrees(Axis.YP, state.rotation)
-        state.item.submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
-        pose.popPose()
+        val counter = state.counter
+        for (index in 0 until counter.count) {
+            val block = state.blocks[index]
+            val scale = counter.scale(block)
+            pose.pushPose()
+            pose.translate(.5, (if (block) .85 else .95) + counter.lift, .5)
+            pose.rotateDegrees(Axis.YP, counter.facing)
+            pose.translate(counter.offset(index), 0.0, if (counter.count == 3 && index == 0) .08 else 0.0)
+            pose.scale(scale, scale, scale)
+            pose.rotateDegrees(Axis.YP, counter.rotation)
+            state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
+            pose.popPose()
+        }
     }
 }

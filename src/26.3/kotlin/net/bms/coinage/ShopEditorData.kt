@@ -18,6 +18,32 @@ internal object ShopEditorData {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
 
+    fun markPanel(stack: ItemStack, panel: ShopPanel) {
+        val tag = data(stack).apply {
+            putInt("layout", panel.presentation.packed())
+            putInt("featured", panel.presentation.featured)
+            putBoolean("owner", panel.owner)
+            putInt("role", panel.role?.ordinal ?: -1)
+            putBoolean("pending", panel.pending)
+            putString("employee", panel.name)
+            putInt("job", panel.job.ordinal)
+            putInt("status", panel.status)
+            putLong("counter", panel.position)
+            putInt("choices", panel.choices)
+        }
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
+    }
+
+    fun panel(stack: ItemStack) = data(stack).let {
+        ShopPanel(
+            ShopPresentation.unpack(it.getIntOr("layout", 0), it.getIntOr("featured", 0)),
+            it.getBooleanOr("owner", false), ShopRole.entries.getOrNull(it.getIntOr("role", 0)),
+            it.getBooleanOr("pending", false), it.getStringOr("employee", ""),
+            ShopRole.entries.getOrNull(it.getIntOr("job", 0)) ?: ShopRole.CLERK,
+            it.getIntOr("status", 0), it.getLongOr("counter", 0L), it.getIntOr("choices", 0)
+        )
+    }
+
     fun markOwnerControls(stack: ItemStack, automation: Boolean, coins: Long) {
         val tag = data(stack).apply {
             putBoolean("coinage_automation", automation)

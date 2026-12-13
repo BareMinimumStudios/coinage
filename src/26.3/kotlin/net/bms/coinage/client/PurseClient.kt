@@ -127,12 +127,15 @@ internal object PurseClient {
         val panelHeight = 24
         val x = 4 + ((graphics.guiWidth() - panelWidth - 8).coerceAtLeast(0) * config.hudX.get() / 100)
         val y = 4 + ((graphics.guiHeight() - panelHeight - 8).coerceAtLeast(0) * config.hudY.get() / 100)
-        graphics.fill(x, y, x + panelWidth, y + panelHeight, 0xF21A1A1A.toInt())
-        graphics.fill(x, y, x + panelWidth, y + 2, 0xFFF2F2F2.toInt())
+        ShopTheme.bevel(graphics, x, y, x + panelWidth, y + panelHeight,
+            ShopTheme.HEADER, ShopTheme.WOOD_LIGHT, ShopTheme.OUTLINE)
+        ShopTheme.bevel(graphics, x + 2, y + 2, x + panelWidth - 2, y + panelHeight - 2,
+            ShopTheme.SLOT, ShopTheme.SLOT_SHADE, ShopTheme.BORDER)
+        graphics.fill(x + 4, y, x + panelWidth - 4, y + 1, ShopTheme.GOLD_EDGE)
         var cursor = x + 4
         for ((stack, count) in entries) {
-            graphics.item(stack, cursor, y + 5)
-            graphics.text(font, count, cursor + 18, y + 9, 0xFFF2F2F2.toInt(), true)
+            graphics.item(stack, cursor, y + 4)
+            graphics.text(font, count, cursor + 18, y + 8, ShopTheme.INK, true)
             cursor += 22 + font.width(count)
         }
     }

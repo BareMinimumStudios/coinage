@@ -21,6 +21,9 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     private val viewer = playerInventory.player
     private var page = 0
     private var stockView = false
+    private val management = ShopManagement(shop, viewer, remoteName == null)
+
+    fun canEdit(player: Player) = remoteName == null && shop.canEdit(player)
     private var shownPage = -1
     private var shownRevision = -1L
     private var shownOffers = emptyList<ShopOffer>()
@@ -35,8 +38,8 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             val y = 18 + slot / 9 * 18
             if (slot in 9..35) {
                 addSlot(object : Slot(shop.stock, slot - 9, x, y) {
-                    override fun mayPlace(stack: ItemStack): Boolean = stockView && canManage(playerInventory.player)
-                    override fun mayPickup(player: Player): Boolean = stockView && canManage(player)
+                    override fun mayPlace(stack: ItemStack): Boolean = stockView && management.canStock(playerInventory.player)
+                    override fun mayPickup(player: Player): Boolean = stockView && management.canTake(player)
                 })
             } else {
                 addSlot(object : Slot(display, slot, x, y) {
@@ -53,6 +56,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     }
 
     private fun updateDisplay() {
+        if (stockView && !management.canStock(viewer)) stockView = false
         page = page.coerceIn(0, shop.pageCount - 1)
         val player = viewer as? ServerPlayer
         val market = player?.let(shop::market)
@@ -108,16 +112,18 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
                     else "gui.coinage.shop_payment_instructions"))
                 if (canManage(viewer)) add(Component.translatable("gui.coinage.shop_owner_instructions"))
             }))
-            val manage = canManage(viewer)
+            val manage = management.canStock(viewer)
+            val panel = management.panel(stockView)
             ShopEditorData.markMenu(this, manage, shop.nextOfferNumber, shop.shopBlock.pawn, stockView && manage)
-            if (stockView && manage) ShopEditorData.markOwnerControls(this, shop.automationEnabled, shop.storedCoins)
+            ShopEditorData.markPanel(this, panel)
+            if (stockView && panel.owner) ShopEditorData.markOwnerControls(this, shop.automationEnabled, shop.storedCoins)
         })
-        trades.render(canManage(viewer))
+        trades.render(management.canTake(viewer))
     }
 
     fun rejectStaleClick(player: ServerPlayer) {
         if (trades.rejectStaleOrder(player)) {
-            trades.render(canManage(player))
+            trades.render(management.canTake(player))
         } else {
             player.sendOverlayMessage(Component.translatable("gui.coinage.shop_changed"))
         }
@@ -151,21 +157,34 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             if (!stockView && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0) {
                 val offer = shownOffers.getOrNull(slot) ?: return
                 trades.select(offer, shownPrices[slot])
-                trades.render(canManage(player))
+                trades.render(management.canTake(player))
                 broadcastChanges()
             }
             return
         }
         if (slot in 36..53) {
-            if (slot == 47 && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0 && canManage(player)) {
+            if (slot == 53 && player is ServerPlayer && type == ContainerInput.PICKUP && carried.isEmpty) {
+                val action = ShopAction.entries.getOrNull(button) ?: return
+                val index = when (action) {
+                    ShopAction.FEATURE_SECOND -> 1
+                    ShopAction.FEATURE_THIRD -> 2
+                    else -> 0
+                }
+                management.act(player, action, stockView, shownOffers.getOrNull(index)?.number?.plus(1) ?: 0)
+                shownRevision = -1
+                broadcastChanges()
+                return
+            }
+            if (slot == 47 && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0 && management.canStock(player)) {
+                if (ShopEditorData.isActivityOpen(display.getItem(51))) trades.click(51, player, true)
                 stockView = !stockView
                 shownRevision = -1L
                 broadcastChanges()
                 return
             }
-            if (!stockView && (slot in 36..44 || slot == 51) && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0) {
-                trades.click(slot, player, canManage(player))
-                trades.render(canManage(player))
+            if ((slot == 51 || (!stockView && slot in 36..44)) && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0) {
+                trades.click(slot, player, management.canTake(player))
+                trades.render(management.canTake(player))
                 broadcastChanges()
                 return
             }
@@ -188,8 +207,8 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     }
 
     override fun quickMoveStack(player: Player, index: Int): ItemStack {
-        if (index !in slots.indices || !stockView || !canManage(player)) return ItemStack.EMPTY
-        if (index < 9 || index in 36..53) return ItemStack.EMPTY
+        if (index !in slots.indices || !stockView || !management.canStock(player)) return ItemStack.EMPTY
+        if (index < 9 || index in 36..53 || (index < 36 && !management.canTake(player))) return ItemStack.EMPTY
         val slot = slots[index]
         if (!slot.hasItem()) return ItemStack.EMPTY
         val stack = slot.item

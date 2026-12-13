@@ -4,6 +4,7 @@ import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.network.chat.Component
+import net.minecraft.world.item.ItemStack
 
 internal object ShopTheme {
     const val OUTLINE = 0xFF201510.toInt()
@@ -48,7 +49,7 @@ internal object ShopTheme {
         val key = if (finish == Finish.EBONY) "gui.coinage.shop_buys_items" else "gui.coinage.shop_sells_items"
         val label = fit(font, Component.translatable(key).string, 72)
         val left = right - font.width(label) - 8
-        graphics.fill(left, top, right, top + 11, finish.face)
+        bevel(graphics, left, top, right, top + 11, finish.face, WOOD_DARK, finish.grain)
         graphics.text(font, label, left + 4, top + 2, GOLD, false)
         return left
     }
@@ -59,6 +60,10 @@ internal object ShopTheme {
         bevel(graphics, left + 2, top + 4, left + 6, bottom - 4, finish.rail, finish.grain, WOOD_DARK)
         bevel(graphics, right - 6, top + 4, right - 2, bottom - 4, finish.rail, finish.grain, WOOD_DARK)
         bevel(graphics, left + 2, bottom - 7, right - 2, bottom - 2, finish.rail, finish.grain, WOOD_DARK)
+        for (x in listOf(left + 3, right - 6)) {
+            bevel(graphics, x - 1, top + 3, x + 3, top + 7, BRASS, GOLD_EDGE, WOOD_DARK)
+            graphics.fill(x, top + 4, x + 2, top + 5, finish.header)
+        }
         for (offset in 24 until height - 14 step 29) {
             graphics.fill(left + 4, top + offset, left + 5, top + offset + 9, finish.grain)
             graphics.fill(right - 5, top + offset + 7, right - 4, top + offset + 16, WOOD_DARK)
@@ -93,10 +98,13 @@ internal object ShopTheme {
         private val primary: Boolean, private val finish: () -> Finish, action: () -> Unit
     ) :
         Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
+        var icon = ItemStack.EMPTY
+        var chosen = false
+
         override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
             val finish = finish()
             val highlighted = active && isHoveredOrFocused
-            val primary = this.primary && active
+            val primary = chosen || (this.primary && active)
             val edge = when {
                 highlighted || primary -> GOLD_EDGE
                 active -> finish.grain
@@ -105,10 +113,19 @@ internal object ShopTheme {
             val fill = when {
                 !active -> finish.body
                 highlighted -> HOVER
+                chosen -> finish.rail
                 primary -> HOVER
                 else -> finish.face
             }
             bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
+            if (!icon.isEmpty) {
+                if (chosen) {
+                    graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)
+                    graphics.fill(x + width - 2, y + 2, x + width, y + height - 2, GOLD_EDGE)
+                }
+                graphics.item(icon, x + 3, y + 3)
+                return
+            }
             val shown = if (font.width(message) <= width - 4) message
                 else Component.literal(fit(font, message.string, width - 4))
             val color = if (!active) MUTED else if (primary) GOLD else INK

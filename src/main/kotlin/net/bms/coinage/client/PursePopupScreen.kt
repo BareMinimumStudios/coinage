@@ -150,7 +150,7 @@ internal class PursePopupScreen(val parent: AbstractContainerScreen<*>) : Screen
         graphics.pose().translate(0f, 0f, 300f)
         PurseDraw.background(graphics, left, top)
         for ((index, tier) in CoinTier.entries.reversed().withIndex()) {
-            graphics.drawString(font, selection[tier].toString(), left + 5, top + 12 + index * 12, 0xFFFFFFFF.toInt(), false)
+            graphics.drawString(font, selection[tier].toString(), left + 5, top + 12 + index * 12, ShopTheme.INK, false)
         }
         if (error.string.isNotEmpty()) {
             val spaceLeft = left - 10

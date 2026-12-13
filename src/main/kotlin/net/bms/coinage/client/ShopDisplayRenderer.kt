@@ -13,19 +13,25 @@ import net.minecraft.world.item.ItemDisplayContext
 
 internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<ShopEntity> {
     private val items = context.itemRenderer
+    private val counter = Countertop()
 
     override fun render(shop: ShopEntity, partialTick: Float, pose: PoseStack, buffers: MultiBufferSource, light: Int, overlay: Int) {
         val level = shop.level ?: return
-        val stack = shop.displayStack
-        if (stack.isEmpty) return
-        val block = stack.item is BlockItem
-        val scale = if (block) .95f else .85f
-        pose.pushPose()
-        pose.translate(.5, if (block) .85 else .95, .5)
-        pose.scale(scale, scale, scale)
-        pose.mulPose(Axis.YP.rotationDegrees(((level.gameTime % 144L) + partialTick) * 2.5f))
-        items.renderStatic(stack, ItemDisplayContext.GROUND, LevelRenderer.getLightColor(level, shop.blockPos.above()),
-            OverlayTexture.NO_OVERLAY, pose, buffers, level, 0)
-        pose.popPose()
+        counter.update(shop, partialTick)
+        if (counter.count == 0) return
+        val brightness = LevelRenderer.getLightColor(level, shop.blockPos.above())
+        for (index in 0 until counter.count) {
+            val stack = shop.displayItem(index)
+            val block = stack.item is BlockItem
+            val scale = counter.scale(block)
+            pose.pushPose()
+            pose.translate(.5, (if (block) .85 else .95) + counter.lift, .5)
+            pose.mulPose(Axis.YP.rotationDegrees(counter.facing))
+            pose.translate(counter.offset(index), 0.0, if (counter.count == 3 && index == 0) .08 else 0.0)
+            pose.scale(scale, scale, scale)
+            pose.mulPose(Axis.YP.rotationDegrees(counter.rotation))
+            items.renderStatic(stack, ItemDisplayContext.GROUND, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
+            pose.popPose()
+        }
     }
 }

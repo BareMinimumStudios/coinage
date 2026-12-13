@@ -141,14 +141,16 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             item.set(DataComponents.LORE, ItemLore(lore + buildList {
+                val rates = CurrencyValues.current()
+                fun coins(value: Long) = CurrencyTooltip.inline(value, rates, ChatFormatting.WHITE)
                 val priceKey = if (pawn) "gui.coinage.price_paid" else "gui.coinage.price_cost"
-                add(Component.translatable(priceKey, current).withStyle(ChatFormatting.GOLD))
+                add(Component.translatable(priceKey, coins(current)).withStyle(ChatFormatting.GOLD))
                 if (current != base) {
                     val rising = current > base
                     val key = if (rising) "gui.coinage.market_up" else "gui.coinage.market_down"
                     val change = Component.translatable(key, maxOf(base, current) - minOf(base, current))
                         .withStyle(if (rising == pawn) ChatFormatting.GREEN else ChatFormatting.RED)
-                    add(Component.translatable("gui.coinage.base_price", base)
+                    add(Component.translatable("gui.coinage.base_price", coins(base))
                         .withStyle(ChatFormatting.GRAY).append(change))
                 }
                 if (minutes != null) {

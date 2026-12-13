@@ -4,10 +4,12 @@ One release for Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. The NeoForge r
 
 ## Merchandise displays
 
-- [ ] Show several offers together on existing shops. Arrange blocks, weapons, tools and small items without clipping.
-- [ ] Add a Display tab with a live preview, featured offers, automatic cycling and a choice of static, rotating or floating items.
-- [ ] Let owners hide sold-out offers. For pawn shops, show what the shop wants to buy.
-- [ ] Reuse item models and avoid spawning display entities. Check frame times in a busy market.
+- [x] Show up to three offers together on existing shops.
+- [ ] Check clearance for oversized tools, block models and weapons from other mods.
+- [x] Add a Display tab with a live preview, featured offers, automatic cycling and a choice of static, rotating or floating items.
+- [x] Let owners hide sold-out offers. For pawn shops, show what the shop wants to buy.
+- [x] Render item models without spawning display entities.
+- [ ] Check frame times in a busy market.
 
 ## Shop variants
 
@@ -17,8 +19,9 @@ One release for Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. The NeoForge r
 
 ## Merchant contracts
 
-- [ ] Let owners issue parchment contracts that show the shop, employee, role and permissions before signing or declining.
-- [ ] Add a Staff tab for clerks, stockkeepers and managers. Keep ownership, shop removal and earnings collection under owner control.
+- [x] Let players review, sign or decline a job offer at the shop.
+- [ ] Add a portable contract and a visible signature.
+- [x] Add a Staff tab for clerks, stockkeepers and managers. Keep ownership, shop removal and earnings collection under owner control.
 - [ ] Support optional wages and commissions. Show terms before signing and record payments in shop history.
 - [ ] Enforce permissions on the server. Test copied contracts, revocation, reconnects and automation.
 

@@ -47,12 +47,36 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     private var displayItems: List<ItemStack> = emptyList()
 
-    internal val displayStack: ItemStack
-        get() {
-            if (displayItems.isEmpty()) return ItemStack.EMPTY
-            val seconds = (level?.gameTime ?: 0L) / 60L
-            return displayItems[Math.floorMod(seconds, displayItems.size.toLong()).toInt()]
+    internal val staff = ShopStaff()
+    internal var presentation = ShopPresentation()
+        private set
+
+    internal fun canEdit(player: Player) = canManage(player) || staff.role(player.uuid) == ShopRole.MANAGER
+
+    internal fun changeDisplay(action: ShopAction, offer: Int) {
+        presentation = presentation.change(action, offer)
+        setChanged()
+        if (!presentation.hideEmpty) updateDisplay()
+    }
+
+    internal val displayCount get() = minOf(displayItems.size, presentation.count)
+
+    internal fun displayItem(index: Int): ItemStack {
+        val fixed = if (presentation.featured > 0) 1 else 0
+        if (index < fixed || displayItems.size <= displayCount) return displayItems[index]
+        val page = (level?.gameTime ?: 0L) / 80L
+        return displayItems[fixed + Math.floorMod(page * (displayCount - fixed) + index - fixed, displayItems.size - fixed)]
+    }
+
+    private fun merchandise(): List<ItemStack> {
+        val result = ArrayList<ItemStack>()
+        for (offer in orderedOffers()) {
+            if (presentation.hideEmpty && availability(offer, offer.price) == 0) continue
+            val stack = offer.stack.copyWithCount(1)
+            if (offer.number + 1 == presentation.featured) result.add(0, stack) else result.add(stack)
         }
+        return result
+    }
 
     private fun updateDisplay() {
         val serverLevel = level as? ServerLevel ?: return
@@ -63,9 +87,14 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = CompoundTag().apply {
         putBoolean("display_update", true)
+        putInt("presentation", presentation.packed())
+        putInt("featured", presentation.featured.takeIf { number ->
+            val offer = offers[number - 1]
+            offer != null && (!presentation.hideEmpty || availability(offer, offer.price) != 0)
+        } ?: 0)
         if (offers.isNotEmpty()) {
             val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-            val items = orderedOffers().map { it.stack.copyWithCount(1) }
+            val items = merchandise()
             DISPLAY_ITEMS_CODEC.encodeStart(ops, items).result().ifPresent { put("display", it) }
         }
     }
@@ -75,6 +104,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     override fun setChanged() {
         revision++
         super.setChanged()
+        if (presentation.hideEmpty && level is ServerLevel) updateDisplay()
     }
 
     private fun orderedOffers(): List<ShopOffer> =
@@ -140,9 +170,10 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     fun canManage(player: Player): Boolean = owner == player.uuid || player.hasPermissions(2)
 
     fun configure(player: Player, slot: Int, price: Long, template: ItemStack = player.mainHandItem): Boolean {
-        if (!canManage(player) || slot < 0 || slot == Int.MAX_VALUE || price < 0) return false
+        if (!canEdit(player) || slot < 0 || slot == Int.MAX_VALUE || price < 0) return false
         if (price == 0L) {
             if (offers.remove(slot) != null) {
+                if (presentation.featured == slot + 1) presentation = presentation.copy(featured = 0)
                 cachedOffers = null
                 setChanged()
                 updateDisplay()
@@ -279,6 +310,9 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         owner?.let { tag.putUUID("owner", it) }
         tag.putLong("coins", storedCoins)
         tag.putBoolean("automation", automationEnabled)
+        tag.putInt("presentation", presentation.packed())
+        tag.putInt("featured", presentation.featured)
+        tag.putString("staff", staff.save())
         tag.put("offerList", ShopOffer.LIST_CODEC.encodeStart(
             registries.createSerializationContext(NbtOps.INSTANCE), orderedOffers()).getOrThrow())
         if (activity.isNotEmpty()) {
@@ -294,6 +328,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
+        presentation = ShopPresentation.unpack(tag.getInt("presentation"), tag.getInt("featured"))
         if (tag.getBoolean("display_update")) {
             val ops = registries.createSerializationContext(NbtOps.INSTANCE)
             displayItems = tag.get("display")?.let { DISPLAY_ITEMS_CODEC.parse(ops, it).result().orElse(null) } ?: emptyList()
@@ -301,6 +336,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         }
         owner = if (tag.hasUUID("owner")) tag.getUUID("owner") else null
         storedCoins = tag.getLong("coins").coerceAtLeast(0)
+        staff.load(tag.getString("staff"))
         automationEnabled = tag.getBoolean("automation")
         activity.clear()
         val ops = registries.createSerializationContext(NbtOps.INSTANCE)

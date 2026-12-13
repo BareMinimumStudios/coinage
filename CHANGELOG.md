@@ -8,6 +8,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [2.0.0] - 2026-12-13
 
+### Added
+
+- Display up to three items together. Pin an offer, hide unavailable goods, or set the items to rotate or float.
+- Invite players to work as clerks, stockkeepers, or managers. Review the role at the shop before signing.
+
+### Changed
+
+- Manage stock, offers, displays, staff, trades, and hopper settings from the shop’s side tabs.
+- Show prices in coins on offer cards and tooltips. Give the optional balance overlay the same walnut and gold finish.
+
 ### Fixed
 
 - Fixed a disconnect when NeoForge 26.3 syncs the piggy bank coloring recipe on world join (#2).
