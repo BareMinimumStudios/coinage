@@ -1,6 +1,8 @@
 package net.bms.coinage
 
 import java.util.UUID
+import net.bms.coinage.client.Countertop
+import net.minecraft.world.phys.AABB
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -46,5 +48,78 @@ class ShopManagementTest {
             assertEquals((0 until visible).toList(), (0 until visible).map { layout.place(it, visible) }.sorted())
             assertEquals((turns + 1) % 8, layout.change(ShopAction.ROTATE, 0).turns)
         }
+    }
+
+    @Test
+    fun displayFitsOversizedMeshesWithoutEnlargingSmallItems() {
+        val counter = Countertop()
+        val wide = AABB(-3.0, -1.0, -.25, 3.0, 1.0, .25)
+        val tiny = AABB(0.0, 0.0, 0.0, .1, .1, .01)
+        for (count in 1..3) {
+            counter.count = count
+            assertEquals(1f, counter.fit(0, tiny, 0f))
+            val scale = counter.fit(0, wide, -38f)
+            assertTrue(scale > 0 && 6 * scale <= 1.0 / count)
+            assertTrue(counter.height(0) > .75)
+        }
+    }
+
+    @Test
+    fun allDesignsAndFinishesRoundTripWithoutChangingTheOffer() {
+        var layout = ShopPresentation(featured = 3, turns = 5, count = 2)
+        val seen = mutableSetOf<Int>()
+        repeat(ShopDesign.entries.size) {
+            val initial = layout
+            repeat(layout.design.finishes) {
+                assertTrue(seen.add(layout.style))
+                assertEquals(layout, ShopPresentation.unpack(layout.packed(), 3))
+                layout = layout.change(ShopAction.FINISH, 0)
+            }
+            assertEquals(initial, layout)
+            layout = layout.change(ShopAction.DESIGN, 0)
+        }
+        assertEquals((0..ShopDesign.LAST).toSet(), seen)
+        assertEquals(ShopPresentation(featured = 3, turns = 5, count = 2), layout)
+    }
+
+    @Test
+    fun signedPaySurvivesRestartAndWagesOnlySettleOnceADay() {
+        val staff = ShopStaff()
+        val worker = UUID.randomUUID()
+        val customer = UUID.randomUUID()
+        var balance = 0L
+        fun settle(day: Long, funds: Long = 100, buyer: UUID = customer) =
+            staff.settle(day, 250, funds, buyer) { id, amount ->
+                assertEquals(worker, id)
+                balance += amount
+                true
+            }
+        assertTrue(staff.invite(worker, "Moss", ShopRole.MANAGER, PayTerms(25, 5)))
+        assertEquals(0L, settle(1))
+        assertTrue(staff.sign(worker))
+        assertEquals(0L, settle(1, buyer = worker))
+        assertEquals(0L, settle(1, 36))
+        assertEquals(0L, staff.settle(1, 250, 100, customer) { _, _ -> false })
+        assertEquals(37L, settle(1))
+        staff.load(staff.save())
+        assertEquals(12L, settle(1))
+        assertEquals(37L, settle(2))
+        assertTrue(staff.remove(worker))
+        assertEquals(0L, settle(3))
+        assertEquals(86L, balance)
+    }
+
+    @Test
+    fun rejectInvalidPayAndOvercommittedCommissions() {
+        val staff = ShopStaff()
+        fun invite(percent: Int) = staff.invite(UUID.randomUUID(), "Robin", ShopRole.CLERK, PayTerms(0, percent))
+        assertFalse(invite(-1))
+        repeat(5) { assertTrue(invite(20)) }
+        assertFalse(invite(1))
+        assertEquals(Long.MAX_VALUE / 5, PayTerms(0, 20).commission(Long.MAX_VALUE))
+        val id = UUID.randomUUID()
+        staff.load("$id,Robin,CLERK,true")
+        assertEquals(PayTerms(), staff[id]?.pay)
+        assertEquals(ShopRole.CLERK, staff.role(id))
     }
 }

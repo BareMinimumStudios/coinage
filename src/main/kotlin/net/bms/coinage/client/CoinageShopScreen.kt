@@ -85,6 +85,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun init() {
         super.init()
+        // EMI docks its search field under the container on short screens.
+        if (ShopClient.reserveSearchBar) topPos = minOf(topPos, (height - imageHeight - 22).coerceAtLeast(0))
         one = button("gui.coinage.order_one_short", 13, 52, 52, 12) { click(38) }
         stack = button("gui.coinage.order_stack_short", 68, 52, 52, 12) { click(39) }
         maximum = button("gui.coinage.order_max_short", 123, 52, 40, 12) { click(40) }
@@ -94,9 +96,12 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         back = button("gui.back", 39, 80, 42, 12) { click(44) }
         confirm = button("gui.coinage.confirm_purchase_short", 85, 80, 52, 12) { click(42) }
         history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
+        val previousDesk = if (::desk.isInitialized) desk else null
         desk = ShopDesk(menu, ::click, {
             Minecraft.getInstance().setScreen(ShopEditScreen(this))
         }, ::button)
+        previousDesk?.let(desk::restore)
+        scrollGrabOffset = null
         manage = button("gui.coinage.shop_manage", 90, 108, 59, 16) {
             ownerHelp = false
             click(47)

@@ -104,7 +104,11 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                     set(DataComponents.CUSTOM_NAME, Component.translatable(
                         if (shop.shopBlock.pawn) "gui.coinage.activity_sale" else "gui.coinage.activity_purchase",
                         entry.player, entry.units, entry.item.hoverName))
-                    set(DataComponents.LORE, ItemLore(listOf(Component.translatable("gui.coinage.order_total", entry.price).withStyle(ChatFormatting.GOLD))))
+                    set(DataComponents.LORE, ItemLore(buildList {
+                        add(Component.translatable("gui.coinage.order_total", entry.price).withStyle(ChatFormatting.GOLD))
+                        if (entry.payroll > 0) add(Component.translatable("gui.coinage.staff_paid", entry.payroll)
+                            .withStyle(ChatFormatting.AQUA))
+                    }))
                 })
             }
             if (entries.isEmpty()) display.setItem(40, control(ItemStack(Items.PAPER), "gui.coinage.no_activity"))
@@ -144,7 +148,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                 val rates = CurrencyValues.current()
                 fun coins(value: Long) = CurrencyTooltip.inline(value, rates, ChatFormatting.WHITE)
                 val priceKey = if (pawn) "gui.coinage.price_paid" else "gui.coinage.price_cost"
-                add(Component.translatable(priceKey, coins(current)).withStyle(ChatFormatting.GOLD))
+                add(Component.translatable(priceKey, coins(current), item.count).withStyle(ChatFormatting.GOLD))
                 if (current != base) {
                     val rising = current > base
                     val key = if (rising) "gui.coinage.market_up" else "gui.coinage.market_down"

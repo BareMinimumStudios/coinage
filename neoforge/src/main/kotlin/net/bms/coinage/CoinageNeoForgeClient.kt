@@ -4,6 +4,7 @@ import net.bms.coinage.client.PurseAmountClient
 import net.bms.coinage.client.PursePopupClient
 import net.bms.coinage.client.PurseClient
 import net.bms.coinage.client.ShopClient
+import net.neoforged.fml.ModList
 import net.bms.coinage.client.ShopDisplayRenderer
 import net.minecraft.client.Minecraft
 import net.neoforged.api.distmarker.Dist
@@ -25,7 +26,7 @@ class CoinageNeoForgeClient(modBus: IEventBus) {
         modBus.addListener { event: EntityRenderersEvent.RegisterRenderers ->
             event.registerBlockEntityRenderer(CoinageBlocks.shopType, ::ShopDisplayRenderer)
         }
-        modBus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { PurseClient.initialize(); PurseAmountClient.initialize(); ShopClient.initialize() } }
+        modBus.addListener { event: FMLClientSetupEvent -> event.enqueueWork { PurseClient.initialize(); PurseAmountClient.initialize(); ShopClient.initialize(ModList.get().isLoaded("emi")) } }
         modBus.addListener { event: RegisterKeyMappingsEvent -> event.register(PurseClient.key) }
         PurseAmountClient.available = { Minecraft.getInstance().connection?.hasChannel(PurseWithdrawPayloads.WITHDRAW) == true }
         PurseAmountClient.send = { PacketDistributor.sendToServer(it) }

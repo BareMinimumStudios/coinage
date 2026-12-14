@@ -123,7 +123,9 @@ internal object PurseClient {
 
     fun render(graphics: GuiGraphics) {
         val client = Minecraft.getInstance()
-        if (!ClientPurseState.ready || !config.showHud || client.options.hideGui || client.screen != null || entries.isEmpty()) return
+        if (!ClientPurseState.ready || client.options.hideGui || client.screen != null) return
+        if (config.showShopPrices) ShopPriceTag.draw(client, graphics)
+        if (!config.showHud || entries.isEmpty()) return
         val font = client.font
         val panelWidth = entries.sumOf { 22 + font.width(it.second) } + 8
         val panelHeight = 24

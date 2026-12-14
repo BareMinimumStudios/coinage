@@ -45,7 +45,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     internal val pageCount: Int get() = maxOf(1, ((offers.size.toLong() + ShopTrade.OFFERS_PER_PAGE - 1) / ShopTrade.OFFERS_PER_PAGE).toInt())
     val stock = ShopStock(this)
 
-    private var displayItems: List<ItemStack> = emptyList()
+    private var displayItems: List<ShopOffer> = emptyList()
 
     internal val staff = ShopStaff()
     internal var presentation = ShopPresentation()
@@ -56,6 +56,10 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     internal fun changeDisplay(action: ShopAction, offer: Int) {
         val next = presentation.change(action, offer)
         if (next == presentation) return
+        if (next.style != presentation.style) {
+            val world = level ?: return
+            if (!world.setBlock(blockPos, blockState.setValue(ShopBlock.STYLE, next.style), Block.UPDATE_ALL)) return
+        }
         presentation = next
         visibleOffers = null
         setChanged()
@@ -64,19 +68,20 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     internal val displayCount get() = minOf(displayItems.size, presentation.count)
 
-    internal fun displayItem(index: Int): ItemStack {
+    internal fun displayItem(index: Int) = displayOffer(index).stack
+
+    internal fun displayOffer(index: Int): ShopOffer {
         val fixed = if (presentation.featured > 0) 1 else 0
         if (index < fixed || displayItems.size <= displayCount) return displayItems[index]
         val page = (level?.gameTime ?: 0L) / 80L
         return displayItems[fixed + Math.floorMod(page * (displayCount - fixed) + index - fixed, displayItems.size - fixed)]
     }
 
-    private fun merchandise(): List<ItemStack> {
-        val result = ArrayList<ItemStack>()
+    private fun merchandise(): List<ShopOffer> {
+        val result = ArrayList<ShopOffer>()
         for (offer in orderedOffers()) {
             if (presentation.hideEmpty && availability(offer, offer.price) == 0) continue
-            val stack = offer.stack.copyWithCount(1)
-            if (offer.number + 1 == presentation.featured) result.add(0, stack) else result.add(stack)
+            if (offer.number + 1 == presentation.featured) result.add(0, offer) else result.add(offer)
         }
         return result
     }
@@ -109,7 +114,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         if (offers.isNotEmpty()) {
             val ops = registries.createSerializationContext(NbtOps.INSTANCE)
             val items = merchandise()
-            DISPLAY_ITEMS_CODEC.encodeStart(ops, items).result().ifPresent { put("display", it) }
+            ShopOffer.LIST_CODEC.encodeStart(ops, items).result().ifPresent { put("display", it) }
         }
     }
 
@@ -201,7 +206,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         offers[slot] = ShopOffer(slot, price, stack.copy())
         cachedOffers = null
         setChanged()
-        if (!presentation.hideEmpty && (previous == null || !ItemStack.isSameItemSameComponents(previous.stack, stack))) updateDisplay()
+        if (!presentation.hideEmpty) updateDisplay()
         return true
     }
 
@@ -301,7 +306,16 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         ledger.setBalance(player.uuid, plan.balance)
         storedCoins = plan.storedCoins
         val units = offer.stack.count * batches
-        activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units, total))
+        val paid = if (shopBlock.unlimited || owner == player.uuid) 0L else
+            staff.settle(player.level().gameTime / 24000L, total, storedCoins, player.uuid) { id, amount ->
+                val balance = ledger.balance(id)
+                if (balance > Long.MAX_VALUE - amount) false else {
+                    ledger.setBalance(id, balance + amount)
+                    true
+                }
+            }
+        storedCoins -= paid
+        activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units, total, paid))
         if (activity.size > ShopActivity.LIMIT) activity.removeLast()
         setChanged()
         if (market != null && owner != player.uuid) {
@@ -345,7 +359,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         presentation = ShopPresentation.unpack(tag.getInt("presentation"), tag.getInt("featured"))
         if (tag.getBoolean("display_update")) {
             val ops = registries.createSerializationContext(NbtOps.INSTANCE)
-            displayItems = tag.get("display")?.let { DISPLAY_ITEMS_CODEC.parse(ops, it).result().orElse(null) } ?: emptyList()
+            displayItems = tag.get("display")?.let { ShopOffer.LIST_CODEC.parse(ops, it).result().orElse(null) } ?: emptyList()
             return
         }
         owner = if (tag.hasUUID("owner")) tag.getUUID("owner") else null
@@ -373,7 +387,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     }
 
     companion object {
-        private val DISPLAY_ITEMS_CODEC = ItemStack.CODEC.listOf()
         private val LOGGER = LoggerFactory.getLogger("Coinage/Shops")
     }
 }

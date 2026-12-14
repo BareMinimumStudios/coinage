@@ -12,6 +12,7 @@ import net.minecraft.world.item.component.WrittenBookContent
 internal class ShopManagement(private val shop: ShopEntity, private val viewer: Player, private val local: Boolean) {
     private var candidate = 0
     private var role = ShopRole.CLERK
+    private var pay = PayTerms()
     private val staff get() = shop.staff
     private val people by lazy {
         val online = viewer.level().players().associate { it.uuid to it.name.string }
@@ -32,12 +33,14 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
             person?.second.orEmpty(), job?.role ?: role,
             when (job?.signed) { true -> 2; false -> 1; null -> 0 },
             if (stockView && local) shop.blockPos.asLong() else 0L,
-            if (person != null) people.size else 0)
+            if (person != null) people.size else 0,
+            job?.pay ?: own?.pay ?: pay, !shop.shopBlock.unlimited)
     }
 
     private fun select(delta: Int) {
         candidate = Math.floorMod(candidate + delta, people.size)
         role = ShopRole.CLERK
+        pay = PayTerms()
     }
 
     fun act(player: ServerPlayer, action: ShopAction, stockView: Boolean, offer: Int) {
@@ -49,7 +52,8 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
             }
             ShopAction.COPY -> {
                 if (!stockView) return
-                val job = staff.role(player.uuid) ?: return
+                val contract = staff[player.uuid]?.takeIf { it.signed } ?: return
+                val job = contract.role
                 val inventory = player.inventory
                 val plain = ItemStack(Items.BOOK)
                 val slot = (0 until 36).firstOrNull {
@@ -64,7 +68,7 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
                     .append(shop.displayName).append("\n").append(shop.blockPos.toShortString()).append("\n\n")
                     .append(Component.translatable("gui.coinage.role_" + job.name.lowercase())).append("\n")
                     .append(Component.translatable("gui.coinage.rights_" + job.name.lowercase())).append("\n\n")
-                    .append(Component.translatable("gui.coinage.contract_terms")).append("\n\n")
+                    .append(contract.pay.description()).append("\n\n")
                     .append(Component.translatable("gui.coinage.signed_by", author))
                 val book = ItemStack(Items.WRITTEN_BOOK)
                 book.set(DataComponents.WRITTEN_BOOK_CONTENT, WrittenBookContent(
@@ -85,17 +89,22 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
                 if (!stockView || staff.role(player.uuid) == null) return
                 staff.remove(player.uuid)
             }
-            ShopAction.NEXT, ShopAction.PREVIOUS, ShopAction.ROLE, ShopAction.INVITE, ShopAction.REMOVE -> {
+            ShopAction.NEXT, ShopAction.PREVIOUS, ShopAction.ROLE, ShopAction.WAGE, ShopAction.COMMISSION, ShopAction.INVITE, ShopAction.REMOVE -> {
                 if (!stockView || !shop.canManage(player)) return
                 val (id, name) = people.getOrNull(candidate) ?: return
                 if (action == ShopAction.NEXT) return select(1)
                 if (action == ShopAction.PREVIOUS) return select(-1)
+                if (action == ShopAction.WAGE || action == ShopAction.COMMISSION) {
+                    if (shop.shopBlock.unlimited || staff[id] != null) return
+                    pay = if (action == ShopAction.WAGE) pay.nextWage() else pay.nextPercent()
+                    return
+                }
                 if (action == ShopAction.ROLE) {
                     role = ShopRole.entries[(role.ordinal + 1) % ShopRole.entries.size]
                     return
                 }
                 if (action == ShopAction.INVITE) {
-                    if (!staff.invite(id, name, role)) {
+                    if (!staff.invite(id, name, role, pay)) {
                         player.sendSystemMessage(Component.translatable("gui.coinage.invite_failed"))
                         return
                     }
@@ -111,3 +120,7 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
         shop.setChanged()
     }
 }
+
+internal fun PayTerms.description(): Component =
+    if (wage == 0 && percent == 0) Component.translatable("gui.coinage.contract_terms")
+    else Component.translatable("gui.coinage.pay_terms", wage, percent)

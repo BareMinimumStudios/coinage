@@ -1,0 +1,6 @@
+{
+  "parent": "coinage:block/display/crate",
+  "textures": {
+    "wood": "minecraft:block/dark_oak_planks"
+  }
+}

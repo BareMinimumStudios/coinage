@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.level.block.state.properties.IntegerProperty
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
@@ -27,11 +28,11 @@ import net.minecraft.world.phys.shapes.VoxelShape
 class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
     BaseEntityBlock(BlockBehaviour.Properties.of().strength(3f, 6f).noOcclusion()) {
     init {
-        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH))
+        registerDefaultState(stateDefinition.any().setValue(STYLE, 0).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH))
     }
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
-        builder.add(BlockStateProperties.HORIZONTAL_FACING)
+        builder.add(BlockStateProperties.HORIZONTAL_FACING, STYLE)
     }
 
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState =
@@ -46,7 +47,12 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
     override fun getShape(
         state: BlockState, level: BlockGetter, pos: BlockPos,
         context: CollisionContext
-    ): VoxelShape = SHAPE
+    ): VoxelShape {
+        val style = state.getValue(STYLE)
+        if (ShopDesign.of(style) == ShopDesign.HOOK &&
+            state.getValue(BlockStateProperties.HORIZONTAL_FACING).axis == Direction.Axis.X) return sideHook
+        return shapes[style]
+    }
 
     override fun codec(): MapCodec<ShopBlock> = simpleCodec { ShopBlock(pawn, unlimited) }
     override fun getRenderShape(state: BlockState) = RenderShape.MODEL
@@ -87,6 +93,15 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
         super.onRemove(state, level, pos, replacement, moving)
     }
     companion object {
-        private val SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0)
+        internal val STYLE = IntegerProperty.create("style", 0, ShopDesign.LAST)
+        private val sideHook = Block.box(5.0, 6.0, 0.0, 11.0, 16.0, 16.0)
+        private val shapes = Array(ShopDesign.LAST + 1) { id ->
+            when (val design = ShopDesign.of(id)) {
+                ShopDesign.HOOK -> Block.box(0.0, 6.0, 5.0, 16.0, 16.0, 11.0)
+                ShopDesign.CASE -> Block.box(0.0, 0.0, 0.0, 16.0, 15.0, 16.0)
+                ShopDesign.PEDESTAL -> Block.box(1.0, 0.0, 1.0, 15.0, 11.0, 15.0)
+                else -> Block.box(0.0, 0.0, 0.0, 16.0, design.surface.toDouble(), 16.0)
+            }
+        }
     }
 }

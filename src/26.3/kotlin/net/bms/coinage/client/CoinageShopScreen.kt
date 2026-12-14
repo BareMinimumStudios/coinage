@@ -95,9 +95,12 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         back = button("gui.back", 39, 80, 42, 12) { click(44) }
         confirm = button("gui.coinage.confirm_purchase_short", 85, 80, 52, 12) { click(42) }
         history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
+        val previousDesk = if (::desk.isInitialized) desk else null
         desk = ShopDesk(menu, ::click, {
             Minecraft.getInstance().gui.setScreen(ShopEditScreen(this))
         }, ::button)
+        previousDesk?.let(desk::restore)
+        scrollGrabOffset = null
         manage = button("gui.coinage.shop_manage", 90, 108, 59, 16) {
             ownerHelp = false
             click(47)
@@ -202,14 +205,14 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     }
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean =
-        desk.grab(event.x() - leftPos, event.y() - topPos, event.button()) ||
-        grabScrollbar(event.x(), event.y(), event.button()) || super.mouseClicked(event, doubleClick)
+        desk.grab(event.x() - leftPos, event.y() - topPos, event.button() - 1) ||
+        grabScrollbar(event.x(), event.y(), event.button() - 1) || super.mouseClicked(event, doubleClick)
 
     override fun mouseDragged(event: MouseButtonEvent, dragX: Double, dragY: Double): Boolean =
-        desk.rotate(dragX, event.button()) || dragScrollbar(event.y(), event.button()) || super.mouseDragged(event, dragX, dragY)
+        desk.rotate(dragX, event.button() - 1) || dragScrollbar(event.y(), event.button() - 1) || super.mouseDragged(event, dragX, dragY)
 
     override fun mouseReleased(event: MouseButtonEvent): Boolean =
-        desk.release(event.button()) || releaseScrollbar(event.button()) || super.mouseReleased(event)
+        desk.release(event.button() - 1) || releaseScrollbar(event.button() - 1) || super.mouseReleased(event)
 
     private fun refreshButtons() {
         desk.refresh(ownerView, !ownerView && !paneOpen, activityOpen)

@@ -30,6 +30,9 @@ internal object ShopEditorData {
             putInt("status", panel.status)
             putLong("counter", panel.position)
             putInt("choices", panel.choices)
+            putInt("wage", panel.pay.wage)
+            putInt("percent", panel.pay.percent)
+            putBoolean("payroll", panel.payroll)
         }
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag))
     }
@@ -40,7 +43,8 @@ internal object ShopEditorData {
             it.getBooleanOr("owner", false), ShopRole.entries.getOrNull(it.getIntOr("role", 0)),
             it.getBooleanOr("pending", false), it.getStringOr("employee", ""),
             ShopRole.entries.getOrNull(it.getIntOr("job", 0)) ?: ShopRole.CLERK,
-            it.getIntOr("status", 0), it.getLongOr("counter", 0L), it.getIntOr("choices", 0)
+            it.getIntOr("status", 0), it.getLongOr("counter", 0L), it.getIntOr("choices", 0),
+            PayTerms(it.getIntOr("wage", 0), it.getIntOr("percent", 0)), it.getBooleanOr("payroll", false)
         )
     }
 

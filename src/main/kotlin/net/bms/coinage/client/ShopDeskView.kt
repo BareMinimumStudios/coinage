@@ -4,6 +4,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.roundToInt
 import net.bms.coinage.ShopRole
+import net.bms.coinage.description
 import net.bms.coinage.client.ShopTheme.BRASS
 import net.bms.coinage.client.ShopTheme.GOLD
 import net.bms.coinage.client.ShopTheme.GOLD_EDGE
@@ -11,7 +12,6 @@ import net.bms.coinage.client.ShopTheme.MUTED
 import net.bms.coinage.client.ShopTheme.SLOT_SHADE
 import net.bms.coinage.client.ShopTheme.WOOD_DARK
 import net.bms.coinage.client.ShopTheme.bevel
-import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
@@ -29,7 +29,11 @@ internal fun ShopDesk.draw(
         graphics.fill(left + 8, top + 25, left + 105, top + 26, finish.grain)
         val caption = label(when (tab) {
             ShopTab.STOCK -> "stock_label"
-            ShopTab.STAFF -> "desk_staff"
+            ShopTab.STAFF -> when (panel.status) {
+                1 -> "staff_wait"
+                2 -> "staff_signed"
+                else -> "desk_staff"
+            }
             ShopTab.HISTORY -> "desk_history"
             else -> "desk_settings"
         })
@@ -59,19 +63,13 @@ internal fun ShopDesk.draw(
             center(name, 93, 42, 86, brown)
             if (!panel.owner || panel.status != 0) center(label("role_" + role.name.lowercase()).string, 88, 56, 110, brown)
             val terms = label("rights_" + role.name.lowercase())
-            font.split(terms, 138).take(2).forEachIndexed { index, line ->
+            val configuring = panel.owner && panel.status == 0 && panel.payroll
+            if (configuring) center(label("pay_prompt").string, 88, 74, 136, brown)
+            else font.split(terms, 138).take(2).forEachIndexed { index, line ->
                 graphics.write(font, line, left + 88 - font.width(line) / 2, top + 72 + 10 * index, brown)
             }
-            val status = when {
-                !panel.owner -> "staff_signed"
-                panel.status == 0 -> "contract_terms"
-                panel.status == 1 -> "staff_wait"
-                else -> "staff_signed"
-            }
-            if (panel.owner) center(label(status).string, 88, 92, 128, brown)
-            else {
-                val signature = Component.translatable("gui.coinage.signed_by", name).withStyle(ChatFormatting.ITALIC)
-                graphics.write(font, signature.visualOrderText, left + 88 - font.width(signature) / 2, top + 92, brown)
+            if (!configuring) {
+                center(panel.pay.description().string, 88, 92, 136, brown)
             }
             if (!panel.owner) return
             val x = left + 144
@@ -91,9 +89,9 @@ internal fun ShopDesk.draw(
                 for (index in 0 until layout.count) {
                     val offset = layout.offset(index)
                     val spread = if (cos(yaw) < 0) -1 else 1
-                    val x = left + 48 + (offset * 53 * spread).roundToInt()
-                    val y = top + 52 - (layout.lift * 40 + offset * 14 * sin(yaw)).roundToInt()
-                    graphics.model(shop.displayItem(index), x, y, .94f)
+                    val x = left + 48 + (offset * 43 * spread).roundToInt()
+                    val y = top + 52 + (12 - panel.presentation.design.surface) * 2 - (layout.lift * 40 + offset * 14 * sin(yaw)).roundToInt()
+                    graphics.model(shop.displayItem(index), x, y, if (layout.count == 3) .74f else .94f)
                 }
             }
             center(label("drag").string, 48, 88, 76, MUTED)
@@ -158,9 +156,9 @@ internal fun ShopDesk.contract(graphics: DeskCanvas, font: Font, left: Int, top:
         text(key, 37, y, 118, if (index < allowed) ink else muted)
     }
     graphics.fill(left + 22, top + 133, left + 154, top + 134, BRASS)
-    text("contract_terms", 24, 140, 126)
-    text("duration", 24, 152, 126, muted)
-    text("sign_hint", 24, 168, 126, muted)
+    graphics.write(font, ShopTheme.fit(font, panel.pay.description().string, 126), left + 24, top + 140, ink)
+    text(if (panel.pay.wage > 0 || panel.pay.percent > 0) "pay_condition" else "duration", 24, 152, 126, muted)
+    text(if (panel.pay.wage > 0 || panel.pay.percent > 0) "pay_funds" else "sign_hint", 24, 168, 126, muted)
     val sealX = left + 143
     val sealY = top + 24
     for (i in -8..8) {

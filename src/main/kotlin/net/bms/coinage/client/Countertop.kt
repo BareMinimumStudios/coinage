@@ -1,12 +1,16 @@
 package net.bms.coinage.client
 
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
+import net.bms.coinage.ShopDesign
 import net.bms.coinage.DisplayMode
 import net.bms.coinage.ShopEntity
 import net.bms.coinage.ShopPresentation
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
-import net.minecraft.world.item.BlockItem
+import net.minecraft.world.phys.AABB
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -25,6 +29,7 @@ internal class Countertop {
             distanceSquared > 24 * 24 -> minOf(shop.displayCount, 1)
             else -> shop.displayCount
         }
+        presentation = shop.presentation
         if (count == 0) return
         facing = when (shop.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
             Direction.NORTH -> 180f
@@ -33,7 +38,6 @@ internal class Countertop {
             else -> 0f
         }
         val time = ((shop.level?.gameTime ?: 0L) % 144L) + partialTick
-        presentation = shop.presentation
         rotation = if (mode == DisplayMode.TURN) time * 2.5f else 0f
         lift = if (mode == DisplayMode.FLOAT) .065 + .045 * sin(time * Math.PI / 36) else 0.0
     }
@@ -54,8 +58,8 @@ internal class Countertop {
         }
     }
 
-    fun tilt(stack: ItemStack): Float = when {
-        mode == DisplayMode.FLOAT || stack.item is BlockItem -> 0f
+    fun tilt(stack: ItemStack, solid: Boolean): Float = when {
+        mode == DisplayMode.FLOAT || solid || presentation.design == ShopDesign.HOOK -> 0f
         stack.has(DataComponents.POTION_CONTENTS) -> 0f
         stack.has(DataComponents.FOOD) || stack.item == Items.BOOK ||
             stack.item == Items.WRITTEN_BOOK || stack.item == Items.ENCHANTED_BOOK -> -70f
@@ -63,21 +67,30 @@ internal class Countertop {
         else -> -15f
     }
 
-    fun height(block: Boolean, tilt: Float, scale: Float): Double {
-        if (mode == DisplayMode.FLOAT) return (if (block) .85 else .95) + lift
-        // The counter is 12/16 high. Ground transforms already lift models by two pixels.
-        val clearance = when {
-            block -> .064
-            tilt < -60 -> .07
-            tilt < -25 -> .124
-            else -> .105
+    private val offsets = DoubleArray(3)
+
+    fun fit(index: Int, bounds: AABB, tilt: Float): Float {
+        val radians = Math.toRadians(tilt.toDouble())
+        val c = abs(cos(radians))
+        val s = abs(sin(radians))
+        val height = bounds.ysize * c + bounds.zsize * s
+        val depth = bounds.zsize * c + bounds.ysize * s
+        // Leave space for the full sweep of rotating blocks, including the corners.
+        val span = if (mode == DisplayMode.TURN || (index == 0 && presentation.turns != 0))
+            hypot(bounds.xsize, depth) else maxOf(bounds.xsize, depth)
+        val width = when (count) { 3 -> .275; 2 -> .38; else -> .52 }
+        val scale = minOf(1.0, width / maxOf(.01, span), .48 / maxOf(.01, height))
+        offsets[index] = when (presentation.design) {
+            ShopDesign.HOOK -> .66 - scale * height / 2 + lift
+            else -> presentation.design.surface / 16.0 + .012 + scale * height / 2 + lift
         }
-        return .755 + scale * clearance
+        return scale.toFloat()
     }
 
-    fun scale(block: Boolean) = when (count) {
-        3 -> if (block) .75f else .56f
-        2 -> if (block) .9f else .74f
-        else -> if (block) .95f else .85f
+    fun height(index: Int) = offsets[index]
+
+    companion object {
+        val fallback = AABB(-.25, -.25, -.25, .25, .25, .25)
+        fun usable(box: AABB): AABB = if (box.size.isFinite() && box.size > .001) box else fallback
     }
 }

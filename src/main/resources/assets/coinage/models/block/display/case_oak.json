@@ -1,0 +1,6 @@
+{
+  "parent": "coinage:block/display/case",
+  "textures": {
+    "wood": "minecraft:block/oak_planks"
+  }
+}

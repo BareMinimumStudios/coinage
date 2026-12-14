@@ -8,9 +8,11 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.PlayerFaceRenderer
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.resources.DefaultPlayerSkin
+import net.minecraft.core.component.DataComponents
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.component.CustomModelData
 
 internal typealias DeskCanvas = GuiGraphics
 
@@ -49,4 +51,8 @@ internal fun DeskCanvas.counterModel(stack: ItemStack, x: Int, y: Int, angle: Fl
         matrix, bufferSource(), client.level, 0)
     flush()
     matrix.popPose()
+}
+
+internal fun ItemStack.previewStyle(style: Int) {
+    if (style > 0) set(DataComponents.CUSTOM_MODEL_DATA, CustomModelData(style))
 }

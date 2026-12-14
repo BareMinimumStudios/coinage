@@ -6,6 +6,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.PlayerFaceExtractor
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState
 import net.minecraft.client.resources.DefaultPlayerSkin
+import net.minecraft.core.component.DataComponents
+import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.item.ItemDisplayContext
@@ -46,4 +48,8 @@ internal fun DeskCanvas.counterModel(stack: ItemStack, x: Int, y: Int, angle: Fl
     val rotation = Quaternionf().rotationZ(Math.PI.toFloat())
         .rotateX(-.38f).rotateY(Math.toRadians(angle.toDouble()).toFloat())
     entity(state, 44f, Vector3f(0f, .42f, 0f), rotation, null, x - 39, y - 32, x + 39, y + 26)
+}
+
+internal fun ItemStack.previewStyle(style: Int) {
+    if (style > 0) set(DataComponents.ITEM_MODEL, Identifier.fromNamespaceAndPath("coinage", "display_$style"))
 }

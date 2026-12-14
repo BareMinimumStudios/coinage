@@ -30,6 +30,13 @@ internal class ShopDesk(
 
     var tab = ShopTab.STOCK
         private set
+
+    fun restore(previous: ShopDesk) {
+        tab = previous.tab
+        angle = previous.angle
+        adjusting = previous.adjusting
+    }
+
     private var marker = ItemStack.EMPTY
     var panel = ShopEditorData.panel(menu.slots[53].item)
         private set
@@ -61,8 +68,10 @@ internal class ShopDesk(
     private val adjust = button("gui.coinage.adjust", 91, 112, 37, 13) {
         adjusting = !adjusting
     }.apply { setTooltip(Tooltip.create(label("pin_adjust"))) }
-    private val position = control(ShopAction.POSITION, 93, 23, 74)
-    private val turn = control(ShopAction.ROTATE, 93, 42, 74)
+    private val design = control(ShopAction.DESIGN, 93, 22, 74)
+    private val finish = control(ShopAction.FINISH, 93, 39, 74)
+    private val position = control(ShopAction.POSITION, 93, 56, 43)
+    private val turn = control(ShopAction.ROTATE, 138, 56, 29)
     private val count = control(ShopAction.COUNT, 93, 22, 74)
     private val motion = control(ShopAction.MOTION, 93, 39, 74)
     private val empty = control(ShopAction.EMPTY, 93, 56, 74)
@@ -73,6 +82,12 @@ internal class ShopDesk(
     private val previous = control(ShopAction.PREVIOUS, 14, 39, 16)
     private val next = control(ShopAction.NEXT, 146, 39, 16)
     private val role = control(ShopAction.ROLE, 46, 55, 84)
+    private val wage = control(ShopAction.WAGE, 21, 87, 66).apply {
+        setTooltip(Tooltip.create(label("wage_hint")))
+    }
+    private val commission = control(ShopAction.COMMISSION, 89, 87, 66).apply {
+        setTooltip(Tooltip.create(label("commission_hint")))
+    }
     private val invite = control(ShopAction.INVITE, 45, 104, 86)
     private val revoke = button("gui.coinage.revoke", 45, 104, 86, 14) {
         if (confirmRemove) act(if (panel.owner) ShopAction.REMOVE else ShopAction.LEAVE)
@@ -114,13 +129,14 @@ internal class ShopDesk(
             widget.chosen = tab == target
         }
         val preview = ownerView && display
-        if (!preview || panel.presentation.featured == 0) adjusting = false
+        if (!preview) adjusting = false
         adjust.visible = preview
-        adjust.active = panel.presentation.featured != 0
+        design.visible = adjusting
+        finish.visible = adjusting && panel.presentation.style != 0
         if (adjust.visible) adjust.message = label(if (adjusting) "finish_adjust" else "adjust")
-        position.visible = adjusting
+        position.visible = adjusting && panel.presentation.featured != 0
         position.active = panel.presentation.count > 1
-        turn.visible = adjusting
+        turn.visible = position.visible
         count.visible = preview && !adjusting
         motion.visible = count.visible
         empty.visible = count.visible
@@ -137,8 +153,11 @@ internal class ShopDesk(
                 pin.setTooltip(Tooltip.create(pin.message))
             }
         }
-        if (lastPanel != panel) {
+        val changed = lastPanel != panel
+        if (changed) {
             lastPanel = panel
+            design.message = label("design_" + layout.design.name.lowercase())
+            finish.message = label("finish_" + layout.style)
             position.message = label("position_" + layout.position)
             turn.message = label("turns", layout.turns * 45)
             count.message = label("desk_count", layout.count)
@@ -149,8 +168,17 @@ internal class ShopDesk(
         previous.visible = staff && panel.choices > 1
         next.visible = previous.visible
         role.visible = staff && panel.owner && panel.choices > 0 && panel.status == 0
-        if (role.visible) role.message = label("role_" + panel.job.name.lowercase())
+        if (panel.owner && changed) {
+            role.message = label("role_" + panel.job.name.lowercase())
+            role.setTooltip(Tooltip.create(label("rights_" + panel.job.name.lowercase())))
+        }
         invite.visible = role.visible
+        wage.visible = role.visible && panel.payroll
+        commission.visible = wage.visible
+        if (changed) {
+            wage.message = label("desk_wage", panel.pay.wage)
+            commission.message = label("desk_commission", panel.pay.percent)
+        }
         revoke.visible = staff && (!panel.owner || panel.status != 0)
         if (revoke.visible) revoke.message = label(if (confirmRemove) "confirm_remove" else if (panel.owner) "revoke" else "leave")
         copy.visible = staff && !panel.owner
@@ -182,10 +210,15 @@ internal class ShopDesk(
     }
 
     val layout = Countertop()
+    private var cachedStyle = -1
     private var block = ItemStack.EMPTY
 
     fun shopItem(shop: ShopEntity): ItemStack {
-        if (block.item != shop.shopBlock.asItem()) block = ItemStack(shop.shopBlock)
+        val style = panel.presentation.style
+        if (block.item != shop.shopBlock.asItem() || cachedStyle != style) {
+            cachedStyle = style
+            block = ItemStack(shop.shopBlock).apply { previewStyle(style) }
+        }
         return block
     }
 

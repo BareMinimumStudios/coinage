@@ -38,6 +38,7 @@ internal class PurseButtonOffsets : ConfigSection() {
 internal class PurseClientConfig : Config(Identifier.fromNamespaceAndPath(MOD_ID, "client")) {
     @Translatable.Name("Show purse HUD")
     var showHud = true
+    var showShopPrices = true
     @Translatable.Name("Inventory purse button")
     var inventoryButton = true
     var purseOffsets = PurseButtonOffsets()

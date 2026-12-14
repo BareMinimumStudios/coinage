@@ -12,7 +12,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState
 import net.minecraft.client.renderer.state.level.CameraRenderState
 import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.util.LightCoordsUtil
-import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.phys.Vec3
 
@@ -22,7 +21,8 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
     class State : BlockEntityRenderState() {
         val counter = Countertop()
         val items = Array(3) { ItemStackRenderState() }
-        val blocks = BooleanArray(3)
+        val bounds = Array(3) { Countertop.fallback }
+        val scales = FloatArray(3)
         val angles = FloatArray(3)
     }
 
@@ -36,24 +36,28 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         for (index in 0 until state.counter.count) {
             val stack = shop.displayItem(index)
             models.updateForTopItem(state.items[index], stack, ItemDisplayContext.GROUND, level, null, index)
-            state.blocks[index] = stack.item is BlockItem
-            state.angles[index] = state.counter.tilt(stack)
+            val bounds = Countertop.usable(state.items[index].modelBoundingBox)
+            state.bounds[index] = bounds
+            val solid = bounds.zsize > .25 * maxOf(bounds.xsize, bounds.ysize)
+            state.angles[index] = state.counter.tilt(stack, solid)
+            state.scales[index] = state.counter.fit(index, bounds, state.angles[index])
         }
     }
 
     override fun submit(state: State, pose: PoseStack, nodes: SubmitNodeCollector, camera: CameraRenderState) {
         val counter = state.counter
         for (index in 0 until counter.count) {
-            val block = state.blocks[index]
             val tilt = state.angles[index]
-            val scale = counter.scale(block)
+            val scale = state.scales[index]
             pose.pushPose()
-            pose.translate(.5, counter.height(block, tilt, scale), .5)
+            pose.translate(.5, counter.height(index), .5)
             pose.rotateDegrees(Axis.YP, counter.facing)
             pose.translate(counter.offset(index), 0.0, if (counter.count == 3 && counter.offset(index) == 0.0) .08 else 0.0)
             pose.scale(scale, scale, scale)
             pose.rotateDegrees(Axis.YP, counter.yaw(index))
             pose.rotateDegrees(Axis.XP, tilt)
+            val center = state.bounds[index].center
+            pose.translate(-center.x, -center.y, -center.z)
             state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
             pose.popPose()
         }
