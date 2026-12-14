@@ -1,5 +1,6 @@
 {
   "providers": [
+    {"type": "bitmap", "file": "coinage:gui/low_warning.png", "height": 16, "ascent": 12, "chars": ["\ue008"]},
     {"type": "bitmap", "file": "coinage:gui/stock_warning.png", "height": 16, "ascent": 12, "chars": ["\ue006"]},
     {"type": "bitmap", "file": "coinage:gui/payment_warning.png", "height": 16, "ascent": 12, "chars": ["\ue007"]}
   ]

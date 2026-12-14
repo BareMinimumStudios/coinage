@@ -10,14 +10,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- See low stock, sold-out offers and full registers above nearby shops. Turn off **Shop icons** in client settings to hide the floating warnings. Offer rows now show availability as text only.
+- Craft a Shop Contract with paper and an ink sac. Sign up to 16 at once and give them to shop owners.
+- Center the single platinum coin in inventory slots.
+- Spot low stock, sold-out offers and full registers by the gold triangle, crossed-out crate and coin register above nearby shops. Turn off **Shop icons** in client settings to hide the floating warnings. Offer rows now show availability as text only.
 - Set a coin price or request a specific item. Collect item payments from a separate register.
 - Use a counter for multiple offers or a single-product display for one. Shelves, crates and cases show the base price.
 - Restyle a shop with a crate, angled case, two-tier shelf, hanging hooks, blanket, enchanted pedestal or window sill. Choose from 11 woods, 16 blanket colors and two sill finishes. Models, textures and interface artwork adapted from Spud’s Shops by Spudacious5705 under MIT.
 - See quantities and base prices when looking at a shop. The optional preview has its own client setting.
 - Offer daily wages and commissions from shop funds. Signed copies record the terms and trade receipts show staff pay.
 - Display up to three items together. Drag the preview to turn the counter, position a pinned item, hide unavailable goods, or set items to rotate or float.
-- Hire clerks, stockkeepers or managers with signed paper contracts. Review permissions on parchment and keep a signed book copy.
+- Hire clerks, stockkeepers or managers with signed contracts. Review permissions on parchment and keep a signed book copy.
 
 ### Changed
 

@@ -13,7 +13,7 @@ By pokesmells and Bare Minimum Studios.
 
 ## Shop alerts
 
-A gold **!** means an offer has three or fewer trades left. A red crate marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings. Stock text and price previews remain available.
+A gold warning triangle means an offer has three or fewer trades left. A crate with a red cross marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings. Stock text and price previews remain available.
 
 ## Screenshots
 
@@ -62,7 +62,9 @@ Coins stack to 100. The default rates are 100 bronze to 1 silver, 100 silver to 
 
 ## Piggy banks
 
-Piggy banks hold physical coins and money bags in 27 slots. Open a bank and click the hopper button to quick-stack currency from your inventory.
+A money bag stores one total. At the default rates, 100 platinum and 100 gold show as 101 platinum. Use the bag to deposit it into your purse, then choose the denominations you want to withdraw.
+
+Each piggy bank has 27 slots for coins and money bags. Anyone who can open the block can take its contents. Keep private funds in your purse. Open a bank and click the hopper button to quick-stack currency from your inventory.
 
 ## Purse funds on death
 
@@ -78,7 +80,7 @@ Regular shops **sell items** to players. Pawn shops **buy items** from players. 
 
 Look at a shop to see quantities and base prices. Open it to check the current price. For instance, a stack marked **4 × Apple** beside two silver coins costs two silver for all four apples. Turn off **Show shop prices** in client settings to hide the preview.
 
-Regular shops use the block icon in **Manage → Display** to choose a counter, crate, angled case, shelf, hooks, pedestal, blanket or window sill. The counter supports multiple offers. Other displays hold one offer each. To hire someone, have them use paper on the shop and hand you the signed contract. Hold it and open **Staff** to choose their role and pay. See [Running a shop](docs/shop-management.md) for examples.
+Regular shops use the block icon in **Manage → Display** to choose a counter, crate, angled case, shelf, hooks, pedestal, blanket or window sill. The counter supports multiple offers. Other displays hold one offer each. To hire someone, have them craft a Shop Contract from paper and an ink sac, use it in hand and give you one signed copy. Hold it and open **Staff** to choose their role and pay. See [Running a shop](docs/shop-management.md) for examples.
 
 Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. Pawn shops always use a multi-offer counter. Set up **Wanted items** and supply **Payouts**. Every purchase goes to the register, including goods bought with coins. **Collect** takes purchases and **Refund** returns the coin balance. **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Sales** or **Purchases** shows the shop’s last nine completed orders with item counts and coin totals.
 

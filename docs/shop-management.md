@@ -8,9 +8,9 @@ Look toward a shop from within 12 blocks. The icon turns to face you. It can tak
 
 | Icon | Meaning |
 | --- | --- |
-| Gold **!** | An offer has only one to three complete trades left. A pawn shop may be short on payout items or coins. |
-| Red crate warning | At least one offer is out of stock or out of funds. Open the shop to see which one. |
-| Payment warning | Only the owner sees this. The register cannot fit a complete payment or purchase. Collect its contents to free space. |
+| Gold warning triangle | An offer has only one to three complete trades left. A pawn shop may be short on payout items or coins. |
+| Crate with a red cross | At least one offer is out of stock or out of funds. Open the shop to see which one. |
+| Register with a gold coin | Only the owner sees this. The register cannot fit a complete payment or purchase. Collect its contents to free space. |
 
 Turn off **Shop icons** in the client settings to hide these warnings. The text still shows availability. Price previews have a separate switch.
 
@@ -67,7 +67,7 @@ Scroll through the trade history or use the arrows below the receipts.
 
 Each register has 27 slots. Anything that won’t fit in your inventory stays there. Even an inexhaustible pawn shop needs space for the goods it buys. A full register stops purchases that won’t fit before money or items change hands.
 
-Existing pawn shops use the counter automatically. Items already in stock remain in **Payouts** because older shops mixed purchases and payment items. You can take older purchases out manually.
+Existing pawn shops use the counter automatically. When loading a shop saved before the register was introduced, Coinage moves old purchases into the register.
 
 Under **Manage → Settings**, click the hopper to turn automation on or off. The label and the colored square show the current setting.
 
@@ -114,9 +114,10 @@ Click the finish name to cycle through 11 woods on crates, cases, shelves, hooks
 
 ## Staff
 
-1. The worker uses plain paper on the shop to sign a contract. Give the signed paper to the owner.
-2. The owner holds it in their main hand and opens **Manage → Staff**.
-3. Choose the role, agree on any pay and select **Hire**. Hiring consumes the paper. A copy cannot hire the same player again.
+1. Craft **one paper and one ink sac** together. Picking up paper unlocks the recipe. You can also find **Shop Contract** in the Coinage Creative tab.
+2. Use the contract in hand to sign the whole stack. Contracts signed by the same player stack up to 16. Split off one and hand it to the owner.
+3. The owner holds it in their main hand and opens **Manage → Staff**.
+4. Choose the role, agree on any pay and select **Hire**. Each successful hire consumes one signed contract. Only give contracts to owners you want to work for.
 
 | Role | Access |
 | --- | --- |

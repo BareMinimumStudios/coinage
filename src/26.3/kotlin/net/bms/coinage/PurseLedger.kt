@@ -15,6 +15,7 @@ internal class PurseLedger : SavedData() {
     var shopMarket = ShopMarket()
         private set
 
+    val contracts = Contracts(::setDirty)
     private var server: MinecraftServer? = null
     private val balances = HashMap<UUID, Long>()
 
@@ -71,9 +72,12 @@ internal class PurseLedger : SavedData() {
                     .forGetter<PurseLedger> { it.balances.toMap() },
                 UUIDUtil.STRING_CODEC.listOf().optionalFieldOf("auto_collect", emptyList())
                     .forGetter<PurseLedger> { it.autoCollectPlayers.sorted() },
+                Contracts.codec.optionalFieldOf("contracts", emptyMap())
+                    .forGetter<PurseLedger> { it.contracts.snapshot() },
                 ShopMarket.codec.optionalFieldOf("shop_market").forGetter<PurseLedger> { Optional.of(it.shopMarket) }
-            ).apply(instance) { values, autoCollect, market ->
+            ).apply(instance) { values, autoCollect, signatures, market ->
                 PurseLedger().apply {
+                    contracts.restore(signatures)
                     autoCollectPlayers.addAll(autoCollect)
                     market.ifPresent { shopMarket = it }
                     values.forEach { (id, value) -> if (value > 0) balances[id] = value }

@@ -61,11 +61,13 @@ object CoinageItems {
     val platinum = CoinItem(CoinTier.PLATINUM)
     val descending = listOf(platinum, gold, silver, bronze)
     val moneyBag = MoneyBagItem()
+    val contract = ContractItem(properties("contract"))
     val entries: Map<String, Item> = linkedMapOf(
         "money_bag" to moneyBag,
         "bronze_coin" to bronze,
         "silver_coin" to silver,
         "gold_coin" to gold,
-        "platinum_coin" to platinum
+        "platinum_coin" to platinum,
+        "contract" to contract
     )
 }

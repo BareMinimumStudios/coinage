@@ -13,7 +13,7 @@ internal object CurrencyTooltip {
 
     private val empty = Component.literal("\ue006").withStyle { it.withFont(alerts) }
     private val full = Component.literal("\ue007").withStyle { it.withFont(alerts) }
-    private val low = Component.literal("!").withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD)
+    private val low = Component.literal("\ue008").withStyle { it.withFont(alerts) }
 
     fun warning(alert: ShopAlert): Component? = when (alert) {
         ShopAlert.NONE -> null

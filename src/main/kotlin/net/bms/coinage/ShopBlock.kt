@@ -82,7 +82,7 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
         if (!level.isClientSide) {
             val shop = level.getBlockEntity(pos) as? ShopEntity ?: return InteractionResult.PASS
             shop.claim(player)
-            if (!shop.applications.write(player, shop)) player.openMenu(shop)
+            player.openMenu(shop)
         }
         return InteractionResult.sidedSuccess(level.isClientSide)
     }

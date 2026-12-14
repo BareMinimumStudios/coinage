@@ -45,4 +45,15 @@ class PurseLedgerTest {
         assertEquals(80L, restored.balance(recipient))
         assertEquals(listOf(recipient), restored.richest(1).map { it.key })
     }
+
+    @Test
+    fun `outstanding contract signatures and quantities survive a restart`() {
+        val ledger = PurseLedger()
+        val signature = Contracts.Signature("Worker", UUID.randomUUID().toString(), 15)
+        val issued = mapOf(sender.toString() to signature)
+        ledger.contracts.restore(issued)
+        val saved = ledger.save(CompoundTag(), HolderLookup.Provider.create(Stream.empty()))
+        val restored = PurseLedger.load(saved)
+        assertEquals(issued, restored.contracts.snapshot())
+    }
 }

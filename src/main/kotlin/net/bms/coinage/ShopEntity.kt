@@ -51,7 +51,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     private var displayItems: List<ShopOffer> = emptyList()
 
-    internal val applications = ShopApplications()
     internal val staff = ShopStaff()
     internal var presentation = ShopPresentation()
         private set
@@ -416,7 +415,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         tag.putInt("presentation", presentation.packed())
         tag.putInt("featured", presentation.featured)
         tag.putString("staff", staff.save())
-        tag.putString("applications", applications.save())
         tag.put("offerList", ShopOffer.LIST_CODEC.encodeStart(
             registries.createSerializationContext(NbtOps.INSTANCE), orderedOffers()).getOrThrow())
         if (activity.isNotEmpty()) {
@@ -449,7 +447,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         owner = if (tag.hasUUID("owner")) tag.getUUID("owner") else null
         storedCoins = tag.getLong("coins").coerceAtLeast(0)
         visibleOffers = null
-        applications.load(tag.getString("applications"))
         staff.load(tag.getString("staff"))
         marketApproved = owner != null && tag.getBoolean("marketApproved")
         automationEnabled = tag.getBoolean("automation")

@@ -57,7 +57,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     private var displayItems: List<ShopOffer> = emptyList()
 
-    internal val applications = ShopApplications()
     internal val staff = ShopStaff()
     internal var presentation = ShopPresentation()
         private set
@@ -428,7 +427,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         tag.putInt("presentation", presentation.packed())
         tag.putInt("featured", presentation.featured)
         tag.putString("staff", staff.save())
-        tag.putString("applications", applications.save())
         tag.store("offerList", ShopOffer.LIST_CODEC, orderedOffers())
         if (activity.isNotEmpty()) tag.store("recentTrades", ShopActivity.LIST_CODEC, activity.toList())
         ContainerHelper.saveAllItems(tag.child("register"), register.items)
@@ -453,7 +451,6 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         owner = tag.read("owner", UUIDUtil.CODEC).orElse(null)
         storedCoins = tag.getLongOr("coins", 0).coerceAtLeast(0)
         visibleOffers = null
-        applications.load(tag.getStringOr("applications", ""))
         staff.load(tag.getStringOr("staff", ""))
         marketApproved = owner != null && tag.getBooleanOr("marketApproved", false)
         automationEnabled = tag.getBooleanOr("automation", false)

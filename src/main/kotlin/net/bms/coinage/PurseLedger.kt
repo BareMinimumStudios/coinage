@@ -13,6 +13,7 @@ internal class PurseLedger : SavedData() {
     var shopMarket = ShopMarket()
         private set
 
+    val contracts = Contracts(::setDirty)
     private var server: MinecraftServer? = null
     private val balances = HashMap<UUID, Long>()
 
@@ -66,6 +67,7 @@ internal class PurseLedger : SavedData() {
         val purseBalances = CompoundTag()
         balances.forEach { (player, balance) -> purseBalances.putLong(player.toString(), balance) }
         tag.put("balances", purseBalances)
+        tag.put("contracts", Contracts.codec.encodeStart(NbtOps.INSTANCE, contracts.snapshot()).getOrThrow())
         ShopMarket.codec.encodeStart(NbtOps.INSTANCE, shopMarket).result().ifPresent { tag.put("shop_market", it) }
         val autoCollect = CompoundTag()
         autoCollectPlayers.forEach { autoCollect.putBoolean(it.toString(), true) }
@@ -83,6 +85,9 @@ internal class PurseLedger : SavedData() {
 
         internal fun load(tag: CompoundTag): PurseLedger {
             val ledger = PurseLedger()
+            tag.get("contracts")?.let { saved ->
+                Contracts.codec.parse(NbtOps.INSTANCE, saved).result().ifPresent(ledger.contracts::restore)
+            }
             val balances = tag.getCompound("balances")
             for (key in balances.allKeys) {
                 val player = try {

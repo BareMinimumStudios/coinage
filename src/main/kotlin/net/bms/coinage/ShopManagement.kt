@@ -3,6 +3,7 @@ package net.bms.coinage
 import java.util.UUID
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.network.Filterable
 import net.minecraft.world.entity.player.Player
@@ -14,12 +15,13 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
     private var candidate = 0
     private var role = ShopRole.CLERK
     private var pay = PayTerms()
+    private val contracts get() = (shop.level as? ServerLevel)?.let { PurseLedger.get(it.server).contracts }
     private val staff get() = shop.staff
     private var people = emptyList<Pair<UUID, String>>()
 
     private fun refreshPeople() {
         val selected = people.getOrNull(candidate)?.first
-        val applicant = shop.applications.read(viewer.mainHandItem)
+        val applicant = contracts?.read(viewer.mainHandItem)
         people = (listOfNotNull(applicant) + staff.roster().toList()).distinctBy { it.first }
             .filter { it.first != viewer.uuid && it.first != shop.owner }
         candidate = people.indexOfFirst { it.first == selected }.coerceAtLeast(0)
@@ -115,8 +117,9 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
                     return
                 }
                 if (action == ShopAction.INVITE) {
-                    val paper = player.mainHandItem
-                    if (shop.owner != player.uuid || shop.applications.read(paper)?.first != id) {
+                    val registry = contracts ?: return
+                    val contract = player.mainHandItem
+                    if (shop.owner != player.uuid || registry.read(contract) != (id to name)) {
                         player.sendSystemMessage(Component.translatable("gui.coinage.hold_contract"))
                         return
                     }
@@ -125,7 +128,7 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
                         return
                     }
                     staff.sign(id)
-                    shop.applications.consume(id, paper)
+                    registry.consume(id, contract)
                     player.level().players().find { it.uuid == id }?.sendSystemMessage(
                         Component.translatable("gui.coinage.invitation", player.name, shop.blockPos.toShortString()))
                 } else if (!staff.remove(id)) return
