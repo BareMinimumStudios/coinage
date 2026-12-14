@@ -225,7 +225,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
                 val center = bounds.center
                 for (item in if (solid) blocks else goods) {
                     pose.pushPose()
-                    item.apply(pose, bounds)
+                    item.apply(pose, bounds, solid)
                     pose.translate(-center.x, -center.y, -center.z)
                     draw()
                     pose.popPose()
@@ -343,18 +343,23 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             .rotateY(Math.toRadians(yaw.toDouble()).toFloat())
             .rotateX(Math.toRadians(pitch.toDouble()).toFloat())
 
-        fun apply(pose: PoseStack, box: AABB) {
+        fun apply(pose: PoseStack, box: AABB, solid: Boolean) {
             val width = abs(axes.m00()) * box.xsize + abs(axes.m10()) * box.ysize + abs(axes.m20()) * box.zsize
             val height = abs(axes.m01()) * box.xsize + abs(axes.m11()) * box.ysize + abs(axes.m21()) * box.zsize
             val depth = abs(axes.m02()) * box.xsize + abs(axes.m12()) * box.ysize + abs(axes.m22()) * box.zsize
-            val scale = minOf(.46, .42 / width, .42 / height, .318 / depth)
+            val scale = if (solid) minOf(.46, .42 / width, .42 / height, .318 / depth)
+                else minOf(.72, .54 / width, .54 / height, .318 / depth)
             val dx = width * scale / 2
             val dy = height * scale / 2
             val dz = depth * scale / 2
+            // Local -Z points out of the tilted crate. Raise the middle of the pile
+            // through the opening while keeping every rotated corner inside the wood.
+            val reach = if (solid) z + .036 else z + .14 + .08 * (1 - abs(x) / .25)
+            val lip = if (solid) .432 else .56
             pose.translate(
                 x.toDouble().coerceIn(-.369 + dx, .369 - dx),
                 (y + .055).coerceIn(.069 + dy, .994 - dy),
-                -(z + .036).coerceIn(.066 + dz, .432 - dz)
+                -reach.coerceIn(.066 + dz, lip - dz)
             )
             pose.turnShop(Axis.ZP, roll)
             pose.turnShop(Axis.YP, yaw)

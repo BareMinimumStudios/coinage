@@ -102,7 +102,7 @@ To move a pinned item, click the block icon. Cycle through the positions and cli
 
 Click the finish name to cycle through 11 woods on cases, shelves and hooks. Blankets have 16 colors and window sills have two finishes. The counter and merchant crate each have one finish. Drag in the preview to inspect the shop from another angle. This only changes your view.
 
-![Merchant crates displaying piles of oak logs and netherite ingots](screenshots/33-merchant-crates.png)
+![Merchant crates displaying swords, bread, apples, oak logs and netherite ingots](screenshots/33-merchant-crates.png)
 
 ![Orange blanket in the display editor](screenshots/29-blanket-preview.png)
 
