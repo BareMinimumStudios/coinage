@@ -353,12 +353,18 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             val dy = height * scale / 2
             val dz = depth * scale / 2
             // Local -Z points out of the tilted crate. Raise the middle of the pile
-            // through the opening while keeping every rotated corner inside the wood.
-            val reach = if (solid) z + .036 else z + .14 + .08 * (1 - abs(x) / .25)
-            val lip = if (solid) .432 else .56
+            // through the opening. Flat sprites have transparent corners, so allow their
+            // rotated bounds to overlap the rim without passing the outer walls.
+            val side = if (solid) .369 else .435
+            val bottom = if (solid) .069 else .012
+            val top = if (solid) .994 else 1.05
+            val reach = if (solid) z + .036 else z + .105 + .115 * (1 - abs(x) / .25)
+            val centerY = (y + if (solid) .055 else .126).coerceIn(bottom + dy, top - dy)
+            // Keep the lowest layer behind the tilted price board.
+            val lip = if (solid || centerY - dy < .16) .432 else .56
             pose.translate(
-                x.toDouble().coerceIn(-.369 + dx, .369 - dx),
-                (y + .055).coerceIn(.069 + dy, .994 - dy),
+                x.toDouble().coerceIn(-side + dx, side - dx),
+                centerY,
                 -reach.coerceIn(.066 + dz, lip - dz)
             )
             pose.turnShop(Axis.ZP, roll)
