@@ -105,7 +105,8 @@ internal fun ShopDesk.draw(
         }
         settings -> {
             bevel(graphics, left + 9, top + 38, left + 167, top + 111, finish.tray, SLOT_SHADE, finish.grain)
-            center(label("desk_automation").string, 88, 47, 140, GOLD)
+            val state = Component.translatable(if (automation) "options.on" else "options.off")
+            center(Component.translatable("gui.coinage.owner_hoppers", state).string, 88, 47, 140, GOLD)
             center(label("settings_tip").string, 88, 91, 149, MUTED)
         }
         stock && !panel.owner -> {

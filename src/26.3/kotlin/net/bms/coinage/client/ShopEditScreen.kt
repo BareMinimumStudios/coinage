@@ -23,6 +23,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     private lateinit var price: EditBox
     private lateinit var save: Button
     private lateinit var delete: Button
+    private var confirming = false
     private var picking: Boolean? = null
     private var productSlot = -1
     private var paymentSlot = -1
@@ -43,7 +44,8 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         else shopMenu.carried.takeUnless { it.isEmpty } ?: client.player?.mainHandItem ?: ItemStack.EMPTY
 
     private val panelLeft get() = (width - PANEL_WIDTH) / 2
-    private val panelTop get() = (height - PANEL_HEIGHT) / 2
+    private val panelHeight get() = if (confirming) 85 else PANEL_HEIGHT
+    private val panelTop get() = (height - panelHeight) / 2
 
     override fun init() {
         val left = panelLeft
@@ -59,6 +61,15 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         }
         picking?.let {
             inventoryPicker(left, top, it)
+            return
+        }
+        if (confirming) {
+            control(Component.translatable("gui.coinage.delete_offer"), left + 36, top + 60, 72) {
+                confirming = false
+                rebuildWidgets()
+                submit(true)
+            }
+            control(Component.translatable("gui.cancel"), left + 117, top + 60, 72) { onClose() }
             return
         }
         if (amount.isEmpty()) amount = currentItem.count.coerceAtLeast(1).toString()
@@ -80,15 +91,27 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             setResponder { savedPrice = it }
         }
         if (!single) {
-            control(Component.literal("<"), left + 87, top + 21, 16) { select(-1) }.active = existing.isNotEmpty()
-            control(Component.literal(">"), left + 107, top + 21, 16) { select(1) }.active = existing.isNotEmpty()
-            control(Component.translatable("gui.coinage.new_offer"), left + 134, top + 21, 79) {
+            existing.forEachIndexed { index, offer ->
+                val id = ShopEditorData.offerNumber(offer)
+                val name = Component.translatable("gui.coinage.slot_offer", id, offer.count, offer.hoverName)
+                addRenderableWidget(ShopTheme.Control(font, left + 121 + index * 24, top + 18, 20, 20,
+                    name, false, { finish }) { if (pending == null && savedNumber != id) select(offer) }).apply {
+                    icon = offer
+                    chosen = savedNumber == id
+                    setTooltip(Tooltip.create(name))
+                }
+            }
+            control(Component.translatable("gui.coinage.new_offer"), left + 195, top + 21, 18) {
+                if (pending != null) return@control
                 status = Component.empty()
                 savedNumber = ShopEditorData.nextOffer(shopMenu.slots[53].item)
                 paymentMode = "coins"
                 price.value = "silver"
                 useExisting = false
                 updateSource()
+            }.apply {
+                symbol = ShopSymbol.ADD
+                setTooltip(Tooltip.create(message))
             }
         }
         choice(left + 12, top + 49, currentItem, currentItem.takeUnless { it.isEmpty }?.hoverName
@@ -104,21 +127,42 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             else -> Component.translatable("gui.coinage.use_coins_label")
         }
         choice(left + 12, top + 84, payment, label, true)
-        control(Component.literal("-"), left + 134, top + 52, 17) { adjust(-1) }
-        control(Component.literal("+"), left + 196, top + 52, 17) { adjust(1) }
-        save = control(Component.translatable("gui.coinage.save_offer"), left + 24, top + 110, 55, primary = true) { submit(false) }
-        delete = control(Component.translatable("gui.coinage.delete_offer").withStyle(ChatFormatting.RED),
-            left + 85, top + 110, 55) { submit(true) }
-        control(Component.translatable("gui.cancel"), left + 146, top + 110, 55) { onClose() }
+        val quantityHint = Tooltip.create(Component.translatable("gui.coinage.quantity_tip"))
+        quantity.setTooltip(quantityHint)
+        control(Component.literal("-"), left + 134, top + 52, 17) { adjust(-1) }.setTooltip(quantityHint)
+        control(Component.literal("+"), left + 196, top + 52, 17) { adjust(1) }.setTooltip(quantityHint)
+        save = control(Component.translatable("gui.coinage.save_offer"), left + 12, top + 110, 82, primary = true) { submit(false) }
+        control(Component.translatable("gui.cancel"), left + 100, top + 110, 82) { onClose() }
+        delete = control(Component.translatable("gui.coinage.delete_offer"), left + 193, top + 110, 20) {
+            if (pending == null && selected != null) {
+                confirming = true
+                rebuildWidgets()
+            }
+        }.apply {
+            symbol = ShopSymbol.TRASH
+            active = selected != null && pending == null
+            setTooltip(Tooltip.create(message))
+        }
         setInitialFocus(price)
     }
 
-    private fun control(label: Component, x: Int, y: Int, width: Int, primary: Boolean = false, action: () -> Unit): Button =
+    private fun control(label: Component, x: Int, y: Int, width: Int, primary: Boolean = false, action: () -> Unit): ShopTheme.Control =
         addRenderableWidget(ShopTheme.Control(font, x, y, width, 14, label, primary, { finish }, action))
 
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, horizontal: Double, vertical: Double): Boolean {
+        if (vertical != 0.0 && picking == null && !confirming && pending == null &&
+            mouseX - panelLeft in 134.0..<213.0 && mouseY - panelTop in 51.0..<67.0) {
+            adjust(if (vertical > 0) 1 else -1)
+            return true
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontal, vertical)
+    }
+
     private fun adjust(delta: Int) {
+        if (pending != null) return
+        val step = if (PurseDraw.shiftDown()) 10 else 1
         val limit = currentItem.maxStackSize.coerceAtLeast(1)
-        quantity.value = ((amount.toIntOrNull() ?: 0) + delta).coerceIn(1, limit).toString()
+        quantity.value = ((amount.toIntOrNull() ?: 0) + delta * step).coerceIn(1, limit).toString()
     }
 
     private fun choice(x: Int, y: Int, item: ItemStack, label: Component, payment: Boolean) {
@@ -187,12 +231,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         rebuildWidgets()
     }
 
-    private fun select(direction: Int) {
-        val offers = existing
-        if (offers.isEmpty()) return
-        val current = offers.indexOfFirst { ShopEditorData.offerNumber(it) == savedNumber }
-        val index = if (current < 0) 0 else Math.floorMod(current + direction, offers.size)
-        val offer = offers[index]
+    private fun select(offer: ItemStack) {
         status = Component.empty()
         savedNumber = ShopEditorData.offerNumber(offer)
         paymentMode = if (ShopEditorData.paymentName(offer) == null) "coins" else "keep"
@@ -229,7 +268,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             pending = null
             status = Component.translatable("gui.coinage.shop_edit_timeout").withStyle(ChatFormatting.RED)
         }
-        if (picking != null) return
+        if (picking != null || confirming) return
         val ready = pending == null && ShopClient.available() && savedNumber > 0
         save.active = ready && !currentItem.isEmpty && price.value.isNotBlank() &&
             (amount.toIntOrNull() ?: 0) in 1..currentItem.maxStackSize
@@ -237,7 +276,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     }
 
     override fun keyPressed(event: KeyEvent): Boolean {
-        if (event.isConfirmation && price.isFocused && save.active) {
+        if (event.isConfirmation && !confirming && picking == null && price.isFocused && save.active) {
             submit(false)
             return true
         }
@@ -245,6 +284,11 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     }
 
     override fun onClose() {
+        if (confirming) {
+            confirming = false
+            rebuildWidgets()
+            return
+        }
         if (picking != null) return closePicker()
         client.gui.setScreen(if (client.player?.containerMenu === shopMenu) parent else null)
     }
@@ -255,12 +299,21 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         val left = panelLeft
         val top = panelTop
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
-        ShopTheme.frame(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT, finish)
-        ShopTheme.shopRails(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT, finish)
+        ShopTheme.frame(graphics, left, top, PANEL_WIDTH, panelHeight, finish)
+        ShopTheme.shopRails(graphics, left, top, PANEL_WIDTH, panelHeight, finish)
         picking?.let { payment ->
             val key = if (payment) "gui.coinage.choose_payment" else "gui.coinage.choose_product"
             graphics.text(font, Component.translatable(key), left + 12, top + 6, ShopTheme.GOLD, false)
             graphics.text(font, Component.translatable("gui.coinage.sample_hint"), left + 14, top + 18, ShopTheme.MUTED, false)
+            super.extractRenderState(graphics, mouseX, mouseY, partialTick)
+            return
+        }
+        if (confirming) {
+            graphics.text(font, Component.translatable("gui.coinage.delete_offer"), left + 12, top + 6, ShopTheme.GOLD, false)
+            val prompt = Component.translatable("gui.coinage.confirm_delete", savedNumber, selected?.hoverName ?: Component.empty())
+            font.split(prompt, 189).take(3).forEachIndexed { index, line ->
+                graphics.text(font, line, left + 18, top + 24 + index * 10, ShopTheme.INK, false)
+            }
             super.extractRenderState(graphics, mouseX, mouseY, partialTick)
             return
         }

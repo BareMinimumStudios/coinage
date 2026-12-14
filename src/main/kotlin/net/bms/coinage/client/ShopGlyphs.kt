@@ -29,3 +29,20 @@ internal fun DeskCanvas.tabGlyph(tab: ShopTab, x: Int, y: Int, chosen: Boolean) 
         }
     }
 }
+
+internal enum class ShopSymbol(val rows: List<String>) {
+    ADD(listOf(".........", "....#....", "....#....", "....#....", ".#######.", "....#....", "....#....", "....#....")),
+    TRASH(listOf("...###...", ".#######.", ".........", "..#####..", "..#.#.#..", "..#.#.#..", "..#.#.#..", "..#####..")),
+    ROTATE(listOf("..####..#", ".#....#.#", "#......##", "#....####", "#........", "#.......#", ".#.....#.", "..#####.."))
+}
+
+internal fun DeskCanvas.symbol(symbol: ShopSymbol, cx: Int, cy: Int, color: Int) {
+    for ((row, pixels) in symbol.rows.withIndex()) {
+        for ((column, pixel) in pixels.withIndex()) {
+            if (pixel != '#') continue
+            val x = cx - 4 + column
+            val y = cy - 4 + row
+            fill(x, y, x + 1, y + 1, color)
+        }
+    }
+}

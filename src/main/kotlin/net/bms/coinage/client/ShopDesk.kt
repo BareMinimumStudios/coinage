@@ -28,6 +28,7 @@ internal class ShopDesk(
     private fun control(action: ShopAction, x: Int, y: Int, width: Int) =
         button("gui.coinage.desk_" + action.name.lowercase(), x, y, width, 14) { act(action) }
 
+    val automation get() = ShopEditorData.isAutomationEnabled(menu.slots[53].item)
     var tab = ShopTab.STOCK
         private set
 
@@ -73,13 +74,13 @@ internal class ShopDesk(
             setTooltip(Tooltip.create(message))
         }
     }
-    private val adjust = button("gui.coinage.adjust", 91, 112, 37, 13) {
+    private val adjust = button("gui.coinage.adjust", 100, 112, 20, 14) {
         adjusting = !adjusting
     }.apply { setTooltip(Tooltip.create(label("pin_adjust"))) }
     private val design = control(ShopAction.DESIGN, 93, 22, 74)
     private val finish = control(ShopAction.FINISH, 93, 39, 74)
     private val position = control(ShopAction.POSITION, 93, 56, 43)
-    private val turn = control(ShopAction.ROTATE, 138, 56, 29)
+    private val turn = control(ShopAction.ROTATE, 143, 56, 19).apply { symbol = ShopSymbol.ROTATE }
     private val count = control(ShopAction.COUNT, 93, 22, 74)
     private val motion = control(ShopAction.MOTION, 93, 39, 74)
     private val empty = control(ShopAction.EMPTY, 93, 56, 74)
@@ -151,7 +152,13 @@ internal class ShopDesk(
             design.setTooltip(if (multiple) Tooltip.create(label("remove_extra")) else null)
         }
         finish.visible = adjusting && panel.presentation.style != 0
-        if (adjust.visible) adjust.message = label(if (adjusting) "finish_adjust" else "adjust")
+        if (adjust.visible) {
+            adjust.message = label(if (adjusting) "finish_adjust" else "adjust")
+            adjust.width = if (adjusting) 37 else 20
+            adjust.setX(design.x + if (adjusting) -2 else 7)
+            adjust.icon = if (adjusting) ItemStack.EMPTY else counter()?.let(::shopItem) ?: ItemStack.EMPTY
+            adjust.setTooltip(Tooltip.create(if (adjusting) adjust.message else label("pin_adjust")))
+        }
         position.visible = adjusting && !panel.presentation.design.single && panel.presentation.featured != 0
         position.active = panel.presentation.count > 1
         turn.visible = position.visible
@@ -177,7 +184,8 @@ internal class ShopDesk(
             design.message = label("design_" + layout.design.name.lowercase())
             finish.message = label(layout.design.finishKey(layout.style))
             position.message = label("position_" + layout.position)
-            turn.message = label("turns", layout.turns * 45)
+            turn.message = label("rotate_display", layout.turns * 45)
+            turn.setTooltip(Tooltip.create(turn.message))
             count.message = label("desk_count", layout.count)
             motion.message = label("motion_" + layout.mode.name.lowercase())
             empty.message = label(if (layout.hideEmpty) "in_stock_only" else "show_all")

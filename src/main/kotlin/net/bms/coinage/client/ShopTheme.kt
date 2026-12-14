@@ -102,6 +102,8 @@ internal object ShopTheme {
         var icon = ItemStack.EMPTY
         var tab: ShopTab? = null
         var chosen = false
+        var symbol: ShopSymbol? = null
+        var enabledIndicator: Boolean? = null
 
         override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
             val finish = finish()
@@ -126,12 +128,25 @@ internal object ShopTheme {
                 graphics.tabGlyph(it, x + 5, y + 4, chosen || highlighted)
                 return
             }
+            symbol?.let {
+                val tint = if (!active) MUTED else if (it == ShopSymbol.TRASH) 0xFFFF8585.toInt() else GOLD
+                graphics.symbol(it, x + width / 2, y + height / 2, tint)
+                return
+            }
             if (!icon.isEmpty) {
                 if (chosen) {
                     graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)
                     graphics.fill(x + width - 2, y + 2, x + width, y + height - 2, GOLD_EDGE)
                 }
-                graphics.renderItem(icon, x + 3, y + (height - 16) / 2)
+                if (showIconName) graphics.renderItem(icon, x + 3, y + (height - 16) / 2)
+                else graphics.model(icon, x + width / 2, y + height / 2, if (height < 18) .75f else 1f)
+                enabledIndicator?.let {
+                    val right = x + width - 2
+                    val bottom = y + height - 2
+                    graphics.fill(right - 6, bottom - 6, right, bottom, WOOD_DARK)
+                    graphics.fill(right - 5, bottom - 5, right - 1, bottom - 1,
+                        if (it) 0xFF99DF77.toInt() else 0xFFEA7869.toInt())
+                }
                 if (showIconName) graphics.drawString(font, fit(font, message.string, width - 26), x + 22, y + 6, INK, false)
                 return
             }

@@ -4,12 +4,16 @@ Choose **Manage** to open the side tabs. Hover over an icon to see its name. Cho
 
 ## Make an offer
 
-Open **Manage → Edit offers** in a regular shop or **Manage → Wanted items** in a pawn shop. On a counter, choose **New offer** to add another trade.
+Open **Manage → Edit offers** in a regular shop or **Manage → Wanted items** in a pawn shop. On a counter, click a product icon to switch offers on the current page. The gold border marks the selected offer. Click the **+** beside the icons to start a new offer.
 
 1. Click the product and pick an item from your inventory. The shop copies the item as a sample. You keep the original.
-2. Type the quantity per trade or use **−** and **+**. You can sell a stack even if you only have one sample.
+2. Type the quantity, scroll over the quantity field or click **−** and **+**. Hold **Shift** while scrolling or clicking to change it by ten. You can sell a stack even if you only have one sample.
 3. Choose the payment. For coins, enter a bronze amount or an expression such as `2 * silver + 5`. For barter, click **Coins**, select an item and enter the number required. Named tokens must match their item data.
 4. Choose **Save**. Add goods in **Merchandise** or fund the pawn shop in **Payouts**.
+
+To remove an offer, click the trash can and check the offer number and item. Choose **Delete** to remove it or **Cancel** to keep editing.
+
+![Confirming which offer to remove](screenshots/27-delete-offer.png)
 
 ![Choosing a product from the inventory](screenshots/17-choose-product.png)
 
@@ -17,7 +21,7 @@ The price covers the entire stack. At the default rates, `200` buys four diamond
 
 ![Setting a pawn shop payout for four diamonds](screenshots/16-pawn-editor.png)
 
-![Editing the number of emeralds a customer pays](screenshots/11-barter.png)
+![A pawn shop paying two emeralds for three apples](screenshots/11-barter.png)
 
 Choose a filled **Money Bag** as the payment item to require a matching physical pouch. Hover over the offer to see the coins inside. Each trade needs its own matching pouch. For example, buying twice requires two pouches with 20 silver and 3 bronze each. Choose **Coins** instead to accept the equivalent value without requiring a bag.
 
@@ -51,6 +55,10 @@ Each register has 27 slots. Anything that won’t fit in your inventory stays th
 
 Existing pawn shops use the counter automatically. Items already in stock remain in **Payouts** because older shops mixed purchases and payment items. You can take older purchases out manually.
 
+Under **Manage → Settings**, click the hopper to turn automation on or off. The label and the colored square show the current setting.
+
+![Hoppers enabled](screenshots/24-hoppers.png)
+
 ## Regular shop displays
 
 ![Seven display styles in Minecraft](screenshots/07-displays.png)
@@ -59,7 +67,7 @@ The **Counter** supports multiple offers. Use **Items** to set the number of pro
 
 Click an item under **Pin (optional)** to keep it on the counter. Click it again to unpin it. Use the arrows or mouse wheel to browse other offers. The remaining spots cycle through the other products every four seconds.
 
-Choose **Style** to switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Every design except the counter accepts one offer. Remove extra offers before switching. Stock and staff stay with the shop.
+Click the block icon beside **Offers** to preview and switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Every design except the counter accepts one offer. Remove extra offers before switching. Stock and staff stay with the shop.
 
 Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. Both shelf levels show the same product. Hang a single hook below a beam with room for the item underneath. Its tag reads from both sides. Items on a market blanket bob gently above the fabric.
 
@@ -74,11 +82,15 @@ Look at the shop to see up to three offers at their base prices. The coin amount
 
 ![An amethyst shard for two emeralds](screenshots/08-prices.png)
 
-To move a pinned item, choose **Style**. Cycle through the positions and turn the item in 45-degree steps. Other products change places to make room. Choose **Done** to return to the display controls. Check the shop in the world to see the item’s angle.
+To move a pinned item, click the block icon. Cycle through the positions and click the circular arrow to turn the item 45 degrees at a time. Other products change places to make room. Choose **Done** to return to the display controls. Check the shop in the world to see the item’s angle.
 
 ![Single-offer display settings](screenshots/09-style.png)
 
 **Available only** hides offers without enough stock for one trade. The offer stays in the list so you can still edit it.
+
+![Block icon beside Offers and live counter preview](screenshots/25-display-style.png)
+
+![Rotate a pinned item with the circular arrow](screenshots/26-rotate.png)
 
 ## Staff
 

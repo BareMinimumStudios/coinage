@@ -33,6 +33,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 
 internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: Component) :
     ContainerScreen(menu, inventory, title) {
@@ -48,7 +49,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private var activityPage = 0
     private val ownerView get() = ShopEditorData.isStockView(menu.slots[53].item)
     private lateinit var manage: Button
-    private lateinit var hoppers: Button
+    private lateinit var hoppers: ShopTheme.Control
     private lateinit var collect: Button
     private lateinit var refund: Button
     private lateinit var fundCoins: Button
@@ -106,7 +107,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             ownerHelp = false
             click(47)
         }
-        hoppers = button("gui.coinage.owner_hoppers", 17, 93, 70, 12) { click(45) }
+        hoppers = button("gui.coinage.owner_hoppers", 77, 61, 22, 22) { click(45) }.apply { icon = ItemStack(Items.HOPPER) }
         refund = button("gui.coinage.withdraw_funds", 118, 110, 50, 14) { click(49, 1) }
         refund.setTooltip(Tooltip.create(Component.translatable("gui.coinage.withdraw_funds_hint")))
         collect = button("gui.coinage.owner_collect", 89, 93, 70, 12) { click(49) }
@@ -268,8 +269,6 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         fundPurse.visible = fundCoins.visible
         refund.visible = fundCoins.visible
         if (ownerView) {
-            hoppers.setX(leftPos + 53)
-            hoppers.setY(topPos + 67)
             collect.setX(leftPos + if (pawn) 113 else 50)
             collect.setY(topPos + if (pawn) 93 else 110)
             collect.width = if (pawn) 55 else 76
@@ -278,7 +277,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             val hoppersOn = ShopEditorData.isAutomationEnabled(data)
             hoppers.message = Component.translatable("gui.coinage.owner_hoppers",
                 Component.translatable(if (hoppersOn) "options.on" else "options.off"))
-            hoppers.setTooltip(Tooltip.create(menu.slots[45].item.hoverName))
+            hoppers.enabledIndicator = hoppersOn
+            hoppers.setTooltip(Tooltip.create(hoppers.message.copy().append("\n").append(menu.slots[45].item.hoverName)))
             val coins = ShopEditorData.storedCoins(data)
             refund.active = coins > 0L
             collect.active = (!pawn && coins > 0L) || ShopEditorData.hasPayments(data)
