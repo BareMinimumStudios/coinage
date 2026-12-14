@@ -237,7 +237,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         confirm.active = open && !order.isEmpty
         confirm.setTooltip(if (!confirm.active) null else {
             val total = ShopEditorData.previewTotal(order)
-            val summary = Component.translatable("gui.coinage.order_summary", ShopEditorData.previewUnits(order), paymentLabel(order, total))
+            val units = ShopEditorData.previewUnits(order)
+            val summary = Component.translatable(if (units == 1) "gui.coinage.single_summary" else "gui.coinage.order_summary",
+                units, paymentLabel(order, total))
             Tooltip.create(if (ShopEditorData.paymentName(order) == null) summary
                 else paymentHint(summary, ShopEditorData.paymentIcon(order), total))
         })
@@ -377,7 +379,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 quote.isEmpty -> Component.translatable("gui.coinage.order_choose_quantity")
                 else -> {
                     val coins = paymentLabel(quote, total)
-                    val count = Component.translatable("gui.coinage.order_item_count", units)
+                    val count = Component.translatable(if (units == 1) "gui.coinage.single_item" else "gui.coinage.order_item_count", units)
                     val combined = Component.empty().append(count).append("  ").append(coins)
                     when {
                         font.width(combined) <= 157 -> combined
@@ -408,7 +410,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 graphics.drawString(font, ShopTheme.fit(font, title.string, 135), left + 30, y + 1, INK, false)
                 val total = receipt.get(DataComponents.LORE)?.lines()?.firstOrNull() ?: continue
                 val price = (total.contents as? TranslatableContents)?.args?.firstOrNull()?.toString()?.toLongOrNull()
-                val amount = price?.let(::priceCoins) ?: total
+                val full = price?.let(::priceCoins) ?: total
+                val amount = if (font.width(full) <= 135) full
+                    else Component.literal(ShopTheme.fit(font, total.string, 108))
                 val amountWidth = font.width(amount)
                 if (amountWidth <= 135) {
                     val playerWidth = 135 - amountWidth - 4
@@ -508,7 +512,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             graphics.drawString(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 4,
                 if (available == 0) MUTED else INK, false)
             val edge = x + width - 5 - amountWidth
-            val priceY = y + if (below) 15 else 4
+            val priceY = y + if (!pouch.isEmpty) 8 else if (below) 15 else 4
             graphics.fill(edge - 3, priceY - 1, edge - 2, priceY + 7, finish.grain)
             if (pouch.isEmpty) graphics.drawString(font, amount, edge, priceY, GOLD, false)
             else graphics.renderItem(pouch, edge, y + 4)

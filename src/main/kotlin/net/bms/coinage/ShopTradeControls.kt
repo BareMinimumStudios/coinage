@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.component.ItemLore
 
 internal class ShopTradeControls(private val shop: ShopEntity, private val display: SimpleContainer) {
     private var selected: ShopOffer? = null
@@ -103,10 +102,11 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                 display.setItem(36 + index, entry.item.copy().apply {
                     set(DataComponents.CUSTOM_NAME, Component.translatable(
                         if (shop.shopBlock.pawn) "gui.coinage.activity_sale" else "gui.coinage.activity_purchase",
-                        entry.player, entry.units, entry.item.hoverName))
-                    set(DataComponents.LORE, ItemLore(buildList {
+                        entry.player, entry.units, entry.item.hoverName).withStyle { it.withItalic(false) })
+                    set(DataComponents.LORE, menuLore(buildList {
                         add((if (entry.payment.isEmpty) Component.translatable("gui.coinage.order_total", entry.price)
                             else Component.literal(entry.price.toString() + " × " + entry.payment.hoverName.string)).withStyle(ChatFormatting.GOLD))
+                        addAll(pouchRows(entry.payment, entry.price))
                         if (entry.payroll > 0) add(Component.translatable("gui.coinage.staff_paid", entry.payroll)
                             .withStyle(ChatFormatting.AQUA))
                     }))
@@ -122,7 +122,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         display.setItem(40, control(ItemStack(Items.HOPPER), "gui.coinage.quantity_max"))
         display.setItem(44, control(ItemStack(Items.BARRIER), "gui.coinage.cancel_order"))
         notice?.let { message ->
-            display.setItem(43, ItemStack(Items.PAPER).apply { set(DataComponents.CUSTOM_NAME, message) })
+            display.setItem(43, ItemStack(Items.PAPER).apply { set(DataComponents.ITEM_NAME, message) })
         }
         val order = quote ?: return
         val total = ShopTrade.total(order.unitPrice, order.batches) ?: return
@@ -139,8 +139,8 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     }
 
     private fun control(item: ItemStack, name: String, lore: List<Component> = emptyList()): ItemStack = item.apply {
-        set(DataComponents.CUSTOM_NAME, Component.translatable(name))
-        if (lore.isNotEmpty()) set(DataComponents.LORE, ItemLore(lore))
+        set(DataComponents.ITEM_NAME, Component.translatable(name))
+        if (lore.isNotEmpty()) set(DataComponents.LORE, menuLore(lore))
     }
 
     companion object {
@@ -155,12 +155,15 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         fun barterPreview(item: ItemStack, offer: ShopOffer, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             val key = if (pawn) "gui.coinage.receive_item" else "gui.coinage.payment_item"
-            item.set(DataComponents.LORE, ItemLore(lore + Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD) + pouchRows(offer.payment, offer.price)))
+            item.set(DataComponents.LORE, menuLore(
+                listOf(Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD)) +
+                    pouchRows(offer.payment, offer.price), lore
+            ))
         }
 
         fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
-            item.set(DataComponents.LORE, ItemLore(lore + buildList {
+            item.set(DataComponents.LORE, menuLore(buildList {
                 val rates = CurrencyValues.current()
                 fun coins(value: Long) = CurrencyTooltip.inline(value, rates, ChatFormatting.WHITE)
                 val priceKey = if (pawn) "gui.coinage.price_paid" else "gui.coinage.price_cost"
@@ -176,7 +179,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                 if (minutes != null) {
                     add(Component.translatable("gui.coinage.market_reset_minutes", minutes).withStyle(ChatFormatting.AQUA))
                 }
-            }))
+            }, lore))
         }
     }
 }

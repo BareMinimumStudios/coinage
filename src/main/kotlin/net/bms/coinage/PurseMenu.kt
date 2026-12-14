@@ -38,7 +38,7 @@ internal class PurseMenu(id: Int, inventory: Inventory, private val owner: Serve
     }
 
     private fun named(stack: ItemStack, key: String, vararg arguments: Any): ItemStack = stack.apply {
-        set(DataComponents.CUSTOM_NAME, Component.translatable(key, *arguments))
+        set(DataComponents.ITEM_NAME, Component.translatable(key, *arguments))
     }
 
     private fun updateDisplay() {

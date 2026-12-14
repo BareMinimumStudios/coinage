@@ -23,7 +23,12 @@ Choose a filled **Money Bag** as the payment item to require a matching physical
 
 ![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.png)
 
-A regular shop sells goods from stock. A pawn shop pays customers for goods. For item payouts, put the payment items in the pawn shop’s stock.
+A regular shop sells goods from stock. A pawn shop buys goods from customers. Both currently support the same display styles. On a pawn shop, the display shows what the shop wants to buy.
+
+| Shop | Coin trades | Item trades |
+| --- | --- | --- |
+| Regular | The customer pays into the shop balance. | The customer's payment goes into the register. |
+| Pawn | The shop pays from its balance and stores purchases in stock. | The shop pays from stock and stores purchases in the register. |
 
 Item trades put what the customer hands over in a separate 27-slot register. Choose **Manage → Stock → Collect** to move those items into your inventory and any stored coins into your purse. Items that don’t fit stay in the register. A full register blocks new trades that need more space.
 

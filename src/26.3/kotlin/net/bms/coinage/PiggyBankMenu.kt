@@ -25,7 +25,7 @@ internal class PiggyBankMenu(id: Int, playerInventory: Inventory, private val ba
             })
         }
         controls.setItem(4, ItemStack(Items.HOPPER).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.bank_quick_stack"))
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.bank_quick_stack"))
         })
         for (column in 0..8) {
             addSlot(object : Slot(controls, column, 8 + column * 18, 72) {

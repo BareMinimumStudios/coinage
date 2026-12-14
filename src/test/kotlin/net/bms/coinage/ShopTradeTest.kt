@@ -118,6 +118,26 @@ class ShopTradeTest {
     }
 
     @Test
+    fun `shop lines override italic lore defaults without restyling original descriptions`() {
+        val original = Component.literal("Handmade").withStyle(ChatFormatting.ITALIC)
+        val price = Component.literal("Price").withStyle(ChatFormatting.GOLD)
+        val lines = menuLore(listOf(price), listOf(original)).lines()
+        val vanilla = original.style
+        assertEquals(true, lines.first().style.applyTo(vanilla).isItalic)
+        assertEquals(false, lines.last().style.applyTo(vanilla).isItalic)
+        assertEquals(price.style.color, lines.last().style.color)
+    }
+
+    @Test
+    fun `full item lore still leaves room for the offer preview`() {
+        val original = List(256) { Component.literal(it.toString()) }
+        val lines = menuLore(listOf(Component.literal("Price")), original).lines()
+        assertEquals(256, lines.size)
+        assertEquals("Price", lines.last().string)
+        assertEquals("255", original.last().string)
+    }
+
+    @Test
     fun `market tooltip colors follow the player side of the trade`() {
         val offer = ItemStack(Items.WHEAT)
         ShopTradeControls.preview(offer, 10, 12, 3, pawn = false)

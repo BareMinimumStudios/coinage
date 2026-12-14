@@ -12,7 +12,6 @@ import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.component.ItemLore
 
 internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: ShopEntity, private val remoteName: String? = null) :
     AbstractContainerMenu(MenuType.GENERIC_9x6, id) {
@@ -85,31 +84,31 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             display.setItem(slot, item)
         }
         display.setItem(46, if (page > 0) ItemStack(Items.ARROW).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.previous_shop_page"))
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.previous_shop_page"))
         } else ItemStack.EMPTY)
         display.setItem(48, ItemStack(Items.PAPER).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.shop_page", page + 1, shop.pageCount))
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.shop_page", page + 1, shop.pageCount))
         })
         display.setItem(52, if (page + 1 < shop.pageCount) ItemStack(Items.ARROW).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.next_shop_page"))
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.next_shop_page"))
         } else ItemStack.EMPTY)
         display.setItem(45, ItemStack(Items.HOPPER).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable(
+            set(DataComponents.ITEM_NAME, Component.translatable(
                 if (shop.shopBlock.pawn) "gui.coinage.automation_output" else "gui.coinage.automation_input",
                 Component.translatable(if (shop.automationEnabled) "options.on" else "options.off")
             ))
         })
         display.setItem(49, if (canManage(viewer)) ItemStack(Items.GOLD_INGOT).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.collect", shop.storedCoins))
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.collect", shop.storedCoins))
         } else ItemStack.EMPTY)
         display.setItem(50, if (shop.shopBlock.pawn && canManage(viewer)) ItemStack(CoinageItems.moneyBag).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.fund_pawn_shop"))
-            set(DataComponents.LORE, ItemLore(listOf(
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.fund_pawn_shop"))
+            set(DataComponents.LORE, menuLore(listOf(
                 Component.translatable("gui.coinage.fund_inventory"), Component.translatable("gui.coinage.fund_purse"))))
         } else ItemStack.EMPTY)
         display.setItem(53, ItemStack(Items.PAPER).apply {
-            set(DataComponents.CUSTOM_NAME, Component.translatable("gui.coinage.shop_help"))
-            set(DataComponents.LORE, ItemLore(buildList {
+            set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.shop_help"))
+            set(DataComponents.LORE, menuLore(buildList {
                 add(Component.translatable("gui.coinage.trade_instructions"))
                 add(Component.translatable(if (shop.shopBlock.pawn) "gui.coinage.pawn_payment_instructions"
                     else "gui.coinage.shop_payment_instructions"))
