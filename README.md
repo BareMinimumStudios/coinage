@@ -23,7 +23,7 @@ By pokesmells and Bare Minimum Studios.
 
 ## Install
 
-The current release is **0.1.2**. See the [changelog](CHANGELOG.md#012---2026-11-29) for the shop and trading updates.
+See the [2.0.0 changelog](CHANGELOG.md) for the latest shop and trading changes.
 
 Pick the Coinage JAR for your exact Minecraft version and loader. Install Coinage and its dependencies on the server and on each modded client.
 
@@ -67,6 +67,10 @@ Run `/coinage autocollect toggle` to change your preference, or use `/coinage au
 ## Shops and server settings
 
 Regular shops **sell items** to players. Pawn shops **buy items** with coins their owners supply. The shop header shows the trade direction, and each offer lists its price in coins and has a stock or buying-capacity indicator. Use the wheel over the list, drag the gold scrollbar, or use the page arrows to browse longer lists. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer and choose **1 offer**, **1 stack**, or **Max** to preview the item count and coin total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
+
+Look at a shop to see quantities and base prices. Open it to check the current price. For instance, a stack marked **4 × Apple** beside two silver coins costs two silver for all four apples. Turn off **Show shop prices** in client settings to hide the preview.
+
+Use **Manage → Display → Style** to change the stand and finish. **Staff** lets you offer a role, daily pay and a share of each trade. See [Running a shop](docs/shop-management.md) for examples.
 
 Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. In a pawn shop, **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Trades** shows the shop’s last nine completed orders with item counts and coin totals.
 

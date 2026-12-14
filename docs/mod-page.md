@@ -24,6 +24,8 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 ## Shops and trading
 
 - **Player shops and pawn shops.** Regular shops sell goods from stock. Pawn shops buy goods with coins the owner supplies. The header shows which way the trade goes, and each offer shows its price and availability. Use the wheel, gold scrollbar, or arrows to browse longer offer lists.
+- **Shop displays.** Choose a counter, crate, case, shelf, hanging hooks, blanket or enchanted pedestal. Pick a wood or blanket color and show up to three goods. Look at the shop for quantities and base prices, then open it to check the live quote.
+- **Staff contracts.** Invite a clerk, stockkeeper or manager. Offer a daily wage, commission or both. [See how pay works](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md).
 - **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and coin total before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
 - **Villagers and wandering traders.** Trade in the familiar layout with recessed slots and clear **You pay** and **You get** labels. Coin prices and payouts show their icons and counts, and eligible trades can draw directly from your purse.
 - **Shared supply and demand.** When enabled, purchases and sales affect prices across participating shops. Prices return to their base values on a configurable timer, which defaults to two hours of game time at 20 TPS.
@@ -43,7 +45,7 @@ Server owners can configure the economy through Fzzy Config and use datapacks to
 
 ## Installation
 
-For **Coinage 0.1.2**, see the [release notes](https://github.com/BareMinimumStudios/coinage/blob/main/CHANGELOG.md#012---2026-11-29). Install the matching Coinage build and its dependencies on the server and each modded client. Use **Java 21** for Minecraft **1.21.1** or **Java 25** for **26.3**.
+See the [release notes](https://github.com/BareMinimumStudios/coinage/blob/main/CHANGELOG.md). Install the matching Coinage build and its dependencies on the server and each modded client. Use **Java 21** for Minecraft **1.21.1** or **Java 25** for **26.3**.
 
 - **Fabric:** Fabric API, Fabric Language Kotlin, and Fzzy Config.
 - **NeoForge:** Kotlin for Forge and Fzzy Config.
