@@ -11,6 +11,10 @@ By pokesmells and Bare Minimum Studios.
 - Buy and sell through player shops, pawn shops, and configurable merchant offers.
 - Enable shared supply-and-demand pricing and optional Easy NPC integration on your server.
 
+## Shop alerts
+
+A gold **!** means an offer has three or fewer trades left. A red crate marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings and the small icons on offer rows. Stock text and price previews remain available.
+
 ## Screenshots
 
 ![Player shop showing coin prices and stock](docs/screenshots/01-player-shop.png)
@@ -19,7 +23,11 @@ By pokesmells and Bare Minimum Studios.
 
 ![Easy NPC trade showing a shared market price and the gold scrollbar](docs/screenshots/06-easynpc-trading.png)
 
-[See all six in-game screenshots](docs/screenshots/).
+[Browse the in-game gallery](docs/screenshots/).
+
+## Upgrading from 0.1.x
+
+Back up the world and update the server and clients together. In a pawn shop, open **Manage → Purchases** to review bought goods and **Payouts → Collect** to take them. Existing purchases move to the register when the shop loads.
 
 ## Install
 

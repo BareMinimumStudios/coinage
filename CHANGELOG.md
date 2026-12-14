@@ -6,10 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-13
+## [2.0.0] - 2026-12-14
 
 ### Added
 
+- See low stock, sold-out offers and full registers above nearby shops. Turn off **Shop icons** in client settings to hide the warnings and stock icons.
 - Set a coin price or request a specific item. Collect item payments from a separate register.
 - Use a counter for multiple offers or a single-product display for one. Shelves, crates and cases show the base price.
 - Restyle a shop with a crate, angled case, two-tier shelf, hanging hooks, blanket, enchanted pedestal or window sill. Choose from 11 woods, 16 blanket colors and two sill finishes. Models, textures and interface artwork adapted from Spud’s Shops by Spudacious5705 under MIT.
@@ -20,11 +21,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- Pawn shops now use counters only. Collect purchases from the register and keep payout items separate. Upgrading a 0.1.x world moves previous pawn shop purchases into the register.
+- Regular shops and pawn shops share the same colors. **Sells items** and **Buys items** show the direction of trade. Coin and item prices line up in one column.
+- Shared pricing is off by default. Only approved shops and eligible Easy NPC trades participate. Item payments stay fixed.
 - Manage stock, offers, displays, staff, trades, and hopper settings from the shop’s side tabs.
 - Show prices in coins on offer cards and tooltips. Give the optional balance overlay the same walnut and gold finish.
 
 ### Fixed
 
+- Inventory sorting can no longer activate shop controls. Players can sort their inventory without collecting purchases or transferring coins.
 - Fit oversized merchandise to the available display space and keep the current management tab when the screen resizes.
 - Fixed the Creative purse shortcut interfering with search and opening against the wrong inventory.
 - Fixed dragging the offer scrollbar and display preview on 26.3. Leave room for EMI search on short screens on both Minecraft versions.

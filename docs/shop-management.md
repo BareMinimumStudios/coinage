@@ -2,6 +2,20 @@
 
 Choose **Manage** to open the side tabs. Hover over an icon to see its name. Choose **Offers** to return to the customer view.
 
+## Shop alerts
+
+Look toward a shop from within 12 blocks. The icon turns to face you. It can take a couple of seconds to appear.
+
+| Icon | Meaning |
+| --- | --- |
+| Gold **!** | An offer has only one to three complete trades left. A pawn shop may be short on payout items or coins. |
+| Red crate warning | At least one offer is out of stock or out of funds. Open the shop to see which one. |
+| Payment warning | Only the owner sees this. The register cannot fit a complete payment or purchase. Collect its contents to free space. |
+
+Turn off **Shop icons** in the client settings to hide these warnings and the small status marks in the offer list. The text still shows availability. Price previews have a separate switch.
+
+![Owner view showing a full register, a sold-out offer and low stock from left to right](screenshots/30-shop-alerts.png)
+
 ## Make an offer
 
 Open **Manage → Edit offers** in a regular shop or **Manage → Wanted items** in a pawn shop. On a counter, click a product icon to switch offers on the current page. The gold border marks the selected offer. Click the **+** beside the icons to start a new offer.
@@ -141,3 +155,9 @@ Look at a shop or pawn shop within six blocks. These commands require permission
 A shop starts approved if an operator places it or claims it first. Opening someone else’s shop leaves their pricing alone. Inspection works without ownership or a staff contract and never claims an unowned shop. Approval stays with the shop across restarts. Shops saved before this setting was added start with fixed prices.
 
 Enable the shared market in Fzzy Config to activate approved shops. Only Coinage payments participate. Trades for emeralds or other items always use the amount the owner set. Opening a shop remotely uses the same rules as visiting it in person.
+
+### Avoid profitable buyback loops
+
+The price limits apply to each offer independently. Players can wait for the reset or move the price by trading in bulk. Compare prices for the same quantity, including trades at other shops and NPCs.
+
+For example, a shop with a base price of 100 bronze can sell as low as 50. A pawn shop with a base payout of 30 can pay up to 45. Even at those extremes, buying and reselling the same item loses at least five bronze. If the payout can exceed the lowest selling price, reduce the payout or keep those offers at fixed prices.

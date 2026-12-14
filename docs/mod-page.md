@@ -33,6 +33,10 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 
 Server owners can configure the economy through Fzzy Config and use datapacks to customize merchant offers and coin drops.
 
+## Shop alerts
+
+A gold **!** means an offer has three or fewer trades left. A red crate marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings and the small icons on offer rows. Stock text and price previews remain available.
+
 ## Screenshots
 
 ![Player shop showing coin prices and stock](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.png)
@@ -41,7 +45,11 @@ Server owners can configure the economy through Fzzy Config and use datapacks to
 
 ![Easy NPC trade showing a shared market price and the gold scrollbar](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.png)
 
-[See all six in-game screenshots](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots).
+[Browse the in-game gallery](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots).
+
+## Upgrading from 0.1.x
+
+Back up the world and update the server and clients together. In a pawn shop, open **Manage → Purchases** to review bought goods and **Payouts → Collect** to take them. Existing purchases move to the register when the shop loads.
 
 ## Installation
 
