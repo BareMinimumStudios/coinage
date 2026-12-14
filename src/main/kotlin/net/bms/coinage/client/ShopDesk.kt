@@ -48,7 +48,8 @@ internal class ShopDesk(
     val display get() = tab == ShopTab.DISPLAY
     val title get() = label(if (pending) "contract" else tab.key)
     private var confirmRemove = false
-    private var adjusting = false
+    var adjusting = false
+        private set
     private var lastPanel: ShopPanel? = null
     private val tabs = ShopTab.entries.associateWith { target ->
         button("gui.coinage." + target.key, -19, 16 + target.ordinal * 21, 21, 20) {
@@ -132,18 +133,23 @@ internal class ShopDesk(
         if (!preview) adjusting = false
         adjust.visible = preview
         design.visible = adjusting
+        val multiple = !menu.slots[1].item.isEmpty || !menu.slots[46].item.isEmpty
+        if (design.active == multiple) {
+            design.active = !multiple
+            design.setTooltip(if (multiple) Tooltip.create(label("remove_extra")) else null)
+        }
         finish.visible = adjusting && panel.presentation.style != 0
         if (adjust.visible) adjust.message = label(if (adjusting) "finish_adjust" else "adjust")
-        position.visible = adjusting && panel.presentation.featured != 0
+        position.visible = adjusting && !panel.presentation.design.single && panel.presentation.featured != 0
         position.active = panel.presentation.count > 1
         turn.visible = position.visible
-        count.visible = preview && !adjusting
-        motion.visible = count.visible
-        empty.visible = count.visible
+        count.visible = preview && !adjusting && !panel.presentation.design.single
+        motion.visible = preview && !adjusting
+        empty.visible = motion.visible
         val layout = panel.presentation
         for ((index, pin) in pins.withIndex()) {
             val stack = menu.slots[index].item
-            pin.visible = preview && !stack.isEmpty
+            pin.visible = preview && !layout.design.single && !stack.isEmpty
             if (!pin.visible) continue
             val selected = layout.featured == ShopEditorData.offerNumber(stack)
             if (pin.icon !== stack || pin.chosen != selected) {

@@ -44,7 +44,7 @@ internal object ShopPriceTag {
         for (i in 0 until count) {
             val offer = shop.displayOffer(i)
             val stack = offer.stack
-            val price = priceTag(i, offer.price)
+            val price = if (offer.barter) offer.amount() else priceTag(i, offer.price)
             val row = y + 16 + i * 14
             val tag = if (font.width(price) <= width - 54) price else Component.literal("…")
             val end = left + width - font.width(tag) - 5

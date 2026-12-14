@@ -1,5 +1,7 @@
 package net.bms.coinage.client
 
+import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.math.Axis
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -16,6 +18,7 @@ import net.minecraft.core.Direction
 import net.minecraft.network.chat.Component
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
@@ -28,6 +31,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
     var lift = 0.0
 
     val mat get() = presentation.design == ShopDesign.BLANKET
+    val shelf get() = presentation.design == ShopDesign.SHELF
     val crate get() = presentation.design == ShopDesign.CRATE
     val case get() = presentation.design == ShopDesign.CASE
     var quantity: Component? = null
@@ -46,15 +50,13 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         sign = null
         quantity = null
         if (count == 0) return
-        if (nearby && (case || crate)) {
+        if (nearby && shop.hasSingleProduct && (case || crate || shelf)) {
             val offer = shop.displayOffer(0)
-            val key = Label(if (crate) 0 else offer.stack.count, offer.price, ClientPurseState.rates)
+            val key = Label(if (crate) 0 else offer.stack.count, offer.price, ClientPurseState.rates, shelf)
             if (crate) quantity = amounts.getOrPut(offer.stack.count) { Component.literal(offer.stack.count.toString()) }
-            sign = labels.getOrPut(key) {
+            sign = if (offer.barter) key.caption(offer.amount()) else labels.getOrPut(key) {
                 if (labels.size >= 128) labels.clear()
-                val price = CurrencyTooltip.inline(offer.price, ClientPurseState.rates, ChatFormatting.WHITE)
-                if (key.quantity <= 1) price
-                else Component.literal("×" + offer.stack.count + "  ").append(price)
+                key.caption(CurrencyTooltip.inline(offer.price, ClientPurseState.rates, ChatFormatting.WHITE))
             }
         }
         facing = when (shop.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
@@ -140,12 +142,67 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     private val offsets = DoubleArray(3)
 
-    // Spud’s Shops crate placements, split into columns for multiple offers.
-    data class Placement(val x: Float, val y: Float, val z: Float, val pitch: Float, val yaw: Float)
+    // Spud’s Shops stores Y rotation before X rotation in each crate placement.
+    private data class Placement(val x: Float, val y: Float, val z: Float, val yaw: Float, val pitch: Float)
     private var nearby = false
-    fun placements(index: Int, tilt: Float): List<Placement> = when {
-        !crate || !nearby || tilt != -90f || mode != DisplayMode.STILL || presentation.turns != 0 -> emptyList()
-        else -> piles[count - 1][presentation.place(index, count)]
+    private val showcase get() = nearby && count == 1 && mode == DisplayMode.STILL &&
+        (crate || case || presentation.design == ShopDesign.SHELF)
+
+    fun context(solid: Boolean) = when {
+        !showcase -> ItemDisplayContext.GROUND
+        solid && !crate -> ItemDisplayContext.NONE
+        else -> ItemDisplayContext.GUI
+    }
+
+    fun showcase(pose: PoseStack, solid: Boolean, bounds: AABB, draw: () -> Unit): Boolean {
+        if (!showcase) return false
+        val fit = (1.0 / maxOf(1.0, bounds.xsize, bounds.ysize, bounds.zsize)).toFloat()
+        pose.pushPose()
+        pose.translate(.5, 0.0, .5)
+        pose.turnShop(Axis.YP, facing - 180f)
+        when {
+            crate -> {
+                if (solid) pose.translate(0.0, -.18, -.08)
+                pose.translate(0.0, .3, 0.0)
+                pose.turnShop(Axis.XP, 40f)
+                pose.translate(0.0, -.3, 0.0)
+                if (solid) pose.scale(.95f, 1.2f, .95f)
+                for (item in if (solid) blocks else goods) {
+                    pose.pushPose()
+                    pose.translate(item.x.toDouble(), item.y.toDouble(), -item.z.toDouble())
+                    pose.turnShop(Axis.YP, item.yaw)
+                    pose.turnShop(Axis.XP, item.pitch - if (solid) 40f else 0f)
+                    if (solid) pose.scale(.4f * fit, .31667f * fit, .4f * fit)
+                    else pose.scale(.5f * fit, .5f * fit, .8f * fit)
+                    draw()
+                    pose.popPose()
+                }
+            }
+            case -> {
+                pose.translate(0.0, .955, 0.0)
+                pose.turnShop(Axis.YP, 180f)
+                pose.turnShop(Axis.XP, -67.5f)
+                val size = fit * if (solid) .3f else .4f
+                pose.scale(size, size, size)
+                draw()
+            }
+            else -> {
+                // Both shelf levels belong to the same offer.
+                for (row in 0..1) for (side in -1..1 step 2) for (layer in 0 until (if (solid) 1 else 3)) {
+                    pose.pushPose()
+                    val height = if (solid) .284 else .204 + layer * .02
+                    pose.translate(side * (if (solid) .23 else .2), height + row * .44, .3)
+                    if (!solid) pose.turnShop(Axis.XP, 90f)
+                    pose.turnShop(if (solid) Axis.YP else Axis.ZP, side * (layer + 1) * 55f)
+                    val size = fit * if (solid) .2f else .4f
+                    pose.scale(size, size, size)
+                    draw()
+                    pose.popPose()
+                }
+            }
+        }
+        pose.popPose()
+        return true
     }
 
     fun fit(index: Int, bounds: AABB, tilt: Float): Float {
@@ -162,7 +219,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             ShopDesign.SHELF -> .275
             ShopDesign.BLANKET -> if (count == 1) .78 else width
             ShopDesign.CRATE -> when {
-                count == 1 || placements(index, tilt).isNotEmpty() -> .44
+                count == 1 -> .44
                 count == 2 -> .32
                 else -> .22
             }
@@ -188,7 +245,12 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     fun height(index: Int) = offsets[index]
 
-    private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates)
+    private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates, val shelf: Boolean) {
+        fun caption(amount: Component): Component {
+            if (quantity == 0 || quantity == 1 && !shelf) return amount
+            return Component.empty().append(Component.literal("×$quantity  ").withStyle(ChatFormatting.YELLOW)).append(amount)
+        }
+    }
 
     companion object {
         private val amounts = mutableMapOf<Int, Component>()
@@ -207,10 +269,20 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             Placement(0.23f, 0.72f, 0.19f, 170f, -170f),
             Placement(-0.04f, 0.77f, 0.26f, 0f, -14f)
         )
-        private val piles = listOf(
-            listOf(goods),
-            listOf(goods.filter { it.x < 0 }, goods.filter { it.x >= 0 }),
-            listOf(goods.filter { abs(it.x) < .15f }, goods.filter { it.x < -.15f }, goods.filter { it.x > .15f })
+        private val blocks = listOf(
+            Placement(0.02f, 0.2f, 0.33f, -8f, 0f),
+            Placement(-0.23f, 0.53f, 0.26f, -4f, -4f),
+            Placement(0.02f, 0.4f, 0.28f, 175f, 5f),
+            Placement(0.08f, 0.6f, 0.28f, -175f, 5f),
+            Placement(0.23f, 0.7f, 0.22f, 17f, -8f),
+            Placement(-0.25f, 0.34f, 0.29f, -170f, 0f),
+            Placement(-0.23f, 0.7f, 0.24f, 170f, 187f),
+            Placement(-0.28f, 0.2f, 0.33f, -150f, 10f),
+            Placement(0.24f, 0.22f, 0.35f, 165f, 0f),
+            Placement(0.25f, 0.45f, 0.33f, -10f, -8f),
+            Placement(0.23f, 0.79f, 0.23f, 170f, -170f),
+            Placement(-0.25f, 0.79f, 0.18f, -30f, 10f),
+            Placement(-0.04f, 0.79f, 0.22f, 45f, 18f)
         )
 
         val fallback = AABB(-.25, -.25, -.25, .25, .25, .25)

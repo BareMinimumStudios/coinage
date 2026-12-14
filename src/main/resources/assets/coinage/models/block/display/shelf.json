@@ -3,7 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "all": "coinage:block/display/shelf/shelf_spruce",
-    "particle": "#all"
+    "particle": "#all",
+    "label": "minecraft:block/dark_oak_planks"
   },
   "elements": [
     {
@@ -1091,6 +1092,39 @@
             11.5
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "Price board",
+      "from": [
+        2,
+        7.5,
+        8.4
+      ],
+      "to": [
+        14,
+        10,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#label"
+        },
+        "south": {
+          "texture": "#label"
+        },
+        "up": {
+          "texture": "#label"
+        },
+        "down": {
+          "texture": "#label"
+        },
+        "west": {
+          "texture": "#label"
+        },
+        "east": {
+          "texture": "#label"
         }
       }
     }

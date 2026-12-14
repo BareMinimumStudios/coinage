@@ -26,6 +26,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         val bounds = Array(3) { Countertop.fallback }
         val scales = FloatArray(3)
         val angles = FloatArray(3)
+        val solids = BooleanArray(3)
     }
 
     override fun createRenderState() = State()
@@ -41,6 +42,12 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             val bounds = Countertop.usable(state.items[index].modelBoundingBox)
             state.bounds[index] = bounds
             val solid = bounds.zsize > .25 * maxOf(bounds.xsize, bounds.ysize)
+            state.solids[index] = solid
+            val context = state.counter.context(solid)
+            if (context != ItemDisplayContext.GROUND) {
+                models.updateForTopItem(state.items[index], stack, context, level, null, index)
+                state.bounds[index] = Countertop.usable(state.items[index].modelBoundingBox)
+            }
             state.angles[index] = state.counter.tilt(stack, solid)
             state.scales[index] = state.counter.fit(index, bounds, state.angles[index])
         }
@@ -50,46 +57,33 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         val counter = state.counter
         for (index in 0 until counter.count) {
             val tilt = state.angles[index]
+            if (counter.showcase(pose, state.solids[index], state.bounds[index]) {
+                state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
+            }) continue
             val scale = state.scales[index]
             pose.pushPose()
             pose.translate(.5, counter.base, .5)
             pose.rotateDegrees(Axis.YP, counter.facing)
-            val pile = counter.placements(index, tilt)
-            if (pile.isEmpty()) pose.translate(counter.offset(index), 0.0, counter.depth(index))
-            // The original pile is specified looking north, opposite our local Z axis.
-            val incline = if (pile.isEmpty()) counter.slope else -counter.slope
-            if (incline != 0f) pose.rotateDegrees(Axis.XP, incline)
-            for (copy in 0 until maxOf(1, pile.size)) {
-                pose.pushPose()
-                if (pile.isNotEmpty()) {
-                    val item = pile[copy]
-                    pose.translate(-item.x.toDouble(), item.y - .3, item.z.toDouble())
-                    pose.rotateDegrees(Axis.YP, item.yaw + 180f)
-                    pose.rotateDegrees(Axis.XP, item.pitch)
-                    val size = minOf(scale, 1f)
-                    pose.scale(size, size, size * 1.6f)
-                } else {
-                    pose.translate(0.0, counter.height(index), 0.0)
-                    pose.scale(scale, if (counter.mat) scale * .04f else scale, scale)
-                    pose.rotateDegrees(Axis.YP, counter.yaw(index))
-                    pose.rotateDegrees(Axis.XP, tilt)
-                }
-                val center = state.bounds[index].center
-                pose.translate(-center.x, -center.y, -center.z)
-                state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
-                pose.popPose()
-            }
+            pose.translate(counter.offset(index), 0.0, counter.depth(index))
+            if (counter.slope != 0f) pose.turnShop(Axis.XP, counter.slope)
+            pose.translate(0.0, counter.height(index), 0.0)
+            pose.scale(scale, if (counter.mat) scale * .04f else scale, scale)
+            pose.rotateDegrees(Axis.YP, counter.yaw(index))
+            pose.rotateDegrees(Axis.XP, tilt)
+            val center = state.bounds[index].center
+            pose.translate(-center.x, -center.y, -center.z)
+            state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
             pose.popPose()
         }
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font
         val width = font.width(sign)
-        val size = minOf(.018f, .44f / maxOf(1, width))
+        val size = minOf(if (counter.shelf) .015f else .018f, (if (counter.shelf) .7f else .44f) / maxOf(1, width))
         pose.pushPose()
-        pose.translate(.5, if (counter.crate) .14 else .514375, .5)
+        pose.translate(.5, if (counter.shelf) 8.75 / 16 else if (counter.crate) .14 else .514375, .5)
         pose.rotateDegrees(Axis.YP, counter.facing)
-        pose.translate(0.0, 0.0, if (counter.crate) .669 else .454)
-        pose.rotateDegrees(Axis.XP, -22.5f)
+        pose.translate(0.0, 0.0, if (counter.shelf) -.022 else if (counter.crate) .669 else .454)
+        if (!counter.shelf) pose.rotateDegrees(Axis.XP, -22.5f)
         counter.quantity?.let { quantity ->
             pose.pushPose()
             pose.translate(0.0, .172, 0.0)
@@ -104,3 +98,5 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         pose.popPose()
     }
 }
+
+internal fun PoseStack.turnShop(axis: Axis, angle: Float) = rotateDegrees(axis, angle)

@@ -15,8 +15,9 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
     private var pay = PayTerms()
     private val staff get() = shop.staff
     private val people by lazy {
-        val online = viewer.level().players().associate { it.uuid to it.name.string }
-        (staff.roster() + online).filterKeys { it != viewer.uuid && it != shop.owner }.toList()
+        val applicant = shop.applications.read(viewer.mainHandItem)
+        (listOfNotNull(applicant) + staff.roster().toList()).distinctBy { it.first }
+            .filter { it.first != viewer.uuid && it.first != shop.owner }
     }
 
     fun canStock(player: Player) = local && (shop.canManage(player) || staff.role(player.uuid) != null)
@@ -104,16 +105,28 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
                     return
                 }
                 if (action == ShopAction.INVITE) {
+                    val paper = player.mainHandItem
+                    if (shop.owner != player.uuid || shop.applications.read(paper)?.first != id) {
+                        player.sendSystemMessage(Component.translatable("gui.coinage.hold_contract"))
+                        return
+                    }
                     if (!staff.invite(id, name, role, pay)) {
                         player.sendSystemMessage(Component.translatable("gui.coinage.invite_failed"))
                         return
                     }
+                    staff.sign(id)
+                    shop.applications.consume(id, paper)
                     player.level().players().find { it.uuid == id }?.sendSystemMessage(
                         Component.translatable("gui.coinage.invitation", player.name, shop.blockPos.toShortString()))
                 } else if (!staff.remove(id)) return
             }
             else -> {
-                if (stockView && shop.canEdit(player)) shop.changeDisplay(action, offer)
+                if (!stockView || !shop.canEdit(player)) return
+                if (action == ShopAction.DESIGN && shop.multipleOffers) {
+                    player.sendSystemMessage(Component.translatable("gui.coinage.remove_extra"))
+                    return
+                }
+                shop.changeDisplay(action, offer)
                 return
             }
         }

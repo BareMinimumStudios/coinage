@@ -23,10 +23,10 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 
 ## Shops and trading
 
-- **Player shops and pawn shops.** Regular shops sell goods from stock. Pawn shops buy goods with coins the owner supplies. The header shows which way the trade goes, and each offer shows its price and availability. Use the wheel, gold scrollbar, or arrows to browse longer offer lists.
-- **Shop displays.** Show up to three goods on a counter, crate, angled case, two-tier shelf, hanging hooks, blanket, pedestal or window sill. Choose from 11 woods, 16 blanket colors and two types of stone. Look at the shop for quantities and base prices, then open it to check the live quote.
-- **Staff contracts.** Invite a clerk, stockkeeper or manager. Offer a daily wage, commission or both. [See how pay works](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md).
-- **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and coin total before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
+- **Player shops and pawn shops.** Regular shops sell goods from stock. Pawn shops buy goods from players. Accept coins or a specific item per offer and collect item payments from a separate register. The header shows which way the trade goes, and each offer shows its price and availability. Use the wheel, gold scrollbar, or arrows to browse longer offer lists.
+- **Shop displays.** Show up to three products on a multi-offer counter. For a single offer, choose a crate, angled case, two-tier shelf, hanging hooks, blanket, pedestal or window sill. Choose from 11 woods, 16 blanket colors and two types of stone. Look at the shop for quantities and base prices, then open it to check the live quote.
+- **Staff contracts.** Workers sign with paper at the shop. Hand the contract to the owner to become a clerk, stockkeeper or manager. Offer a daily wage, commission or both. [See how pay works](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md).
+- **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and total payment before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
 - **Villagers and wandering traders.** Trade in the familiar layout with recessed slots and clear **You pay** and **You get** labels. Coin prices and payouts show their icons and counts, and eligible trades can draw directly from your purse.
 - **Shared supply and demand.** When enabled, purchases and sales affect prices across participating shops. Prices return to their base values on a configurable timer, which defaults to two hours of game time at 20 TPS.
 - **Easy NPC integration.** Open a named Coinage shop from an NPC command, or trade through Easy NPC’s built-in screen. Eligible NPC offers show the shared market quote with the same coin icons and trade labels.
@@ -37,7 +37,7 @@ Server owners can configure the economy through Fzzy Config and use datapacks to
 
 ![Player shop showing coin prices and stock](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.png)
 
-![Bulk order showing the item count and coin total](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.png)
+![Bulk order showing the item count and total payment](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.png)
 
 ![Easy NPC trade showing a shared market price and the gold scrollbar](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.png)
 

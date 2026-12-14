@@ -21,13 +21,14 @@ import org.joml.Vector3f
 internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<ShopEntity> {
     private val items = context.itemRenderer
     private val counter = Countertop()
+    private val showcaseExtents = WeakHashMap<BakedModel, AABB>()
     private val extents = WeakHashMap<BakedModel, AABB>()
 
     // 1.21.1 has no ItemStackRenderState. Measure the baked mesh once per resolved model.
-    private fun measure(model: BakedModel): AABB {
+    private fun measure(model: BakedModel, context: ItemDisplayContext): AABB {
         if (model.isCustomRenderer) return Countertop.fallback
         val pose = PoseStack()
-        model.transforms.getTransform(ItemDisplayContext.GROUND).apply(false, pose)
+        model.transforms.getTransform(context).apply(false, pose)
         pose.translate(-.5, -.5, -.5)
         val matrix = pose.last().pose()
         val random = RandomSource.create(42L)
@@ -62,48 +63,37 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         for (index in 0 until counter.count) {
             val stack = shop.displayItem(index)
             val model = items.getModel(stack, level, null, index)
-            val bounds = extents.getOrPut(model) { measure(model) }
+            val context = counter.context(model.isGui3d)
+            val cache = if (context == ItemDisplayContext.GROUND) extents else showcaseExtents
+            val bounds = cache.getOrPut(model) { measure(model, context) }
+            if (counter.showcase(pose, model.isGui3d, bounds) {
+                items.renderStatic(stack, context, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
+            }) continue
             val tilt = counter.tilt(stack, model.isGui3d)
             val scale = counter.fit(index, bounds, tilt)
             pose.pushPose()
             pose.translate(.5, counter.base, .5)
             pose.mulPose(Axis.YP.rotationDegrees(counter.facing))
-            val pile = counter.placements(index, tilt)
-            if (pile.isEmpty()) pose.translate(counter.offset(index), 0.0, counter.depth(index))
-            // The original pile is specified looking north, opposite our local Z axis.
-            val incline = if (pile.isEmpty()) counter.slope else -counter.slope
-            if (incline != 0f) pose.mulPose(Axis.XP.rotationDegrees(incline))
-            for (copy in 0 until maxOf(1, pile.size)) {
-                pose.pushPose()
-                if (pile.isNotEmpty()) {
-                    val item = pile[copy]
-                    pose.translate(-item.x.toDouble(), item.y - .3, item.z.toDouble())
-                    pose.mulPose(Axis.YP.rotationDegrees(item.yaw + 180f))
-                    pose.mulPose(Axis.XP.rotationDegrees(item.pitch))
-                    val size = minOf(scale, 1f)
-                    pose.scale(size, size, size * 1.6f)
-                } else {
-                    pose.translate(0.0, counter.height(index), 0.0)
-                    pose.scale(scale, if (counter.mat) scale * .04f else scale, scale)
-                    pose.mulPose(Axis.YP.rotationDegrees(counter.yaw(index)))
-                    pose.mulPose(Axis.XP.rotationDegrees(tilt))
-                }
-                val center = bounds.center
-                pose.translate(-center.x, -center.y, -center.z)
-                items.renderStatic(stack, ItemDisplayContext.GROUND, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
-                pose.popPose()
-            }
+            pose.translate(counter.offset(index), 0.0, counter.depth(index))
+            if (counter.slope != 0f) pose.turnShop(Axis.XP, counter.slope)
+            pose.translate(0.0, counter.height(index), 0.0)
+            pose.scale(scale, if (counter.mat) scale * .04f else scale, scale)
+            pose.mulPose(Axis.YP.rotationDegrees(counter.yaw(index)))
+            pose.mulPose(Axis.XP.rotationDegrees(tilt))
+            val center = bounds.center
+            pose.translate(-center.x, -center.y, -center.z)
+            items.renderStatic(stack, ItemDisplayContext.GROUND, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
             pose.popPose()
         }
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font
         val width = font.width(sign)
-        val size = minOf(.018f, .44f / maxOf(1, width))
+        val size = minOf(if (counter.shelf) .015f else .018f, (if (counter.shelf) .7f else .44f) / maxOf(1, width))
         pose.pushPose()
-        pose.translate(.5, if (counter.crate) .14 else .514375, .5)
+        pose.translate(.5, if (counter.shelf) 8.75 / 16 else if (counter.crate) .14 else .514375, .5)
         pose.mulPose(Axis.YP.rotationDegrees(counter.facing))
-        pose.translate(0.0, 0.0, if (counter.crate) .669 else .454)
-        pose.mulPose(Axis.XP.rotationDegrees(-22.5f))
+        pose.translate(0.0, 0.0, if (counter.shelf) -.022 else if (counter.crate) .669 else .454)
+        if (!counter.shelf) pose.mulPose(Axis.XP.rotationDegrees(-22.5f))
         counter.quantity?.let { quantity ->
             pose.pushPose()
             pose.translate(0.0, .172, 0.0)
@@ -118,3 +108,5 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         pose.popPose()
     }
 }
+
+internal fun PoseStack.turnShop(axis: Axis, angle: Float) = mulPose(axis.rotationDegrees(angle))

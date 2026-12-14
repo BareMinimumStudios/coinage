@@ -14,6 +14,56 @@ import org.junit.jupiter.api.Test
 
 class ShopTradeTest {
     @Test
+    fun onlyCountersAllowMultipleOffers() {
+        for (design in ShopDesign.entries) {
+            assertEquals(true, design.accepts(1))
+            assertEquals(design == ShopDesign.COUNTER, design.accepts(2))
+        }
+    }
+
+    @Test
+    fun barterMovesExactItemsToTheRegisterWithoutTouchingCoins() {
+        val player = SimpleContainer(36)
+        val stock = SimpleContainer(27)
+        val till = SimpleContainer(1)
+        val token = ItemStack(Items.PAPER, 2)
+        token.set(DataComponents.CUSTOM_NAME, Component.literal("Market token"))
+        val offer = ShopOffer(0, 2, ItemStack(Items.APPLE, 3), token)
+        fun order() = ShopTrade.evaluate(player, stock, 99, 21, offer, 2, 2, false, false, till)
+        player.setItem(0, ItemStack(Items.PAPER, 4))
+        stock.setItem(0, ItemStack(Items.APPLE, 6))
+        assertEquals(ShopTrade.Rejected(ShopTrade.Failure.PAYMENT_MISSING), order())
+        player.setItem(0, token.copyWithCount(4))
+        till.setItem(0, ItemStack(Items.STONE, 64))
+        assertEquals(ShopTrade.Rejected(ShopTrade.Failure.REGISTER_FULL), order())
+        assertEquals(4, player.getItem(0).count)
+        assertEquals(6, stock.getItem(0).count)
+        till.clearContent()
+        val plan = order() as ShopTrade.Plan
+        assertEquals(99L, plan.balance)
+        assertEquals(21L, plan.storedCoins)
+        plan.apply(player, stock, till)
+        assertEquals(true, stock.isEmpty)
+        assertEquals(6, player.getItem(0).count)
+        assertEquals(true, ItemStack.matches(token.copyWithCount(4), till.getItem(0)))
+    }
+
+    @Test
+    fun pawnBarterPaysFromStockAndStoresThePurchaseSeparately() {
+        val player = SimpleContainer(36)
+        val stock = SimpleContainer(27)
+        val till = SimpleContainer(1)
+        val offer = ShopOffer(0, 2, ItemStack(Items.WHEAT, 5), ItemStack(Items.EMERALD, 2))
+        player.setItem(0, offer.stack.copy())
+        stock.setItem(0, offer.payment.copy())
+        val plan = ShopTrade.evaluate(player, stock, 0, 0, offer, 2, 1, true, false, till) as ShopTrade.Plan
+        plan.apply(player, stock, till)
+        assertEquals(true, ItemStack.matches(offer.payment, player.getItem(0)))
+        assertEquals(true, ItemStack.matches(offer.stack, till.getItem(0)))
+        assertEquals(true, stock.isEmpty)
+    }
+
+    @Test
     fun `bulk purchases use the displayed price and split stacks without changing live slots before commit`() {
         val inventory = SimpleContainer(36)
         val stock = SimpleContainer(27)

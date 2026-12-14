@@ -15,7 +15,7 @@ By pokesmells and Bare Minimum Studios.
 
 ![Player shop showing coin prices and stock](docs/screenshots/01-player-shop.png)
 
-![Bulk order showing the item count and coin total](docs/screenshots/03-bulk-order.png)
+![Bulk order showing the item count and total payment](docs/screenshots/03-bulk-order.png)
 
 ![Easy NPC trade showing a shared market price and the gold scrollbar](docs/screenshots/06-easynpc-trading.png)
 
@@ -66,11 +66,11 @@ Run `/coinage autocollect toggle` to change your preference, or use `/coinage au
 
 ## Shops and server settings
 
-Regular shops **sell items** to players. Pawn shops **buy items** with coins their owners supply. The shop header shows the trade direction, and each offer lists its price in coins and has a stock or buying-capacity indicator. Use the wheel over the list, drag the gold scrollbar, or use the page arrows to browse longer lists. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer and choose **1 offer**, **1 stack**, or **Max** to preview the item count and coin total before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
+Regular shops **sell items** to players. Pawn shops **buy items** from players. Each offer can use coins or a specific item. Owners collect item payments from a separate register. The shop header shows the trade direction, and each offer lists its price and has a stock or buying-capacity indicator. Use the wheel over the list, drag the gold scrollbar, or use the page arrows to browse longer lists. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer and choose **1 offer**, **1 stack**, or **Max** to preview the item count and total payment before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
 
 Look at a shop to see quantities and base prices. Open it to check the current price. For instance, a stack marked **4 × Apple** beside two silver coins costs two silver for all four apples. Turn off **Show shop prices** in client settings to hide the preview.
 
-Use **Manage → Display → Style** to choose a counter, crate, angled case, shelf, hooks, pedestal, blanket or window sill. The finish button cycles through woods, fabrics or stone. **Staff** lets you offer a role, daily pay and a share of each trade. See [Running a shop](docs/shop-management.md) for examples.
+Use **Manage → Display → Style** to choose a counter, crate, angled case, shelf, hooks, pedestal, blanket or window sill. The counter supports multiple offers. Other displays hold one offer each. To hire someone, have them use paper on the shop and hand you the signed contract. Hold it and open **Staff** to choose their role and pay. See [Running a shop](docs/shop-management.md) for examples.
 
 Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. In a pawn shop, **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Trades** shows the shop’s last nine completed orders with item counts and coin totals.
 

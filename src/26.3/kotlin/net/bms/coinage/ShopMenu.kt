@@ -76,8 +76,11 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             val offer = shownOffers.getOrNull(slot)
             val item = offer?.stack?.copy() ?: ItemStack.EMPTY
             if (offer != null) {
-                ShopEditorData.markOffer(item, offer.number + 1, shownPrices[slot], shop.availability(offer, shownPrices[slot]))
-                ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes, shop.shopBlock.pawn)
+                ShopEditorData.markOffer(item, offer.number + 1, if (stockView) offer.price else shownPrices[slot], shop.availability(offer, shownPrices[slot]))
+                if (offer.barter) {
+                    ShopEditorData.markPayment(item, offer.payment)
+                    ShopTradeControls.barterPreview(item, offer, shop.shopBlock.pawn)
+                } else ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes, shop.shopBlock.pawn)
             }
             display.setItem(slot, item)
         }
@@ -116,6 +119,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             val panel = management.panel(stockView)
             ShopEditorData.markMenu(this, manage, shop.nextOfferNumber, shop.shopBlock.pawn, stockView && manage)
             ShopEditorData.markPanel(this, panel)
+            if (stockView && panel.owner && !shop.register.isEmpty) ShopEditorData.markRegister(this)
             if (stockView && panel.owner) ShopEditorData.markOwnerControls(this, shop.automationEnabled, shop.storedCoins)
         })
         trades.render(management.canTake(viewer))

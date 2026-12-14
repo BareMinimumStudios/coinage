@@ -73,7 +73,7 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
         if (!level.isClientSide) {
             val shop = level.getBlockEntity(pos) as? ShopEntity ?: return InteractionResult.PASS
             shop.claim(player)
-            player.openMenu(shop)
+            if (!shop.applications.write(player, shop)) player.openMenu(shop)
         }
         return InteractionResult.sidedSuccess(level.isClientSide)
     }
@@ -82,6 +82,7 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
         if (state.block != replacement.block) {
             (level.getBlockEntity(pos) as? ShopEntity)?.let { shop ->
                 Containers.dropContents(level, pos, shop.stock)
+                Containers.dropContents(level, pos, shop.register)
                 if (!level.isClientSide && shop.storedCoins > 0) Containers.dropItemStack(
                     level,
                     pos.x + .5,

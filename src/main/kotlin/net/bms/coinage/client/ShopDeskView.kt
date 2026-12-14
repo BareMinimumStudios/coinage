@@ -95,7 +95,11 @@ internal fun ShopDesk.draw(
                 }
             }
             center(label("drag").string, 48, 88, 76, MUTED)
-            center(label("pin_label").string, 130, 76, 74, GOLD)
+            if (panel.presentation.design.single) {
+                if (!adjusting) center(label("one_product").string, 130, 25, 74, GOLD)
+                center(label("single_hint").string, 130, 83, 74, MUTED)
+                center(label("single_counter").string, 130, 95, 74, MUTED)
+            } else center(label("pin_label").string, 130, 76, 74, GOLD)
             if (page != null) center(page.string, 48, 108, 46, MUTED)
         }
         settings -> {

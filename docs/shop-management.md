@@ -2,33 +2,48 @@
 
 Choose **Manage** to open the side tabs. Hover over an icon to see its name. Choose **Offers** to return to the customer view.
 
+## Make an offer
+
+Hold the product in your main hand. Its stack size sets the quantity per trade. Choose **Manage → Edit offers**. When editing an existing offer, choose **Use held** to replace the product.
+
+- **Coins** — Enter a price like \`2 * silver + 5\`. Check the current price in the customer view before trading.
+- **Items** — Put the payment item in your offhand and choose **Use item**. Enter the number required for one trade, then choose **Save**. A named token requires a matching token, including its item data. Barter prices stay fixed.
+
+![Editing the number of emeralds a customer pays](screenshots/11-barter.png)
+
+A regular shop sells goods from stock. A pawn shop pays customers for goods. For item payouts, put the payment items in the pawn shop’s stock.
+
+Item trades put what the customer hands over in a separate 27-slot register. Choose **Manage → Stock → Collect** to move those items into your inventory and any stored coins into your purse. Items that don’t fit stay in the register. A full register blocks new trades that need more space.
+
 ## Display
 
 ![Seven display styles in Minecraft](screenshots/07-displays.png)
 
-Use **Items** to set the number of products on the counter, from one to three. Choose **Still**, **Rotate** or **Float**. Drag the preview to turn the counter. This changes your viewing angle only.
+The **Counter** supports multiple offers. Use **Items** to set the number of products on the counter, from one to three. Choose **Still**, **Rotate** or **Float**. Drag the preview to turn the counter. This changes your viewing angle only.
 
 Click an item under **Pin (optional)** to keep it on the counter. Click it again to unpin it. Use the arrows or mouse wheel to browse other offers. The remaining spots cycle through the other products every four seconds.
 
-Choose **Style** to switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Your stock, offers and staff stay with the shop.
+Choose **Style** to switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Every design except the counter accepts one offer. Remove extra offers before switching. Stock and staff stay with the shop.
 
-Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. On the shelf, the first item sits on top and the others go underneath. Try mounting the hooks below a beam and the shelf against a wall.
+Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. Both shelf levels show the same product. Try mounting the hooks below a beam and the shelf against a wall.
 
-Crates and glass cases show the first displayed offer’s base price on the sign. Pin a product to keep its price there. The pile is decorative. The gold number tells you how many items you get per trade.
+Crates, glass cases and shelves show the offer’s base price. The pile is decorative. A shelf marked **×4** with two silver coins sells four items for two silver.
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
 
-![Shop quantities and base prices](screenshots/08-prices.png)
+![An amethyst shard for two emeralds](screenshots/08-prices.png)
 
 To move a pinned item, choose **Style**. Cycle through the positions and turn the item in 45-degree steps. Other products change places to make room. Choose **Done** to return to the display controls. Check the shop in the world to see the item’s angle.
 
-![Choosing a spruce pedestal in the Display tab](screenshots/09-style.png)
+![Single-offer display settings](screenshots/09-style.png)
 
 **Available only** hides offers without enough stock for one trade. A pawn shop also needs enough room and coins to buy the goods. The offer stays in the list so you can still edit it.
 
 ## Staff
 
-Open **Staff** and use the arrows to choose someone online in your dimension. Reopen the shop if the player joined after you opened it. Cycle through the roles and choose **Offer contract**. The player gets a message with the shop coordinates. They can open the shop to review the terms, then choose **Sign** or **Decline**.
+1. The worker uses plain paper on the shop to sign a contract. Give the signed paper to the owner.
+2. The owner holds it in their main hand and opens **Manage → Staff**.
+3. Choose the role, agree on any pay and select **Hire**. Hiring consumes the paper. A copy cannot hire the same player again.
 
 | Role | Access |
 | --- | --- |
@@ -42,10 +57,10 @@ Shop owners control staffing, hopper settings, funding and collections. A contra
 
 ![Offering a clerk a daily wage and commission](screenshots/10-pay.png)
 
-Before offering a contract, click the daily amount and percentage to change them. Both start at zero. Inexhaustible shops only support unpaid roles.
+Before hiring, click the daily amount and percentage to change them. Both start at zero. Inexhaustible shops only support unpaid roles.
 
-- The first qualifying customer trade in each 24,000 ticks of world time pays the daily wage in bronze. Missed days do not accumulate.
-- Commission uses the total for the whole order and rounds down to whole bronze. A 5% share of a two-silver sale earns 10 bronze at the default exchange rates. The shop can promise up to 100% across all invitations and signed contracts.
+- The first qualifying customer coin trade in each 24,000 ticks of world time pays the daily wage in bronze. Missed days do not accumulate.
+- Barter does not trigger payroll. Commission uses the coin total for the whole order and rounds down to whole bronze. A 5% share of a two-silver sale earns 10 bronze at the default exchange rates. The shop can promise up to 100% across all invitations and signed contracts.
 - The shop pays from its balance after the trade. Pawn shops need enough left after paying the seller. The owner’s and signed employees’ own trades never trigger pay.
 - Contracts are paid in roster order. If the shop cannot cover an employee’s payment, that employee skips the commission and the wage can still be paid on a later trade that day. Staff can receive funds offline. Hover over a receipt in **Trades** to see total staff pay.
 

@@ -48,6 +48,22 @@ internal object ShopEditorData {
         )
     }
 
+    fun signature(stack: ItemStack) = data(stack).getStringOr("coinage_signature", "")
+
+    fun markRegister(stack: ItemStack) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data(stack).apply { putBoolean("register_items", true) }))
+    }
+
+    fun hasPayments(stack: ItemStack) = data(stack).contains("register_items")
+
+    fun markPayment(stack: ItemStack, payment: ItemStack) {
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data(stack).apply {
+            putString("item_payment", payment.hoverName.string.take(96))
+        }))
+    }
+
+    fun paymentName(stack: ItemStack) = data(stack).getStringOr("item_payment", "").takeIf { it.isNotBlank() }
+
     fun markOwnerControls(stack: ItemStack, automation: Boolean, coins: Long) {
         val tag = data(stack).apply {
             putBoolean("coinage_automation", automation)
@@ -73,6 +89,7 @@ internal object ShopEditorData {
 
     fun markOffer(stack: ItemStack, number: Int, price: Long, available: Int) {
         val tag = data(stack)
+        tag.remove("item_payment")
         tag.putInt("coinage_offer_number", number)
         tag.putLong("coinage_offer_price", price)
         tag.putInt("coinage_available", available)

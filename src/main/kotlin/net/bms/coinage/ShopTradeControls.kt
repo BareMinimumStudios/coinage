@@ -105,7 +105,8 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                         if (shop.shopBlock.pawn) "gui.coinage.activity_sale" else "gui.coinage.activity_purchase",
                         entry.player, entry.units, entry.item.hoverName))
                     set(DataComponents.LORE, ItemLore(buildList {
-                        add(Component.translatable("gui.coinage.order_total", entry.price).withStyle(ChatFormatting.GOLD))
+                        add((if (entry.payment.isEmpty) Component.translatable("gui.coinage.order_total", entry.price)
+                            else Component.literal(entry.price.toString() + " × " + entry.payment.hoverName.string)).withStyle(ChatFormatting.GOLD))
                         if (entry.payroll > 0) add(Component.translatable("gui.coinage.staff_paid", entry.payroll)
                             .withStyle(ChatFormatting.AQUA))
                     }))
@@ -130,9 +131,10 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             if (shop.shopBlock.pawn) "gui.coinage.confirm_sale" else "gui.coinage.confirm_purchase",
             listOf(
                 Component.translatable("gui.coinage.order_quantity", units, offer.stack.hoverName).withStyle(ChatFormatting.AQUA),
-                Component.translatable("gui.coinage.order_total", total).withStyle(ChatFormatting.GOLD)
+                (if (offer.barter) offer.amount(total) else Component.translatable("gui.coinage.order_total", total)).copy().withStyle(ChatFormatting.GOLD)
             ))
         ShopEditorData.markOrderPreview(confirmation, units, total, order.quantitySlot)
+        if (offer.barter) ShopEditorData.markPayment(confirmation, offer.payment)
         display.setItem(42, confirmation)
     }
 
@@ -142,6 +144,12 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     }
 
     companion object {
+        fun barterPreview(item: ItemStack, offer: ShopOffer, pawn: Boolean) {
+            val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
+            val key = if (pawn) "gui.coinage.receive_item" else "gui.coinage.payment_item"
+            item.set(DataComponents.LORE, ItemLore(lore + Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD)))
+        }
+
         fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             item.set(DataComponents.LORE, ItemLore(lore + buildList {

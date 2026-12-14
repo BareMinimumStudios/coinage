@@ -12,6 +12,8 @@ internal enum class ShopDesign(val surface: Int, private val styles: List<Int>) 
     BLANKET(1, (21..36).toList()),
     SILL(3, listOf(37, 38));
 
+    val single get() = this != COUNTER
+    fun accepts(offers: Int) = !single || offers <= 1
     val first get() = styles.first()
     val finishes get() = styles.size
 

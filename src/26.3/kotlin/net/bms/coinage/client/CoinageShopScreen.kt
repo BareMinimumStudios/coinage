@@ -234,7 +234,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         maximum.message = quantityLabel("gui.coinage.order_max_short", selectedSlot == 40)
         confirm.active = open && !order.isEmpty
         confirm.setTooltip(if (!confirm.active) null else Tooltip.create(Component.translatable(
-            "gui.coinage.order_summary", ShopEditorData.previewUnits(order), priceCoins(ShopEditorData.previewTotal(order)))))
+            "gui.coinage.order_summary", ShopEditorData.previewUnits(order), paymentLabel(order, ShopEditorData.previewTotal(order)))))
         confirm.message = Component.translatable(if (ShopEditorData.isPawnShop(menu.slots[53].item))
             "gui.coinage.confirm_sale_short" else "gui.coinage.confirm_purchase_short")
         history.visible = canManage && desk.canRead && !ownerView && !ordering
@@ -271,8 +271,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 Component.translatable(if (hoppersOn) "options.on" else "options.off"))
             hoppers.setTooltip(Tooltip.create(menu.slots[45].item.hoverName))
             val coins = ShopEditorData.storedCoins(data)
-            collect.active = coins > 0L
-            collect.setTooltip(Tooltip.create(if (collect.active) menu.slots[49].item.hoverName
+            collect.active = coins > 0L || ShopEditorData.hasPayments(data)
+            collect.setTooltip(Tooltip.create(if (ShopEditorData.hasPayments(data)) Component.translatable("gui.coinage.collect_register")
+                else if (collect.active) menu.slots[49].item.hoverName
                 else Component.translatable("gui.coinage.owner_nothing_to_collect")))
             help.message = Component.translatable(if (ownerHelp) "gui.coinage.owner_stock" else "gui.coinage.owner_help")
         }
@@ -369,7 +370,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 notice != null -> Component.literal(notice.string)
                 quote.isEmpty -> Component.translatable("gui.coinage.order_choose_quantity")
                 else -> {
-                    val coins = priceCoins(total)
+                    val coins = paymentLabel(quote, total)
                     val count = Component.translatable("gui.coinage.order_item_count", units)
                     val combined = Component.empty().append(count).append("  ").append(coins)
                     when {
@@ -450,7 +451,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         }
 
         private fun price(stack: ItemStack): Component =
-            Component.translatable("gui.coinage.offer_row_price", ShopEditorData.offerPrice(stack))
+            paymentLabel(stack, ShopEditorData.offerPrice(stack))
 
         private fun availability(stack: ItemStack): Component {
             val units = ShopEditorData.availableUnits(stack)
@@ -480,7 +481,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
                 cachedRates = rates
                 cachedCoins = priceCoins(value)
             }
-            val coins = cachedCoins
+            val coins = ShopEditorData.paymentName(stack)?.let { Component.literal("$value × $it") } ?: cachedCoins
             val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
             val amountWidth = font.width(amount)
             val compact = width - 34 - amountWidth
@@ -512,6 +513,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         graphics.fill(x + 1, y + 5, x + 4, y + 6, color)
         if (available != 0) graphics.fill(x + 1, y + 2, x + 4, y + 4, color)
     }
+
+    private fun paymentLabel(stack: ItemStack, total: Long): Component =
+        ShopEditorData.paymentName(stack)?.let { Component.literal("$total × $it") } ?: priceCoins(total)
 
     private fun priceCoins(value: Long): Component =
         CurrencyTooltip.inline(value, ClientPurseState.rates, ChatFormatting.WHITE)
