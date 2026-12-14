@@ -556,8 +556,6 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             val value = ShopEditorData.offerPrice(stack)
             val nameWidth = width - 40 - priceColumn
             val status = availability(stack).string
-            val iconSpace = if (PurseClient.config.showShopIcons) 8 else 0
-            val stockWidth = nameWidth - iconSpace
             graphics.drawString(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 4,
                 if (available == 0) MUTED else INK, false)
             val edge = x + width - 7 - priceWidth
@@ -566,23 +564,9 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.fill(divider, y + 5, divider + 1, y + height - 5, finish.grain)
             if (paymentItem.isEmpty) graphics.drawString(font, amount, edge, priceY, GOLD, false)
             else graphics.payment(font, paymentItem, value, edge, priceY)
-            if (iconSpace > 0) stockIcon(graphics, x + 24, y + 16, available)
-            graphics.drawString(font, ShopTheme.fit(font, status, stockWidth), x + 24 + iconSpace, y + 15,
+            graphics.drawString(font, ShopTheme.fit(font, status, nameWidth), x + 24, y + 15,
                 if (available == 0) ERROR else MUTED, false)
         }
-    }
-
-    private fun stockIcon(graphics: GuiGraphics, x: Int, y: Int, available: Int) {
-        val color = when (available) {
-            0 -> ERROR
-            ShopTrade.UNLIMITED -> GOLD
-            else -> SUCCESS
-        }
-        graphics.fill(x, y + 1, x + 1, y + 5, color)
-        graphics.fill(x + 4, y + 1, x + 5, y + 5, color)
-        graphics.fill(x + 1, y, x + 4, y + 1, color)
-        graphics.fill(x + 1, y + 5, x + 4, y + 6, color)
-        if (available != 0) graphics.fill(x + 1, y + 2, x + 4, y + 4, color)
     }
 
     private fun paymentLabel(stack: ItemStack, total: Long): Component =

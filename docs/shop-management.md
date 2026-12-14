@@ -12,7 +12,7 @@ Look toward a shop from within 12 blocks. The icon turns to face you. It can tak
 | Red crate warning | At least one offer is out of stock or out of funds. Open the shop to see which one. |
 | Payment warning | Only the owner sees this. The register cannot fit a complete payment or purchase. Collect its contents to free space. |
 
-Turn off **Shop icons** in the client settings to hide these warnings and the small status marks in the offer list. The text still shows availability. Price previews have a separate switch.
+Turn off **Shop icons** in the client settings to hide these warnings. The text still shows availability. Price previews have a separate switch.
 
 ![Owner view showing a full register, a sold-out offer and low stock from left to right](screenshots/30-shop-alerts.png)
 

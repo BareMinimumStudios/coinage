@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- See low stock, sold-out offers and full registers above nearby shops. Turn off **Shop icons** in client settings to hide the warnings and stock icons.
+- See low stock, sold-out offers and full registers above nearby shops. Turn off **Shop icons** in client settings to hide the floating warnings. Offer rows now show availability as text only.
 - Set a coin price or request a specific item. Collect item payments from a separate register.
 - Use a counter for multiple offers or a single-product display for one. Shelves, crates and cases show the base price.
 - Restyle a shop with a crate, angled case, two-tier shelf, hanging hooks, blanket, enchanted pedestal or window sill. Choose from 11 woods, 16 blanket colors and two sill finishes. Models, textures and interface artwork adapted from Spud’s Shops by Spudacious5705 under MIT.

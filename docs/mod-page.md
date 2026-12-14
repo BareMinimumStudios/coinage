@@ -35,7 +35,7 @@ Server owners can configure the economy through Fzzy Config and use datapacks to
 
 ## Shop alerts
 
-A gold **!** means an offer has three or fewer trades left. A red crate marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings and the small icons on offer rows. Stock text and price previews remain available.
+A gold **!** means an offer has three or fewer trades left. A red crate marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings. Stock text and price previews remain available.
 
 ## Screenshots
 
