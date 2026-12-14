@@ -76,6 +76,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
     private val thumbHeight get() = (SCROLL_HEIGHT / pageCount).coerceAtLeast(12)
     private val thumbOffset get() = (currentPage.toDouble() / (pageCount - 1) * (SCROLL_HEIGHT - thumbHeight)).roundToInt()
 
+    private var priceColumn = 0
     private var offerRows = emptyList<OfferRow>()
 
     private val activityOpen get() = ShopEditorData.isActivityOpen(menu.slots[51].item)
@@ -231,7 +232,11 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
     private fun refreshButtons() {
         desk.refresh(ownerView, !ownerView && !paneOpen, activityOpen)
         val open = ordering
-        for (row in offerRows) row.refresh()
+        priceColumn = 24
+        for (row in offerRows) {
+            row.refresh()
+            if (row.visible) priceColumn = maxOf(priceColumn, row.priceWidth)
+        }
         previousOffers.visible = (browsing || (ownerView && desk.display)) && (!menu.slots[46].item.isEmpty || !menu.slots[52].item.isEmpty)
         nextOffers.visible = previousOffers.visible
         previousOffers.setY(topPos + if (ownerView) 106 else 108)
@@ -500,6 +505,9 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         private var cachedValue = -1L
         private var cachedRates = ClientPurseState.rates
         private var cachedCoins: Component = Component.empty()
+        private var amount: Component = Component.empty()
+        var priceWidth = 0
+            private set
         private var narrated = ItemStack.EMPTY
         private var paymentItem = ItemStack.EMPTY
         val offer get() = menu.slots[index].item
@@ -507,10 +515,20 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         fun refresh() {
             width = if (offerScrollbar) 150 else 160
             visible = browsing && !offer.isEmpty
-            if (!visible || narrated === offer) return
+            if (!visible || narrated === offer && cachedRates == ClientPurseState.rates) return
             narrated = offer
             paymentItem = if (ShopEditorData.paymentName(offer) == null) ItemStack.EMPTY
                 else ShopEditorData.paymentIcon(offer)
+            val value = ShopEditorData.offerPrice(offer)
+            val rates = ClientPurseState.rates
+            if (cachedValue != value || cachedRates != rates) {
+                cachedValue = value
+                cachedRates = rates
+                cachedCoins = priceCoins(value)
+            }
+            val coins = cachedCoins
+            amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
+            priceWidth = if (paymentItem.isEmpty) font.width(amount) else 14 + font.width(value.toString())
             message = Component.translatable("gui.coinage.offer_row_narration", offer.hoverName,
                 price(offer), availability(offer))
         }
@@ -540,25 +558,15 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.item(stack, x + 4, y + 4)
             val name = if (stack.count == 1) stack.hoverName else Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
             val value = ShopEditorData.offerPrice(stack)
-            val rates = ClientPurseState.rates
-            if (cachedValue != value || cachedRates != rates) {
-                cachedValue = value
-                cachedRates = rates
-                cachedCoins = priceCoins(value)
-            }
-            val coins = cachedCoins
-            val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
-            val amountWidth = if (paymentItem.isEmpty) font.width(amount) else 14 + font.width(value.toString())
-            val compact = width - 34 - amountWidth
+            val nameWidth = width - 40 - priceColumn
             val status = availability(stack).string
-            val below = paymentItem.isEmpty && font.width(name) > compact && font.width(status) <= compact - 8
-            val nameWidth = if (below) width - 28 else compact
-            val stockWidth = if (below || !paymentItem.isEmpty) compact - 8 else width - 36
+            val stockWidth = nameWidth - 8
             graphics.text(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 4,
                 if (available == 0) MUTED else INK, false)
-            val edge = x + width - 5 - amountWidth
-            val priceY = y + if (!paymentItem.isEmpty) 8 else if (below) 15 else 4
-            graphics.fill(edge - 3, priceY - 1, edge - 2, priceY + 7, finish.grain)
+            val edge = x + width - 7 - priceWidth
+            val divider = x + width - 12 - priceColumn
+            val priceY = y + 8
+            graphics.fill(divider, y + 5, divider + 1, y + height - 5, finish.grain)
             if (paymentItem.isEmpty) graphics.text(font, amount, edge, priceY, GOLD, false)
             else graphics.payment(font, paymentItem, value, edge, priceY)
             stockIcon(graphics, x + 24, y + 16, available)
