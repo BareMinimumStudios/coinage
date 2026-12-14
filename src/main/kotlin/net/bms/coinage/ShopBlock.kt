@@ -105,7 +105,8 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
         private val shapes = Array(ShopDesign.LAST + 1) { id ->
             when (val design = ShopDesign.of(id)) {
                 ShopDesign.HOOK -> Block.box(0.0, 6.0, 5.0, 16.0, 16.0, 11.0)
-                ShopDesign.CASE -> Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0)
+                ShopDesign.CASE -> Block.box(0.0, 0.0, 0.0, 16.0, 18.0, 16.0)
+                ShopDesign.BLANKET -> Block.box(1.0, 0.0, 1.0, 15.0, .125, 15.0)
                 ShopDesign.CRATE -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)
                 ShopDesign.PEDESTAL -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)
                 else -> Block.box(0.0, 0.0, 0.0, 16.0, design.surface.toDouble(), 16.0)

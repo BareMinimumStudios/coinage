@@ -311,10 +311,12 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         }
         frame(graphics, left, top, imageWidth, imageHeight, finish)
         ShopTheme.shopRails(graphics, left, top, imageWidth, imageHeight, finish)
-        bevel(graphics, left + 5, top + 137, left + 171, top + 215, finish.tray, WOOD_DARK, finish.grain)
-        for (row in 9 until menu.slots.size step 9) {
-            val slot = menu.slots[row]
-            if (showSlot(slot.y)) graphics.shopSlotRow(left + slot.x - 1, top + slot.y - 1, pawn)
+        for (index in 9 until menu.slots.size) {
+            val slot = menu.slots[index]
+            if (!showSlot(slot.y)) continue
+            val x = left + slot.x - 1
+            val y = top + slot.y - 1
+            bevel(graphics, x, y, x + 18, y + 18, finish.slot, ShopTheme.SLOT_SHADE, finish.grain)
         }
         if (ownerView) desk.draw(graphics, font, left, top, finish, activityOpen,
             if (previousOffers.visible) Component.literal("${currentPage + 1} / $pageCount") else null, ::priceCoins)

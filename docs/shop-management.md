@@ -4,15 +4,17 @@ Choose **Manage** to open the side tabs. Hover over an icon to see its name. Cho
 
 ## Display
 
-![Six display styles in Minecraft](screenshots/07-displays.png)
+![Seven display styles in Minecraft](screenshots/07-displays.png)
 
 Use **Items** to set the number of products on the counter, from one to three. Choose **Still**, **Rotate** or **Float**. Drag the preview to turn the counter. This changes your viewing angle only.
 
-Click an item under **Pin an item** to keep it on the counter. Click it again to unpin it. Use the arrows or mouse wheel to browse other offers. The remaining spots cycle through the other products every four seconds.
+Click an item under **Pin (optional)** to keep it on the counter. Click it again to unpin it. Use the arrows or mouse wheel to browse other offers. The remaining spots cycle through the other products every four seconds.
 
 Choose **Style** to switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Your stock, offers and staff stay with the shop.
 
 Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. On the shelf, the first item sits on top and the others go underneath. Try mounting the hooks below a beam and the shelf against a wall.
+
+Crates and glass cases show the first displayed offer’s base price on the sign. Pin a product to keep its price there. The pile is decorative. The gold number tells you how many items you get per trade.
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
 
@@ -20,7 +22,7 @@ Look at the shop to see up to three offers at their base prices. The coin amount
 
 To move a pinned item, choose **Style**. Cycle through the positions and turn the item in 45-degree steps. Other products change places to make room. Choose **Done** to return to the display controls. Check the shop in the world to see the item’s angle.
 
-![Choosing an oak pedestal in the Display tab](screenshots/09-style.png)
+![Choosing a spruce pedestal in the Display tab](screenshots/09-style.png)
 
 **Available only** hides offers without enough stock for one trade. A pawn shop also needs enough room and coins to buy the goods. The offer stays in the list so you can still edit it.
 

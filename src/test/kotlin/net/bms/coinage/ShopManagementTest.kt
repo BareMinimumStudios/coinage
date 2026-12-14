@@ -11,6 +11,27 @@ import org.junit.jupiter.api.Test
 
 class ShopManagementTest {
     @Test
+    fun matIconsRestOnTheFabricEvenForLargeModels() {
+        val mat = Countertop(ShopPresentation(style = ShopDesign.BLANKET.first))
+        val box = AABB(-2.0, -2.0, -.25, 2.0, 2.0, .25)
+        for (count in 1..3) {
+            mat.count = count
+            val scale = mat.fit(0, box, -90f)
+            assertEquals(.02 / 16, mat.base)
+            assertEquals(.001, mat.height(0) - box.zsize * scale * .04 / 2, .00001)
+            assertTrue(scale * box.xsize <= 1.0 / count)
+        }
+    }
+
+    @Test
+    fun caseItemsFollowTheCushionSlope() {
+        val display = Countertop(ShopPresentation(style = ShopDesign.CASE.first))
+        assertEquals(22.5f, display.slope)
+        assertEquals(0.0, display.depth(0))
+        assertTrue(display.base in 0.93..0.96)
+    }
+
+    @Test
     fun onlyTheInvitedPlayerCanAcceptAndRevocationSurvivesReload() {
         val id = UUID.randomUUID()
         val staff = ShopStaff()

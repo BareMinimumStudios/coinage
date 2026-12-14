@@ -3,28 +3,29 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "wood": "minecraft:block/spruce_planks",
-    "particle": "#wood",
+    "particle": "#4",
     "4": "coinage:block/display/crate_shop"
   },
   "elements": [
     {
+      "name": "exterior",
       "from": [
-        1.98,
-        0.69,
-        -0.63
+        1,
+        -1,
+        -3
       ],
       "to": [
-        14.02,
-        15.31,
-        5.39
+        15,
+        16,
+        4
       ],
       "rotation": {
         "angle": 45,
         "axis": "x",
         "origin": [
-          1.12,
-          0.69,
-          5.39
+          0,
+          -1,
+          4
         ]
       },
       "faces": {
@@ -85,23 +86,24 @@
       }
     },
     {
+      "name": "interior",
       "from": [
-        13.16,
-        1.55,
-        6.25
+        14,
+        0,
+        5
       ],
       "to": [
-        2.84,
-        6.71,
-        19.15
+        2,
+        6,
+        20
       ],
       "rotation": {
         "angle": -45,
         "axis": "x",
         "origin": [
-          11.44,
-          0.69,
-          5.39
+          12,
+          -1,
+          4
         ]
       },
       "faces": {
@@ -162,23 +164,24 @@
       }
     },
     {
+      "name": "plaque",
       "from": [
-        4.56,
-        1.55,
-        -1.06
+        4,
+        0,
+        -3.5
       ],
       "to": [
-        11.44,
-        7.57,
-        -0.2
+        12,
+        7,
+        -2.5
       ],
       "rotation": {
         "angle": 22.5,
         "axis": "x",
         "origin": [
-          4.56,
-          1.55,
-          -0.63
+          4,
+          0,
+          -3
         ]
       },
       "faces": {
@@ -237,102 +240,7 @@
           "texture": "#4"
         }
       }
-    },
-    {
-      "from": [
-        1,
-        0,
-        2
-      ],
-      "to": [
-        15,
-        1.6,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        1
-      ],
-      "to": [
-        2,
-        2,
-        15
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
-    },
-    {
-      "from": [
-        14,
-        0,
-        1
-      ],
-      "to": [
-        16,
-        2,
-        15
-      ],
-      "faces": {
-        "north": {
-          "texture": "#wood"
-        },
-        "south": {
-          "texture": "#wood"
-        },
-        "east": {
-          "texture": "#wood"
-        },
-        "west": {
-          "texture": "#wood"
-        },
-        "up": {
-          "texture": "#wood"
-        },
-        "down": {
-          "texture": "#wood"
-        }
-      }
     }
-  ]
+  ],
+  "credit": "Made with Blockbench, by Spudacious5705"
 }

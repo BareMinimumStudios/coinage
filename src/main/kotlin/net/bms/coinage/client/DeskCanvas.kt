@@ -58,7 +58,7 @@ internal fun ItemStack.previewStyle(style: Int) {
     if (style > 0) set(DataComponents.CUSTOM_MODEL_DATA, CustomModelData(style))
 }
 
-private val shopIcons = listOf("storage", "settings", "contract_slot", "storage_dark_oak", "storage_spruce").associateWith {
+private val shopIcons = listOf("storage", "settings", "contract_slot").associateWith {
     ResourceLocation.fromNamespaceAndPath("coinage", "textures/gui/display/$it.png")
 }
 
@@ -66,10 +66,4 @@ internal fun DeskCanvas.shopIcon(name: String, x: Int, y: Int) {
     val icon = shopIcons.getValue(name)
     val size = if (name == "contract_slot") 32 else 16
     blit(icon, x, y, 16, 16, 0f, 0f, size, size, size, size)
-}
-
-// Sample the nine-slot strip from the original storage atlas, keeping the vanilla slot pitch.
-internal fun DeskCanvas.shopSlotRow(x: Int, y: Int, pawn: Boolean) {
-    val atlas = shopIcons.getValue(if (pawn) "storage_dark_oak" else "storage_spruce")
-    blit(atlas, x, y, 32f, 173f, 162, 18, 256, 256)
 }
