@@ -9,6 +9,10 @@ Hold the product in your main hand. Its stack size sets the quantity per trade. 
 - **Coins** — Enter a price like \`2 * silver + 5\`. Check the current price in the customer view before trading.
 - **Items** — Put the payment item in your offhand and choose **Use item**. Enter the number required for one trade, then choose **Save**. A named token requires a matching token, including its item data. Barter prices stay fixed.
 
+The price covers the entire stack. For example, hold four diamonds and enter `2 * silver` or `200` at the default rates. A regular shop sells the four diamonds for two silver. A pawn shop pays two silver for the same four diamonds.
+
+![Setting a pawn shop payout for four diamonds](screenshots/16-pawn-editor.png)
+
 ![Editing the number of emeralds a customer pays](screenshots/11-barter.png)
 
 A regular shop sells goods from stock. A pawn shop pays customers for goods. For item payouts, put the payment items in the pawn shop’s stock.

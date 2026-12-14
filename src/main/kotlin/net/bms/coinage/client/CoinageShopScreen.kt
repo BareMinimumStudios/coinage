@@ -76,7 +76,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private val contractOpen get() = desk.pending && !paneOpen && !ownerView
     private val browsing get() = !ownerView && !paneOpen && !desk.pending
     private val pawn get() = ShopEditorData.isPawnShop(menu.slots[53].item)
-    private val finish get() = ShopTheme.finish(pawn)
+    private val finish get() = ShopTheme.finish(pawn && !ownerView && !activityOpen && !contractOpen)
     private val activityCount get() = (36..44).count { !menu.slots[it].item.isEmpty }
         .takeIf { !menu.slots[36].item.isEmpty } ?: 0
     private val lastActivityPage get() = ((activityCount - 1).coerceAtLeast(0)) / 3
@@ -298,7 +298,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     override fun renderLabels(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         if (contractOpen) return
         val heading = if (ownerView) desk.title else title
-        val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish) - 12
+        val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish, pawn) - 12
         graphics.drawString(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
         graphics.drawString(font, playerInventoryTitle, 8, 128, INK, false)
     }

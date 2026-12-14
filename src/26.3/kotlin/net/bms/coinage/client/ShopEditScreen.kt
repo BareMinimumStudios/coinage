@@ -16,7 +16,8 @@ import net.minecraft.world.item.ItemStack
 internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     Screen(Component.translatable("gui.coinage.edit_offers")) {
     private val shopMenu = parent.menu
-    private val finish = ShopTheme.finish(ShopEditorData.isPawnShop(shopMenu.slots[53].item))
+    private val pawn = ShopEditorData.isPawnShop(shopMenu.slots[53].item)
+    private val finish = ShopTheme.Finish.WALNUT
     private val client get() = Minecraft.getInstance()
     private lateinit var price: EditBox
     private lateinit var save: Button
@@ -62,6 +63,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             control(Component.literal("<"), left + 87, top + 21, 16) { select(-1) }.active = existing.isNotEmpty()
             control(Component.literal(">"), left + 107, top + 21, 16) { select(1) }.active = existing.isNotEmpty()
             control(Component.translatable("gui.coinage.new_offer"), left + 134, top + 21, 79) {
+                status = Component.empty()
                 savedNumber = ShopEditorData.nextOffer(shopMenu.slots[53].item)
                 paymentMode = "coins"
                 price.value = "silver"
@@ -87,6 +89,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             updateSource()
         }
         source = control(Component.empty(), left + 134, top + 52, 79) {
+            status = Component.empty()
             useExisting = !useExisting
             updateSource()
         }
@@ -125,6 +128,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         val current = offers.indexOfFirst { ShopEditorData.offerNumber(it) == savedNumber }
         val index = if (current < 0) 0 else Math.floorMod(current + direction, offers.size)
         val offer = offers[index]
+        status = Component.empty()
         savedNumber = ShopEditorData.offerNumber(offer)
         paymentMode = if (ShopEditorData.paymentName(offer) == null) "coins" else "keep"
         price.value = ShopEditorData.offerPrice(offer).toString()
@@ -160,7 +164,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             status = Component.translatable("gui.coinage.shop_edit_timeout").withStyle(ChatFormatting.RED)
         }
         val ready = pending == null && ShopClient.available() && savedNumber > 0
-        save.active = ready && price.value.isNotBlank()
+        save.active = ready && !currentItem.isEmpty && price.value.isNotBlank()
         delete.active = ready && selected != null
         source.active = pending == null && selected != null
     }
@@ -185,7 +189,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
         ShopTheme.frame(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT, finish)
         ShopTheme.shopRails(graphics, left, top, PANEL_WIDTH, PANEL_HEIGHT, finish)
-        val badgeLeft = ShopTheme.directionBadge(graphics, font, left + PANEL_WIDTH - 12, top + 4, finish)
+        val badgeLeft = ShopTheme.directionBadge(graphics, font, left + PANEL_WIDTH - 12, top + 4, finish, pawn)
         graphics.text(font, ShopTheme.fit(font, title.string, badgeLeft - left - 16), left + 12, top + 6, ShopTheme.GOLD, false)
         val heading = if (single) Component.translatable("gui.coinage.one_product")
             else Component.translatable("gui.coinage.offer_id", savedNumber)
@@ -198,13 +202,18 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         val item = currentItem
         if (!item.isEmpty) {
             graphics.item(item, left + 14, top + 51)
-            val name = if (item.count == 1) item.hoverName.string else item.count.toString() + " × " + item.hoverName.string
+            val name = item.count.toString() + " × " + item.hoverName.string
             graphics.text(font, ShopTheme.fit(font, name, 93), left + 33, top + 55, ShopTheme.INK, false)
         } else {
             graphics.text(font, Component.translatable("gui.coinage.hold_product"), left + 17, top + 55, ShopTheme.MUTED, false)
         }
-        font.split(status, 201).take(2).forEachIndexed { index, line ->
-            graphics.text(font, line, left + 12, top + 128 + index * 9, ShopTheme.INK, false)
+        val hint = when {
+            status.string.isNotEmpty() -> status
+            useExisting -> Component.translatable("gui.coinage.saved_stack_hint")
+            else -> Component.translatable("gui.coinage.stack_hint")
+        }
+        font.split(hint, 201).take(2).forEachIndexed { index, line ->
+            graphics.text(font, line, left + 12, top + 128 + index * 9, ShopTheme.MUTED, false)
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }
