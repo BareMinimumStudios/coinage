@@ -20,6 +20,7 @@ import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.components.events.ContainerEventHandler
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -90,6 +91,8 @@ internal object PurseClient {
     fun onScreenKeyPressed(screen: Screen, keyCode: Int, scanCode: Int): Boolean {
         if (!key.matches(keyCode, scanCode)) return false
         if (screen !is AbstractContainerScreen<*> && screen !is PursePopupScreen) return false
+        // Creative focuses its search box independently of the screen's focus chain.
+        if (screen is CreativeModeInventoryScreen && screen.children().any { it is EditBox && it.visible && it.isFocused }) return false
         var focused = screen.focused
         while (focused is ContainerEventHandler) focused = focused.focused
         if (focused is EditBox || focused is MultiLineEditBox) return false
