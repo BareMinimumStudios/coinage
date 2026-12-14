@@ -20,7 +20,7 @@ One release for Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. The NeoForge r
 ## Merchant contracts
 
 - [x] Let players review, sign or decline a job offer at the shop.
-- [ ] Add a portable contract and a visible signature.
+- [x] Let employees make a signed book copy of their contract.
 - [x] Add a Staff tab for clerks, stockkeepers and managers. Keep ownership, shop removal and earnings collection under owner control.
 - [ ] Support optional wages and commissions. Show terms before signing and record payments in shop history.
 - [ ] Enforce permissions on the server. Test copied contracts, revocation, reconnects and automation.

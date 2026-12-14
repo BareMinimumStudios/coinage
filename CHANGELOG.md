@@ -10,8 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Display up to three items together. Pin an offer, hide unavailable goods, or set the items to rotate or float.
-- Invite players to work as clerks, stockkeepers, or managers. Review the role at the shop before signing.
+- Display up to three items together. Drag the preview to turn the counter, position a pinned item, hide unavailable goods, or set items to rotate or float.
+- Invite players to work as clerks, stockkeepers, or managers. Review permissions on parchment and keep a signed book copy.
 
 ### Changed
 

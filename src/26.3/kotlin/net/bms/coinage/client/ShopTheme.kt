@@ -99,6 +99,7 @@ internal object ShopTheme {
     ) :
         Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
         var icon = ItemStack.EMPTY
+        var tab: ShopTab? = null
         var chosen = false
 
         override fun extractContents(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -118,6 +119,12 @@ internal object ShopTheme {
                 else -> finish.face
             }
             bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
+            tab?.let {
+                graphics.fill(x + width - 2, y + 1, x + width, y + height - 1, if (chosen) finish.body else finish.rail)
+                if (chosen) graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)
+                graphics.tabGlyph(it, x + 5, y + 4, chosen || highlighted)
+                return
+            }
             if (!icon.isEmpty) {
                 if (chosen) {
                     graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)

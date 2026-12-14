@@ -60,7 +60,10 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     internal fun canEdit(player: Player) = canManage(player) || staff.role(player.uuid) == ShopRole.MANAGER
 
     internal fun changeDisplay(action: ShopAction, offer: Int) {
-        presentation = presentation.change(action, offer)
+        val next = presentation.change(action, offer)
+        if (next == presentation) return
+        presentation = next
+        visibleOffers = null
         setChanged()
         if (!presentation.hideEmpty) updateDisplay()
     }
@@ -82,6 +85,17 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
             if (offer.number + 1 == presentation.featured) result.add(0, stack) else result.add(stack)
         }
         return result
+    }
+
+    private var visibleOffers: List<ShopOffer>? = null
+
+    private fun refreshAvailability() {
+        if (!presentation.hideEmpty || level !is ServerLevel) return
+        val visible = orderedOffers().filter { availability(it, it.price) != 0 }
+        val previous = visibleOffers
+        if (previous != null && visible.size == previous.size && visible.indices.all { visible[it] === previous[it] }) return
+        visibleOffers = visible
+        updateDisplay()
     }
 
     private fun updateDisplay() {
@@ -110,7 +124,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     override fun setChanged() {
         revision++
         super.setChanged()
-        if (presentation.hideEmpty && level is ServerLevel) updateDisplay()
+        refreshAvailability()
     }
 
     private fun orderedOffers(): List<ShopOffer> =
@@ -182,7 +196,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
                 if (presentation.featured == slot + 1) presentation = presentation.copy(featured = 0)
                 cachedOffers = null
                 setChanged()
-                updateDisplay()
+                if (!presentation.hideEmpty) updateDisplay()
             }
             return true
         }
@@ -193,7 +207,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         offers[slot] = ShopOffer(slot, price, stack.copy())
         cachedOffers = null
         setChanged()
-        if (previous == null || !ItemStack.isSameItemSameComponents(previous.stack, stack)) updateDisplay()
+        if (!presentation.hideEmpty && (previous == null || !ItemStack.isSameItemSameComponents(previous.stack, stack))) updateDisplay()
         return true
     }
 
@@ -341,6 +355,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         }
         owner = tag.read("owner", UUIDUtil.CODEC).orElse(null)
         storedCoins = tag.getLongOr("coins", 0).coerceAtLeast(0)
+        visibleOffers = null
         staff.load(tag.getStringOr("staff", ""))
         automationEnabled = tag.getBooleanOr("automation", false)
         activity.clear()

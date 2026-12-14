@@ -58,6 +58,7 @@ internal object PursePopupClient {
 
     fun buttons(screen: Screen): List<Button> {
         if (screen !is AbstractContainerScreen<*> || !PurseClient.config.inventoryButton) return emptyList()
+        if (screen is CoinageShopScreen && ShopEditorData.panel(screen.menu.slots[53].item).pending) return emptyList()
         val (x, y) = anchor(screen)
         val button = PurseSpriteButton(x, y, 11, 13, Component.translatable("container.coinage.purse"), 62, 0, inset = usesInsetIcon(screen)) {
             if (PurseDraw.shiftDown() && quickAvailable()) {

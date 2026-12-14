@@ -1,6 +1,9 @@
 package net.bms.coinage.client
 
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.roundToInt
+import net.bms.coinage.ShopRole
 import net.bms.coinage.client.ShopTheme.BRASS
 import net.bms.coinage.client.ShopTheme.GOLD
 import net.bms.coinage.client.ShopTheme.GOLD_EDGE
@@ -8,24 +11,24 @@ import net.bms.coinage.client.ShopTheme.MUTED
 import net.bms.coinage.client.ShopTheme.SLOT_SHADE
 import net.bms.coinage.client.ShopTheme.WOOD_DARK
 import net.bms.coinage.client.ShopTheme.bevel
+import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
 
 internal fun ShopDesk.draw(
     graphics: DeskCanvas, font: Font, left: Int, top: Int, finish: ShopTheme.Finish,
-    ownerView: Boolean, activityOpen: Boolean, page: Component?, priceCoins: (Long) -> Component
+    activityOpen: Boolean, page: Component?, priceCoins: (Long) -> Component
 ) {
     fun label(key: String) = Component.translatable("gui.coinage.$key")
     fun center(text: String, x: Int, y: Int, width: Int, color: Int) {
         val shown = ShopTheme.fit(font, text, width)
         graphics.write(font, shown, left + x - font.width(shown) / 2, top + y, color)
     }
-    if (ownerView) {
+    if (!display) {
         graphics.fill(left + 8, top + 25, left + 105, top + 26, finish.grain)
         val caption = label(when (tab) {
             ShopTab.STOCK -> "stock_label"
-            ShopTab.DISPLAY -> "desk_display"
             ShopTab.STAFF -> "desk_staff"
             ShopTab.HISTORY -> "desk_history"
             else -> "desk_settings"
@@ -36,10 +39,10 @@ internal fun ShopDesk.draw(
     }
     if (activityOpen) return
     when {
-        pending || tab == ShopTab.STAFF -> {
+        tab == ShopTab.STAFF -> {
             val brown = 0xFF50301E.toInt()
             val paper = 0xFFEAD29D.toInt()
-            val start = if (pending) 21 else 35
+            val start = 35
             bevel(graphics, left + 10, top + start, left + 166, top + 122, paper, 0xFFFFEDB5.toInt(), BRASS)
             for (y in listOf(start, 119)) {
                 bevel(graphics, left + 8, top + y, left + 168, top + y + 4, 0xFFC8995F.toInt(), 0xFFFFE7AB.toInt(), WOOD_DARK)
@@ -52,8 +55,7 @@ internal fun ShopDesk.draw(
             }
             val role = if (panel.owner) panel.job else panel.role ?: return
             val name = if (panel.owner) panel.name else Minecraft.getInstance().player?.name?.string.orEmpty()
-            if (pending) center(label("job_offer").string, 88, 28, 120, brown)
-            graphics.model(face(name), left + 41, top + 49, 1.15f)
+            graphics.face(name, left + 34, top + 42, 14)
             center(name, 93, 42, 86, brown)
             if (!panel.owner || panel.status != 0) center(label("role_" + role.name.lowercase()).string, 88, 56, 110, brown)
             val terms = label("rights_" + role.name.lowercase())
@@ -61,11 +63,17 @@ internal fun ShopDesk.draw(
                 graphics.write(font, line, left + 88 - font.width(line) / 2, top + 72 + 10 * index, brown)
             }
             val status = when {
-                !panel.owner || panel.status == 0 -> "contract_terms"
+                !panel.owner -> "staff_signed"
+                panel.status == 0 -> "contract_terms"
                 panel.status == 1 -> "staff_wait"
                 else -> "staff_signed"
             }
-            center(label(status).string, 88, 92, 128, brown)
+            if (panel.owner) center(label(status).string, 88, 92, 128, brown)
+            else {
+                val signature = Component.translatable("gui.coinage.signed_by", name).withStyle(ChatFormatting.ITALIC)
+                graphics.write(font, signature.visualOrderText, left + 88 - font.width(signature) / 2, top + 92, brown)
+            }
+            if (!panel.owner) return
             val x = left + 144
             val y = top + 108
             graphics.fill(x - 4, y - 3, x + 5, y + 4, 0xFF812D23.toInt())
@@ -74,20 +82,22 @@ internal fun ShopDesk.draw(
             graphics.fill(x - 1, y - 1, x + 2, y + 2, GOLD_EDGE)
         }
         display -> {
-            bevel(graphics, left + 10, top + 36, left + 81, top + 98, finish.tray, SLOT_SHADE, finish.grain)
-            center(label("preview_label").string, 45, 41, 64, GOLD)
+            bevel(graphics, left + 8, top + 21, left + 89, top + 99, finish.tray, SLOT_SHADE, finish.grain)
             val shop = counter()
             if (shop != null) {
-                val counter = layout
-                counter.update(shop, 0f)
-                graphics.model(shopItem(shop), left + 45, top + 79, 2.05f)
-                for (index in 0 until counter.count) {
-                    val x = left + 45 + (counter.offset(index) * 54).roundToInt()
-                    val y = top + 59 - (counter.lift * 42).roundToInt()
-                    graphics.model(shop.displayItem(index), x, y)
+                layout.update(shop, 0f)
+                graphics.counterModel(shopItem(shop), left + 48, top + 65, angle)
+                val yaw = Math.toRadians(angle.toDouble())
+                for (index in 0 until layout.count) {
+                    val offset = layout.offset(index)
+                    val spread = if (cos(yaw) < 0) -1 else 1
+                    val x = left + 48 + (offset * 53 * spread).roundToInt()
+                    val y = top + 52 - (layout.lift * 40 + offset * 14 * sin(yaw)).roundToInt()
+                    graphics.model(shop.displayItem(index), x, y, .94f)
                 }
             }
-            center(label("pin_label").string, 132, 88, 78, GOLD)
+            center(label("drag").string, 48, 88, 76, MUTED)
+            center(label("pin_label").string, 130, 76, 74, GOLD)
             if (page != null) center(page.string, 48, 108, 46, MUTED)
         }
         settings -> {
@@ -107,4 +117,57 @@ internal fun ShopDesk.draw(
             if (width <= 77) graphics.write(font, coins.visualOrderText, left + 46 - width / 2, top + (if (finish == ShopTheme.Finish.WALNUT) 104 else 95), GOLD)
         }
     }
+}
+
+internal fun ShopDesk.contract(graphics: DeskCanvas, font: Font, left: Int, top: Int) {
+    val role = panel.role ?: return
+    val name = Minecraft.getInstance().player?.name?.string.orEmpty()
+    val ink = 0xFF462B1B.toInt()
+    val muted = 0xFF724329.toInt()
+    val paper = 0xFFEBD5A4.toInt()
+    val light = 0xFFFFEAB8.toInt()
+    fun text(key: String, x: Int, y: Int, width: Int, color: Int = ink) {
+        val label = Component.translatable("gui.coinage.$key").string
+        graphics.write(font, ShopTheme.fit(font, label, width), left + x, top + y, color)
+    }
+    bevel(graphics, left + 9, top + 9, left + 167, top + 211, paper, light, BRASS)
+    for (x in listOf(13, 162)) graphics.fill(left + x, top + 10, left + x + 1, top + 210, 0xFFC89862.toInt())
+    for (y in listOf(5, 205)) {
+        bevel(graphics, left + 5, top + y, left + 171, top + y + 10, 0xFFB58251.toInt(), light, WOOD_DARK)
+        bevel(graphics, left + 9, top + y + 1, left + 167, top + y + 8, 0xFFDEB477.toInt(), light, BRASS)
+    }
+    text("contract", 23, 24, 127)
+    graphics.fill(left + 22, top + 36, left + 154, top + 37, BRASS)
+    bevel(graphics, left + 22, top + 43, left + 50, top + 71, muted, BRASS, light)
+    graphics.face(name, left + 24, top + 45, 24)
+    graphics.write(font, ShopTheme.fit(font, name, 96), left + 57, top + 48, ink)
+    text("role_" + role.name.lowercase(), 57, 60, 96, muted)
+    val rights = listOf("add_stock", "take_stock", "read_log", "edit_shop")
+    val allowed = when (role) {
+        ShopRole.CLERK -> 1
+        ShopRole.STOCKKEEPER -> 3
+        ShopRole.MANAGER -> 4
+    }
+    for ((index, key) in rights.withIndex()) {
+        val y = 81 + index * 13
+        val x = left + 24
+        if (index < allowed) {
+            for (i in 0..2) graphics.fill(x + i, top + y + 3 + i, x + i + 1, top + y + 5 + i, 0xFF3C5A2B.toInt())
+            for (i in 1..5) graphics.fill(x + 2 + i, top + y + 5 - i, x + 3 + i, top + y + 7 - i, 0xFF3C5A2B.toInt())
+        } else graphics.fill(x, top + y + 3, x + 7, top + y + 4, BRASS)
+        text(key, 37, y, 118, if (index < allowed) ink else muted)
+    }
+    graphics.fill(left + 22, top + 133, left + 154, top + 134, BRASS)
+    text("contract_terms", 24, 140, 126)
+    text("duration", 24, 152, 126, muted)
+    text("sign_hint", 24, 168, 126, muted)
+    val sealX = left + 143
+    val sealY = top + 24
+    for (i in -8..8) {
+        val radius = kotlin.math.sqrt((72 - i * i).toDouble()).toInt()
+        graphics.fill(sealX - radius, sealY + i, sealX + radius + 1, sealY + i + 1, 0xFF842719.toInt())
+    }
+    bevel(graphics, sealX - 5, sealY - 5, sealX + 6, sealY + 6, 0xFFB84629.toInt(), 0xFFFF8D5A.toInt(), 0xFF5E1E17.toInt())
+    graphics.fill(sealX - 2, sealY - 3, sealX + 3, sealY + 4, GOLD_EDGE)
+    graphics.fill(sealX - 1, sealY - 2, sealX + 1, sealY + 2, light)
 }

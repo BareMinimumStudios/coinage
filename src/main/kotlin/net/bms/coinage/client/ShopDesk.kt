@@ -1,16 +1,16 @@
 package net.bms.coinage.client
 
-import net.bms.coinage.ShopEntity
-import net.minecraft.core.BlockPos
-import net.minecraft.client.Minecraft
 import net.bms.coinage.ShopAction
 import net.bms.coinage.ShopEditorData
+import net.bms.coinage.ShopEntity
+import net.bms.coinage.ShopPanel
 import net.bms.coinage.ShopRole
+import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.Tooltip
+import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
 import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Items
 
 internal enum class ShopTab(val key: String) {
     STOCK("owner_stock"), OFFERS("edit_offers"), DISPLAY("display"), STAFF("staff"),
@@ -41,16 +41,10 @@ internal class ShopDesk(
     val display get() = tab == ShopTab.DISPLAY
     val title get() = label(if (pending) "contract" else tab.key)
     private var confirmRemove = false
+    private var adjusting = false
+    private var lastPanel: ShopPanel? = null
     private val tabs = ShopTab.entries.associateWith { target ->
-        val icon = when (target) {
-            ShopTab.STOCK -> Items.CHEST
-            ShopTab.OFFERS -> Items.WRITABLE_BOOK
-            ShopTab.DISPLAY -> Items.ITEM_FRAME
-            ShopTab.STAFF -> Items.FEATHER
-            ShopTab.HISTORY -> Items.BOOK
-            ShopTab.SETTINGS -> Items.COMPARATOR
-        }
-        button("gui.coinage." + target.key, -21, 7 + target.ordinal * 24, 22, 22) {
+        button("gui.coinage." + target.key, -19, 16 + target.ordinal * 21, 21, 20) {
             if (menu.carried.isEmpty) {
                 if (target == ShopTab.OFFERS) edit()
                 else {
@@ -60,16 +54,21 @@ internal class ShopDesk(
                 }
             }
         }.apply {
-            this.icon = ItemStack(icon)
+            this.tab = target
             setTooltip(Tooltip.create(message))
         }
     }
-    private val count = control(ShopAction.COUNT, 86, 36, 78)
-    private val motion = control(ShopAction.MOTION, 86, 52, 78)
-    private val empty = control(ShopAction.EMPTY, 86, 68, 78)
+    private val adjust = button("gui.coinage.adjust", 91, 112, 37, 13) {
+        adjusting = !adjusting
+    }.apply { setTooltip(Tooltip.create(label("pin_adjust"))) }
+    private val position = control(ShopAction.POSITION, 93, 23, 74)
+    private val turn = control(ShopAction.ROTATE, 93, 42, 74)
+    private val count = control(ShopAction.COUNT, 93, 22, 74)
+    private val motion = control(ShopAction.MOTION, 93, 39, 74)
+    private val empty = control(ShopAction.EMPTY, 93, 56, 74)
     private val pins = listOf(ShopAction.FEATURE, ShopAction.FEATURE_SECOND, ShopAction.FEATURE_THIRD)
         .mapIndexed { index, action ->
-            button("gui.coinage.pin", 99 + index * 23, 102, 20, 20) { act(action) }
+            button("gui.coinage.pin", 96 + index * 24, 91, 20, 20) { act(action) }
         }
     private val previous = control(ShopAction.PREVIOUS, 14, 39, 16)
     private val next = control(ShopAction.NEXT, 146, 39, 16)
@@ -79,8 +78,11 @@ internal class ShopDesk(
         if (confirmRemove) act(if (panel.owner) ShopAction.REMOVE else ShopAction.LEAVE)
         confirmRemove = !confirmRemove
     }
-    private val sign = control(ShopAction.SIGN, 26, 102, 58)
-    private val decline = control(ShopAction.DECLINE, 92, 102, 58)
+    private val copy = control(ShopAction.COPY, 20, 104, 62).apply {
+        setTooltip(Tooltip.create(label("copy_hint")))
+    }
+    private val sign = control(ShopAction.SIGN, 24, 183, 60)
+    private val decline = control(ShopAction.DECLINE, 92, 183, 60)
 
     fun refresh(ownerView: Boolean, browsing: Boolean, history: Boolean) {
         val item = menu.slots[53].item
@@ -91,6 +93,7 @@ internal class ShopDesk(
             panel = updated
         }
         if (!ownerView) {
+            dragging = false
             tab = ShopTab.STOCK
             confirmRemove = false
         } else if (history) tab = ShopTab.HISTORY
@@ -106,14 +109,21 @@ internal class ShopDesk(
             }
             if (widget.visible) {
                 widget.setY(y)
-                y += 24
+                y += 21
             }
             widget.chosen = tab == target
         }
         val preview = ownerView && display
-        count.visible = preview
-        motion.visible = preview
-        empty.visible = preview
+        if (!preview || panel.presentation.featured == 0) adjusting = false
+        adjust.visible = preview
+        adjust.active = panel.presentation.featured != 0
+        if (adjust.visible) adjust.message = label(if (adjusting) "finish_adjust" else "adjust")
+        position.visible = adjusting
+        position.active = panel.presentation.count > 1
+        turn.visible = adjusting
+        count.visible = preview && !adjusting
+        motion.visible = count.visible
+        empty.visible = count.visible
         val layout = panel.presentation
         for ((index, pin) in pins.withIndex()) {
             val stack = menu.slots[index].item
@@ -127,7 +137,10 @@ internal class ShopDesk(
                 pin.setTooltip(Tooltip.create(pin.message))
             }
         }
-        if (preview) {
+        if (lastPanel != panel) {
+            lastPanel = panel
+            position.message = label("position_" + layout.position)
+            turn.message = label("turns", layout.turns * 45)
             count.message = label("desk_count", layout.count)
             motion.message = label("motion_" + layout.mode.name.lowercase())
             empty.message = label(if (layout.hideEmpty) "in_stock_only" else "show_all")
@@ -140,22 +153,36 @@ internal class ShopDesk(
         invite.visible = role.visible
         revoke.visible = staff && (!panel.owner || panel.status != 0)
         if (revoke.visible) revoke.message = label(if (confirmRemove) "confirm_remove" else if (panel.owner) "revoke" else "leave")
+        copy.visible = staff && !panel.owner
+        revoke.width = if (panel.owner) 86 else 68
+        revoke.setX(invite.x + if (panel.owner) 0 else 43)
         sign.visible = pending && browsing
         decline.visible = sign.visible
     }
 
-    val layout = Countertop()
-    private var portraitName = ""
-    private var portraitItem = ItemStack.EMPTY
-    private var block = ItemStack.EMPTY
+    var angle = 28f
+        private set
+    private var dragging = false
 
-    fun face(name: String): ItemStack {
-        if (portraitName != name) {
-            portraitName = name
-            portraitItem = portrait(name)
-        }
-        return portraitItem
+    fun grab(x: Double, y: Double, button: Int): Boolean {
+        dragging = display && button == 0 && x in 8.0..88.0 && y in 21.0..98.0
+        return dragging
     }
+
+    fun rotate(dx: Double, button: Int): Boolean {
+        if (!dragging || button != 0 || !display) return false
+        angle = (angle + dx.toFloat() * 2f) % 360f
+        return true
+    }
+
+    fun release(button: Int): Boolean {
+        if (!dragging || button != 0) return false
+        dragging = false
+        return true
+    }
+
+    val layout = Countertop()
+    private var block = ItemStack.EMPTY
 
     fun shopItem(shop: ShopEntity): ItemStack {
         if (block.item != shop.shopBlock.asItem()) block = ItemStack(shop.shopBlock)

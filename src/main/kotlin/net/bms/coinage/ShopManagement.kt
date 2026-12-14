@@ -1,8 +1,13 @@
 package net.bms.coinage
 
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.server.network.Filterable
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.component.WrittenBookContent
 
 internal class ShopManagement(private val shop: ShopEntity, private val viewer: Player, private val local: Boolean) {
     private var candidate = 0
@@ -41,6 +46,40 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
             ShopAction.SIGN, ShopAction.DECLINE -> {
                 if (staff[player.uuid]?.signed != false) return
                 if (action == ShopAction.SIGN) staff.sign(player.uuid) else staff.remove(player.uuid)
+            }
+            ShopAction.COPY -> {
+                if (!stockView) return
+                val job = staff.role(player.uuid) ?: return
+                val inventory = player.inventory
+                val plain = ItemStack(Items.BOOK)
+                val slot = (0 until 36).firstOrNull {
+                    ItemStack.isSameItemSameComponents(inventory.getItem(it), plain)
+                }
+                if (slot == null) {
+                    player.sendSystemMessage(Component.translatable("gui.coinage.need_book"))
+                    return
+                }
+                val author = player.name.string
+                val page = Component.translatable("gui.coinage.contract").append("\n")
+                    .append(shop.displayName).append("\n").append(shop.blockPos.toShortString()).append("\n\n")
+                    .append(Component.translatable("gui.coinage.role_" + job.name.lowercase())).append("\n")
+                    .append(Component.translatable("gui.coinage.rights_" + job.name.lowercase())).append("\n\n")
+                    .append(Component.translatable("gui.coinage.contract_terms")).append("\n\n")
+                    .append(Component.translatable("gui.coinage.signed_by", author))
+                val book = ItemStack(Items.WRITTEN_BOOK)
+                book.set(DataComponents.WRITTEN_BOOK_CONTENT, WrittenBookContent(
+                    Filterable.passThrough("Shop contract"), author, 0, listOf(Filterable.passThrough<Component>(page)), true
+                ))
+                val destination = if (inventory.getItem(slot).count == 1) slot else
+                    (0 until 36).firstOrNull { inventory.getItem(it).isEmpty }
+                if (destination == null) {
+                    player.sendSystemMessage(Component.translatable("gui.coinage.book_space"))
+                    return
+                }
+                inventory.removeItem(slot, 1)
+                inventory.setItem(destination, book)
+                inventory.setChanged()
+                return
             }
             ShopAction.LEAVE -> {
                 if (!stockView || staff.role(player.uuid) == null) return

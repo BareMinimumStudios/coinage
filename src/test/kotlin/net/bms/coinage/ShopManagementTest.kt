@@ -37,4 +37,14 @@ class ShopManagementTest {
             assertEquals(count % 3 + 1, layout.change(ShopAction.COUNT, 0).count)
         }
     }
+
+    @Test
+    fun pinnedPlacementNeverOverlapsAnotherSlot() {
+        for (visible in 1..3) for (position in 0..2) for (turns in 0..7) {
+            val layout = ShopPresentation(featured = 2, position = position, turns = turns)
+            assertEquals(layout, ShopPresentation.unpack(layout.packed(), 2))
+            assertEquals((0 until visible).toList(), (0 until visible).map { layout.place(it, visible) }.sorted())
+            assertEquals((turns + 1) % 8, layout.change(ShopAction.ROTATE, 0).turns)
+        }
+    }
 }

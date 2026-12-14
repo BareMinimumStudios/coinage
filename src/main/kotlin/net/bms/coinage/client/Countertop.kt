@@ -1,19 +1,31 @@
 package net.bms.coinage.client
 
+import kotlin.math.sin
 import net.bms.coinage.DisplayMode
 import net.bms.coinage.ShopEntity
+import net.bms.coinage.ShopPresentation
 import net.minecraft.core.Direction
+import net.minecraft.core.component.DataComponents
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
-import kotlin.math.sin
 
 internal class Countertop {
+    private var presentation = ShopPresentation()
+    private val mode get() = presentation.mode
     var count = 0
     var facing = 0f
     var rotation = 0f
     var lift = 0.0
 
-    fun update(shop: ShopEntity, partialTick: Float) {
-        count = shop.displayCount
+    fun update(shop: ShopEntity, partialTick: Float, distanceSquared: Double = 0.0) {
+        count = when {
+            distanceSquared > 48 * 48 -> 0
+            distanceSquared > 24 * 24 -> minOf(shop.displayCount, 1)
+            else -> shop.displayCount
+        }
+        if (count == 0) return
         facing = when (shop.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
             Direction.NORTH -> 180f
             Direction.EAST -> 90f
@@ -21,15 +33,46 @@ internal class Countertop {
             else -> 0f
         }
         val time = ((shop.level?.gameTime ?: 0L) % 144L) + partialTick
-        val mode = shop.presentation.mode
+        presentation = shop.presentation
         rotation = if (mode == DisplayMode.TURN) time * 2.5f else 0f
         lift = if (mode == DisplayMode.FLOAT) .065 + .045 * sin(time * Math.PI / 36) else 0.0
     }
 
-    fun offset(index: Int) = when (count) {
-        3 -> when (index) { 1 -> -.31; 2 -> .31; else -> 0.0 }
-        2 -> if (index == 0) -.21 else .21
-        else -> 0.0
+    fun yaw(index: Int) = rotation +
+        if (index == 0 && presentation.featured > 0) presentation.turns * 45f else 0f
+
+    fun offset(index: Int): Double {
+        val place = presentation.place(index, count)
+        return when (count) {
+            3 -> when (place) {
+                1 -> -.31
+                2 -> .31
+                else -> 0.0
+            }
+            2 -> if (place == 0) -.21 else .21
+            else -> 0.0
+        }
+    }
+
+    fun tilt(stack: ItemStack): Float = when {
+        mode == DisplayMode.FLOAT || stack.item is BlockItem -> 0f
+        stack.has(DataComponents.POTION_CONTENTS) -> 0f
+        stack.has(DataComponents.FOOD) || stack.item == Items.BOOK ||
+            stack.item == Items.WRITTEN_BOOK || stack.item == Items.ENCHANTED_BOOK -> -70f
+        stack.isDamageableItem -> -38f
+        else -> -15f
+    }
+
+    fun height(block: Boolean, tilt: Float, scale: Float): Double {
+        if (mode == DisplayMode.FLOAT) return (if (block) .85 else .95) + lift
+        // The counter is 12/16 high. Ground transforms already lift models by two pixels.
+        val clearance = when {
+            block -> .064
+            tilt < -60 -> .07
+            tilt < -25 -> .124
+            else -> .105
+        }
+        return .755 + scale * clearance
     }
 
     fun scale(block: Boolean) = when (count) {

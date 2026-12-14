@@ -23,6 +23,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         val counter = Countertop()
         val items = Array(3) { ItemStackRenderState() }
         val blocks = BooleanArray(3)
+        val angles = FloatArray(3)
     }
 
     override fun createRenderState() = State()
@@ -30,12 +31,13 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
     override fun extractRenderState(shop: ShopEntity, state: State, partialTick: Float, camera: Vec3, breaking: ModelFeatureRenderer.CrumblingOverlay?) {
         super.extractRenderState(shop, state, partialTick, camera, breaking)
         val level = shop.level
-        state.counter.update(shop, partialTick)
+        state.counter.update(shop, partialTick, camera.distanceToSqr(Vec3.atCenterOf(shop.blockPos)))
         if (level != null && state.counter.count > 0) state.lightCoords = LightCoordsUtil.getLightCoords(level, shop.blockPos.above())
         for (index in 0 until state.counter.count) {
             val stack = shop.displayItem(index)
             models.updateForTopItem(state.items[index], stack, ItemDisplayContext.GROUND, level, null, index)
             state.blocks[index] = stack.item is BlockItem
+            state.angles[index] = state.counter.tilt(stack)
         }
     }
 
@@ -43,13 +45,15 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         val counter = state.counter
         for (index in 0 until counter.count) {
             val block = state.blocks[index]
+            val tilt = state.angles[index]
             val scale = counter.scale(block)
             pose.pushPose()
-            pose.translate(.5, (if (block) .85 else .95) + counter.lift, .5)
+            pose.translate(.5, counter.height(block, tilt, scale), .5)
             pose.rotateDegrees(Axis.YP, counter.facing)
-            pose.translate(counter.offset(index), 0.0, if (counter.count == 3 && index == 0) .08 else 0.0)
+            pose.translate(counter.offset(index), 0.0, if (counter.count == 3 && counter.offset(index) == 0.0) .08 else 0.0)
             pose.scale(scale, scale, scale)
-            pose.rotateDegrees(Axis.YP, counter.rotation)
+            pose.rotateDegrees(Axis.YP, counter.yaw(index))
+            pose.rotateDegrees(Axis.XP, tilt)
             state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
             pose.popPose()
         }

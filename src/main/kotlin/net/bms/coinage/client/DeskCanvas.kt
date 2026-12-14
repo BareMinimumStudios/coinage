@@ -1,13 +1,16 @@
 package net.bms.coinage.client
 
+import com.mojang.math.Axis
+import java.util.UUID
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.core.component.DataComponents
+import net.minecraft.client.gui.components.PlayerFaceRenderer
+import net.minecraft.client.renderer.texture.OverlayTexture
+import net.minecraft.client.resources.DefaultPlayerSkin
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Items
-import net.minecraft.world.item.component.ResolvableProfile
 
 internal typealias DeskCanvas = GuiGraphics
 
@@ -28,9 +31,22 @@ internal fun DeskCanvas.model(stack: ItemStack, x: Int, y: Int, scale: Float = 1
     matrix.popPose()
 }
 
-internal fun portrait(name: String): ItemStack {
-    val head = ItemStack(Items.PLAYER_HEAD)
-    val info = Minecraft.getInstance().connection?.getPlayerInfo(name) ?: return head
-    head.set(DataComponents.PROFILE, ResolvableProfile(info.profile))
-    return head
+internal fun DeskCanvas.face(name: String, x: Int, y: Int, size: Int) {
+    val info = Minecraft.getInstance().connection?.getPlayerInfo(name)
+    PlayerFaceRenderer.draw(this, info?.skin ?: DefaultPlayerSkin.get(UUID.nameUUIDFromBytes(name.toByteArray())), x, y, size)
+}
+
+internal fun DeskCanvas.counterModel(stack: ItemStack, x: Int, y: Int, angle: Float) {
+    val client = Minecraft.getInstance()
+    val matrix = pose()
+    flush()
+    matrix.pushPose()
+    matrix.translate(x.toFloat(), y.toFloat(), 150f)
+    matrix.scale(44f, -44f, 44f)
+    matrix.mulPose(Axis.XP.rotationDegrees(22f))
+    matrix.mulPose(Axis.YP.rotationDegrees(angle))
+    client.itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, 15728880, OverlayTexture.NO_OVERLAY,
+        matrix, bufferSource(), client.level, 0)
+    flush()
+    matrix.popPose()
 }

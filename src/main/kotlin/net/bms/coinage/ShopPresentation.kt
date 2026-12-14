@@ -8,11 +8,28 @@ internal data class ShopPresentation(
     val mode: DisplayMode = DisplayMode.STILL,
     val count: Int = 3,
     val hideEmpty: Boolean = false,
-    val featured: Int = 0
+    val featured: Int = 0,
+    val position: Int = 0,
+    val turns: Int = 0
 ) {
-    fun packed() = mode.ordinal + (count shl 2) + if (hideEmpty) 16 else 0
+    fun packed() = mode.ordinal or (count shl 2) or (if (hideEmpty) 16 else 0) or
+        (position shl 5) or (turns shl 7)
+
+    fun place(index: Int, visible: Int): Int {
+        if (featured == 0 || visible < 2) return index
+        val target = if (visible == 2) {
+            if (position == 2) 1 else 0
+        } else position
+        return when (index) {
+            0 -> target
+            target -> 0
+            else -> index
+        }
+    }
 
     fun change(action: ShopAction, offer: Int) = when (action) {
+        ShopAction.POSITION -> copy(position = (position + 1) % 3)
+        ShopAction.ROTATE -> copy(turns = (turns + 1) % 8)
         ShopAction.MOTION -> copy(mode = DisplayMode.entries[(mode.ordinal + 1) % DisplayMode.entries.size])
         ShopAction.COUNT -> copy(count = count % 3 + 1)
         ShopAction.EMPTY -> copy(hideEmpty = !hideEmpty)
@@ -24,13 +41,14 @@ internal data class ShopPresentation(
         fun unpack(bits: Int, featured: Int) = ShopPresentation(
             DisplayMode.entries.getOrNull(bits and 3) ?: DisplayMode.STILL,
             ((bits shr 2) and 3).takeIf { it > 0 } ?: 3,
-            bits and 16 != 0, featured.coerceAtLeast(0)
+            bits and 16 != 0, featured.coerceAtLeast(0),
+            ((bits shr 5) and 3).coerceAtMost(2), (bits shr 7) and 7
         )
     }
 }
 
 internal enum class ShopAction {
-    MOTION, COUNT, EMPTY, FEATURE, PREVIOUS, NEXT, ROLE, INVITE, REMOVE, SIGN, DECLINE, LEAVE, FEATURE_SECOND, FEATURE_THIRD
+    MOTION, COUNT, EMPTY, FEATURE, PREVIOUS, NEXT, ROLE, INVITE, REMOVE, SIGN, DECLINE, LEAVE, FEATURE_SECOND, FEATURE_THIRD, COPY, POSITION, ROTATE
 }
 
 internal enum class ShopRole { CLERK, STOCKKEEPER, MANAGER }
