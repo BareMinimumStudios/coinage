@@ -98,6 +98,7 @@ internal object ShopTheme {
         private val primary: Boolean, private val finish: () -> Finish, action: () -> Unit
     ) :
         Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
+        var showIconName = false
         var icon = ItemStack.EMPTY
         var tab: ShopTab? = null
         var chosen = false
@@ -130,7 +131,8 @@ internal object ShopTheme {
                     graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)
                     graphics.fill(x + width - 2, y + 2, x + width, y + height - 2, GOLD_EDGE)
                 }
-                graphics.renderItem(icon, x + 3, y + 3)
+                graphics.renderItem(icon, x + 3, y + (height - 16) / 2)
+                if (showIconName) graphics.drawString(font, fit(font, message.string, width - 26), x + 22, y + 6, INK, false)
                 return
             }
             val shown = if (font.width(message) <= width - 4) message

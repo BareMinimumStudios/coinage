@@ -4,12 +4,16 @@ Choose **Manage** to open the side tabs. Hover over an icon to see its name. Cho
 
 ## Make an offer
 
-Hold the product in your main hand. Its stack size sets the quantity per trade. Choose **Manage → Edit offers**. When editing an existing offer, choose **Use held** to replace the product.
+Open **Manage → Edit offers**. On a counter, choose **New offer** to add another trade.
 
-- **Coins** — Enter a price like \`2 * silver + 5\`. Check the current price in the customer view before trading.
-- **Items** — Put the payment item in your offhand and choose **Use item**. Enter the number required for one trade, then choose **Save**. A named token requires a matching token, including its item data. Barter prices stay fixed.
+1. Click the product and pick an item from your inventory. The shop copies the item as a sample. You keep the original.
+2. Type the quantity per trade or use **−** and **+**. You can sell a stack even if you only have one sample.
+3. Choose the payment. For coins, enter a bronze amount or an expression such as `2 * silver + 5`. For barter, click **Coins**, select an item and enter the number required. Named tokens must match their item data.
+4. Choose **Save**. Add merchandise or payment items in **Stock**.
 
-The price covers the entire stack. For example, hold four diamonds and enter `2 * silver` or `200` at the default rates. A regular shop sells the four diamonds for two silver. A pawn shop pays two silver for the same four diamonds.
+![Choosing a product from the inventory](screenshots/17-choose-product.png)
+
+The price covers the entire stack. At the default rates, `200` buys four diamonds for two silver in this example. A regular shop sells the diamonds. A pawn shop buys them from the customer.
 
 ![Setting a pawn shop payout for four diamonds](screenshots/16-pawn-editor.png)
 

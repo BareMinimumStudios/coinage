@@ -1,6 +1,7 @@
 package net.bms.coinage
 
 import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomData
@@ -58,8 +59,14 @@ internal object ShopEditorData {
 
     fun markPayment(stack: ItemStack, payment: ItemStack) {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data(stack).apply {
+            putInt("payment_icon", BuiltInRegistries.ITEM.getId(payment.item))
             putString("item_payment", payment.hoverName.string.take(96))
         }))
+    }
+
+    fun paymentIcon(stack: ItemStack): ItemStack {
+        val id = data(stack).getIntOr("payment_icon", 0)
+        return BuiltInRegistries.ITEM.byId(id)?.let { ItemStack(it) } ?: ItemStack.EMPTY
     }
 
     fun paymentName(stack: ItemStack) = data(stack).getStringOr("item_payment", "").takeIf { it.isNotBlank() }
