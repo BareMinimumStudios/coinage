@@ -29,6 +29,10 @@ When selling to a pawn shop, choose **1 offer**, **1 stack**, or **Max**. Check 
 
 ## Stock and purchases
 
+Hover over **?** for a quick explanation. Click it to keep the instructions open, then click **<** to return to the items.
+
+![Regular shop stock and collection](screenshots/23-shop-merchandise.png)
+
 **Regular shops** sell from **Merchandise**. Customers pay with coins or items. **Collect** moves the coin balance to your purse and item payments from the register to your inventory. **Sales** lists recent orders.
 
 **Pawn shops** buy from customers at a multi-offer counter. Set the goods you want under **Wanted items**. Open **Payouts** to add payment items, deposit physical coins with **Coins**, or transfer your balance with **Purse**.
@@ -38,6 +42,8 @@ When selling to a pawn shop, choose **1 offer**, **1 stack**, or **Max**. Check 
 - **Collect** takes purchased goods from the register and leaves payout funds in place.
 - **Refund** returns the remaining coin balance to your purse.
 - **Purchases** lists recent orders. With automation enabled, hoppers can take purchases from the register. They cannot take payment items.
+
+Scroll through the trade history or use the arrows below the receipts.
 
 ![Purchases paid in emeralds and silver](screenshots/21-pawn-purchases.png)
 

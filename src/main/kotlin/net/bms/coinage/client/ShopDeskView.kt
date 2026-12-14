@@ -27,7 +27,7 @@ internal fun ShopDesk.draw(
         graphics.write(font, shown, left + x - font.width(shown) / 2, top + y, color)
     }
     if (!display) {
-        graphics.fill(left + 8, top + 25, left + 105, top + 26, finish.grain)
+        graphics.fill(left + 8, top + 25, left + (if (stock) 86 else 105), top + 26, finish.grain)
         val caption = label(when (tab) {
             ShopTab.STOCK -> if (pawn) "payout_items" else "owner_stock"
             ShopTab.STAFF -> when (panel.status) {
@@ -38,7 +38,7 @@ internal fun ShopDesk.draw(
             ShopTab.HISTORY -> if (pawn) "purchase_log" else "desk_history"
             else -> "desk_settings"
         })
-        val shown = ShopTheme.fit(font, caption.string, if (pawn && stock && panel.owner) 76 else 90)
+        val shown = ShopTheme.fit(font, caption.string, if (stock) 76 else 90)
         graphics.fill(left + 7, top + 19, left + 12 + font.width(shown), top + 31, finish.body)
         graphics.write(font, shown, left + 8, top + 22, GOLD)
     }
