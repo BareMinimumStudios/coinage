@@ -20,6 +20,6 @@ public abstract class ShopClickGuardMixin {
         // Vanilla schedules this handler again on the server thread; do not inspect menus on Netty.
         MinecraftServer server = player.level().getServer();
         if (server != null && server.isSameThread() && ShopClickGuard.reject(player,
-                packet.containerId(), packet.stateId(), packet.slotNum())) callback.cancel();
+                packet.containerId(), packet.stateId(), packet.slotNum(), packet.buttonNum())) callback.cancel();
     }
 }

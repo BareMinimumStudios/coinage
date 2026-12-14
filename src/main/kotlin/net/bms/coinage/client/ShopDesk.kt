@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
-import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.item.ItemStack
 
 internal enum class ShopTab(val key: String) {
@@ -18,7 +17,7 @@ internal enum class ShopTab(val key: String) {
 }
 
 internal class ShopDesk(
-    private val menu: ChestMenu,
+    private val menu: ShopClientMenu,
     private val click: (Int, Int) -> Unit,
     private val edit: () -> Unit,
     private val button: (String, Int, Int, Int, Int, () -> Unit) -> ShopTheme.Control

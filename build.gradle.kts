@@ -114,6 +114,8 @@ subprojects {
     configurations.named("implementation") { extendsFrom(expressionEngine) }
     dependencies {
         add(expressionEngine.name, crunchDependency)
+        // IPN's player-only marker is optional at runtime.
+        add("compileOnly", dependencies.create("maven.modrinth:inventory-profiles-next:vjuNnHLv") { isTransitive = false })
         add("testImplementation", platform("org.junit:junit-bom:5.14.0"))
         add("testImplementation", "org.junit.jupiter:junit-jupiter")
         add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")

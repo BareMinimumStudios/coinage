@@ -25,9 +25,11 @@ internal object ShopClient {
     fun tick() {
         val client = Minecraft.getInstance()
         val screen = client.screen as? ContainerScreen ?: return
-        if (screen is CoinageShopScreen || screen.menu.slots.size != 90) return
+        if (screen.menu.slots.size != 90) return
         val player = client.player ?: return
         if (player.containerMenu !== screen.menu || !ShopEditorData.isShop(screen.menu.slots[53].item)) return
-        client.setScreen(CoinageShopScreen(screen.menu, player.inventory, screen.title))
+        val menu = ShopClientMenu(screen.menu)
+        player.containerMenu = menu
+        client.setScreen(CoinageShopScreen(menu, player.inventory, screen.title))
     }
 }

@@ -21,9 +21,10 @@ import net.bms.coinage.ShopTrade
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Tooltip
-import net.minecraft.client.gui.screens.inventory.ContainerScreen
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.core.component.DataComponents
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
@@ -31,13 +32,18 @@ import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket
 import kotlin.math.roundToInt
 import net.minecraft.world.entity.player.Inventory
-import net.minecraft.world.inventory.ChestMenu
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import org.anti_ad.mc.ipn.api.IPNIgnore
 
-internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: Component) :
-    ContainerScreen(menu, inventory, title) {
+@IPNIgnore
+internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, title: Component) :
+    AbstractContainerScreen<ShopClientMenu>(menu, inventory, title, 176, 222) {
+    init {
+        inventoryLabelY = imageHeight - 94
+    }
+
     private lateinit var one: Button
     private lateinit var stack: Button
     private lateinit var maximum: Button
@@ -79,7 +85,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
     private val contractOpen get() = desk.pending && !paneOpen && !ownerView
     private val browsing get() = !ownerView && !paneOpen && !desk.pending
     private val pawn get() = ShopEditorData.isPawnShop(menu.slots[53].item)
-    private val finish get() = ShopTheme.finish(pawn && !ownerView && !activityOpen && !contractOpen)
+    private val finish = ShopTheme.Finish.WALNUT
     private val activityCount get() = (36..44).count { !menu.slots[it].item.isEmpty }
         .takeIf { !menu.slots[36].item.isEmpty } ?: 0
     private val lastActivityPage get() = ((activityCount - 1).coerceAtLeast(0)) / 3
@@ -87,6 +93,10 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun init() {
         super.init()
+        // At high GUI scales the injected sorting filter can sit above the viewport.
+        children().filterIsInstance<AbstractWidget>().filter { it.y < 0 &&
+            it.javaClass.name.startsWith("com.nemonotfound.nemos.inventory.sorting.")
+        }.forEach { it.visible = false }
         if (ShopClient.reserveSearchBar) topPos = minOf(topPos, (height - imageHeight - 22).coerceAtLeast(0))
         one = button("gui.coinage.order_one_short", 8, 52, 52, 13) { click(38) }
         stack = button("gui.coinage.order_stack_short", 62, 52, 52, 13) { click(39) }
@@ -262,6 +272,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         manage.setHeight(if (ownerView) 13 else 16)
         manage.message = Component.translatable(if (ownerView) "gui.coinage.back_to_offers" else "gui.coinage.shop_manage")
         if (!ownerView || !desk.stock) ownerHelp = false
+        menu.canTakeStock = desk.canRead
+        menu.stockOpen = ownerView && desk.stock && !activityOpen && !ownerHelp
         hoppers.visible = ownerView && desk.settings
         collect.visible = ownerView && desk.panel.owner && desk.stock
         help.visible = ownerView && desk.stock

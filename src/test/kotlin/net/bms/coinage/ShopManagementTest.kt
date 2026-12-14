@@ -11,6 +11,21 @@ import org.junit.jupiter.api.Test
 
 class ShopManagementTest {
     @Test
+    fun inventorySortingCannotPressShopControls() {
+        for (slot in (0..8) + (36..53)) {
+            for (button in 0..8) assertNull(ShopClickGuard.decode(slot, button, false))
+            assertNull(ShopClickGuard.decode(slot, SHOP_ACTION_BUTTON, true))
+            assertEquals(0, ShopClickGuard.decode(slot, SHOP_ACTION_BUTTON, false))
+        }
+        for (action in ShopAction.entries) {
+            assertEquals(action.ordinal, ShopClickGuard.decode(53, SHOP_ACTION_BUTTON + action.ordinal, false))
+        }
+        for (slot in (9..35) + (54..89)) {
+            assertEquals(1, ShopClickGuard.decode(slot, 1, true))
+        }
+    }
+
+    @Test
     fun blanketHoverClearsTheFabricEvenForLargeModels() {
         val mat = Countertop(ShopPresentation(style = ShopDesign.BLANKET.first))
         val box = AABB(-2.0, -2.0, -.25, 2.0, 2.0, .25)

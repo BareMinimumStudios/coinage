@@ -163,8 +163,9 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
         return true
     }
 
-    override fun clicked(slot: Int, button: Int, type: ContainerInput, player: Player) {
+    override fun clicked(slot: Int, rawButton: Int, type: ContainerInput, player: Player) {
         if (!stillValid(player)) return
+        val button = ShopClickGuard.decode(slot, rawButton, !carried.isEmpty) ?: return
         if (slot in 0..8) {
             if (!stockView && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0) {
                 val offer = shownOffers.getOrNull(slot) ?: return
