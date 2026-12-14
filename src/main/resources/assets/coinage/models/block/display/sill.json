@@ -1,0 +1,310 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "texture": "coinage:block/display/window_sill/calcite",
+    "particle": "#texture",
+    "plaque": "coinage:block/display/shop_window_accessories"
+  },
+  "elements": [
+    {
+      "from": [
+        1.12,
+        0.0,
+        0.26
+      ],
+      "to": [
+        14.88,
+        2.58,
+        15.74
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            5.25,
+            4,
+            6
+          ],
+          "texture": "#texture"
+        },
+        "east": {
+          "uv": [
+            0,
+            4.5,
+            4.5,
+            5.25
+          ],
+          "texture": "#texture"
+        },
+        "south": {
+          "uv": [
+            4,
+            5.25,
+            8,
+            6
+          ],
+          "texture": "#texture"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.5,
+            9,
+            5.25
+          ],
+          "texture": "#texture"
+        },
+        "up": {
+          "uv": [
+            4,
+            4.5,
+            0,
+            0
+          ],
+          "texture": "#texture"
+        },
+        "down": {
+          "uv": [
+            8,
+            0,
+            4,
+            4.5
+          ],
+          "texture": "#texture"
+        }
+      }
+    },
+    {
+      "from": [
+        1.55,
+        2.838,
+        1.98
+      ],
+      "to": [
+        7.57,
+        6.278,
+        2.84
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          1.12,
+          2.838,
+          4.56
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            7,
+            4
+          ],
+          "texture": "#plaque"
+        },
+        "east": {
+          "uv": [
+            7,
+            2,
+            8,
+            6
+          ],
+          "texture": "#plaque"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            7,
+            8
+          ],
+          "texture": "#plaque"
+        },
+        "west": {
+          "uv": [
+            7,
+            6,
+            8,
+            10
+          ],
+          "texture": "#plaque"
+        },
+        "up": {
+          "uv": [
+            14,
+            1,
+            7,
+            0
+          ],
+          "texture": "#plaque"
+        },
+        "down": {
+          "uv": [
+            14,
+            1,
+            7,
+            2
+          ],
+          "texture": "#plaque"
+        }
+      }
+    },
+    {
+      "from": [
+        2.41,
+        2.58,
+        0.26
+      ],
+      "to": [
+        2.41,
+        4.3,
+        1.98
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          1.98,
+          1.72,
+          0.26
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "texture": "#plaque"
+        },
+        "east": {
+          "uv": [
+            0,
+            8,
+            2,
+            10
+          ],
+          "texture": "#plaque"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "texture": "#plaque"
+        },
+        "west": {
+          "uv": [
+            2,
+            8,
+            4,
+            10
+          ],
+          "texture": "#plaque"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "texture": "#plaque"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "texture": "#plaque"
+        }
+      }
+    },
+    {
+      "from": [
+        6.71,
+        2.58,
+        0.26
+      ],
+      "to": [
+        6.71,
+        4.3,
+        1.98
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          6.28,
+          1.72,
+          0.26
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "texture": "#plaque"
+        },
+        "east": {
+          "uv": [
+            8,
+            2,
+            10,
+            4
+          ],
+          "texture": "#plaque"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "texture": "#plaque"
+        },
+        "west": {
+          "uv": [
+            4,
+            8,
+            6,
+            10
+          ],
+          "texture": "#plaque"
+        },
+        "up": {
+          "uv": [
+            0,
+            2,
+            0,
+            0
+          ],
+          "texture": "#plaque"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            0,
+            2
+          ],
+          "texture": "#plaque"
+        }
+      }
+    }
+  ]
+}

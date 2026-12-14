@@ -10,7 +10,9 @@ Use **Items** to set the number of products on the counter, from one to three. C
 
 Click an item under **Pin an item** to keep it on the counter. Click it again to unpin it. Use the arrows or mouse wheel to browse other offers. The remaining spots cycle through the other products every four seconds.
 
-Choose **Style** to switch between the original counter, merchant crate, display case, shelf, hanging hooks, enchanted pedestal and market blanket. The second button cycles through spruce, oak, dark oak and cherry on wooden designs or 16 colors on the blanket. These settings change the placed shop. You can keep your stock, offers and staff.
+Choose **Style** to switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Your stock, offers and staff stay with the shop.
+
+Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. On the shelf, the first item sits on top and the others go underneath. Try mounting the hooks below a beam and the shelf against a wall.
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
 

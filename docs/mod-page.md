@@ -24,7 +24,7 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 ## Shops and trading
 
 - **Player shops and pawn shops.** Regular shops sell goods from stock. Pawn shops buy goods with coins the owner supplies. The header shows which way the trade goes, and each offer shows its price and availability. Use the wheel, gold scrollbar, or arrows to browse longer offer lists.
-- **Shop displays.** Choose a counter, crate, case, shelf, hanging hooks, blanket or enchanted pedestal. Pick a wood or blanket color and show up to three goods. Look at the shop for quantities and base prices, then open it to check the live quote.
+- **Shop displays.** Show up to three goods on a counter, crate, angled case, two-tier shelf, hanging hooks, blanket, pedestal or window sill. Choose from 11 woods, 16 blanket colors and two types of stone. Look at the shop for quantities and base prices, then open it to check the live quote.
 - **Staff contracts.** Invite a clerk, stockkeeper or manager. Offer a daily wage, commission or both. [See how pay works](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md).
 - **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and coin total before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
 - **Villagers and wandering traders.** Trade in the familiar layout with recessed slots and clear **You pay** and **You get** labels. Coin prices and payouts show their icons and counts, and eligible trades can draw directly from your purse.

@@ -1,6 +1,7 @@
 {
   "parent": "coinage:block/display/pedestal",
   "textures": {
-    "wood": "minecraft:block/cherry_planks"
+    "wood": "minecraft:block/cherry_planks",
+    "1": "coinage:block/display/cushion/pink"
   }
 }

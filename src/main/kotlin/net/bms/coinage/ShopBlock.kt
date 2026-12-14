@@ -49,8 +49,9 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
         context: CollisionContext
     ): VoxelShape {
         val style = state.getValue(STYLE)
-        if (ShopDesign.of(style) == ShopDesign.HOOK &&
-            state.getValue(BlockStateProperties.HORIZONTAL_FACING).axis == Direction.Axis.X) return sideHook
+        val facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING)
+        if (ShopDesign.of(style) == ShopDesign.SHELF) return shelves.getValue(facing)
+        if (ShopDesign.of(style) == ShopDesign.HOOK && facing.axis == Direction.Axis.X) return sideHook
         return shapes[style]
     }
 
@@ -94,12 +95,19 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
     }
     companion object {
         internal val STYLE = IntegerProperty.create("style", 0, ShopDesign.LAST)
+        private val shelves = mapOf(
+            Direction.NORTH to Block.box(0.5, 0.0, 9.0, 15.5, 14.0, 16.0),
+            Direction.SOUTH to Block.box(0.5, 0.0, 0.0, 15.5, 14.0, 7.0),
+            Direction.WEST to Block.box(9.0, 0.0, 0.5, 16.0, 14.0, 15.5),
+            Direction.EAST to Block.box(0.0, 0.0, 0.5, 7.0, 14.0, 15.5)
+        )
         private val sideHook = Block.box(5.0, 6.0, 0.0, 11.0, 16.0, 16.0)
         private val shapes = Array(ShopDesign.LAST + 1) { id ->
             when (val design = ShopDesign.of(id)) {
                 ShopDesign.HOOK -> Block.box(0.0, 6.0, 5.0, 16.0, 16.0, 11.0)
-                ShopDesign.CASE -> Block.box(0.0, 0.0, 0.0, 16.0, 15.0, 16.0)
-                ShopDesign.PEDESTAL -> Block.box(1.0, 0.0, 1.0, 15.0, 11.0, 15.0)
+                ShopDesign.CASE -> Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0)
+                ShopDesign.CRATE -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)
+                ShopDesign.PEDESTAL -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)
                 else -> Block.box(0.0, 0.0, 0.0, 16.0, design.surface.toDouble(), 16.0)
             }
         }

@@ -90,7 +90,7 @@ internal fun ShopDesk.draw(
                     val offset = layout.offset(index)
                     val spread = if (cos(yaw) < 0) -1 else 1
                     val x = left + 48 + (offset * 43 * spread).roundToInt()
-                    val y = top + 52 + (12 - panel.presentation.design.surface) * 2 - (layout.lift * 40 + offset * 14 * sin(yaw)).roundToInt()
+                    val y = top + 52 + (12 - layout.surface(index)) * 2 - (layout.lift * 40 + offset * 14 * sin(yaw)).roundToInt()
                     graphics.model(shop.displayItem(index), x, y, if (layout.count == 3) .74f else .94f)
                 }
             }

@@ -157,7 +157,7 @@ internal class ShopDesk(
         if (changed) {
             lastPanel = panel
             design.message = label("design_" + layout.design.name.lowercase())
-            finish.message = label("finish_" + layout.style)
+            finish.message = label(layout.design.finishKey(layout.style))
             position.message = label("position_" + layout.position)
             turn.message = label("turns", layout.turns * 45)
             count.message = label("desk_count", layout.count)

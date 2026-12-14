@@ -83,6 +83,23 @@ class ShopManagementTest {
     }
 
     @Test
+    fun originalStylesKeepTheirMaterialsWhenNewWoodsAreAdded() {
+        val wooden = listOf(ShopDesign.CRATE, ShopDesign.CASE, ShopDesign.SHELF, ShopDesign.HOOK, ShopDesign.PEDESTAL)
+        for ((index, design) in wooden.withIndex()) {
+            var style = 1 + index * 4
+            repeat(11) { finish ->
+                assertEquals(design, ShopDesign.of(style))
+                assertEquals("wood_$finish", design.finishKey(style))
+                if (finish < 4) assertEquals(1 + index * 4 + finish, style)
+                style = design.nextFinish(style)
+            }
+            assertEquals(design.first, style)
+        }
+        for (style in 21..36) assertEquals(ShopDesign.BLANKET, ShopDesign.of(style))
+        assertEquals(ShopDesign.SILL, ShopDesign.of(38))
+    }
+
+    @Test
     fun signedPaySurvivesRestartAndWagesOnlySettleOnceADay() {
         val staff = ShopStaff()
         val worker = UUID.randomUUID()

@@ -2,7 +2,6 @@ package net.bms.coinage.client
 
 import net.bms.coinage.client.ShopTheme.SLOT
 import net.bms.coinage.client.ShopTheme.SLOT_SHADE
-import net.bms.coinage.client.ShopTheme.SLOT_EDGE
 import net.bms.coinage.client.ShopTheme.WOOD_DARK
 import net.bms.coinage.client.ShopTheme.BRASS
 import net.bms.coinage.client.ShopTheme.BORDER
@@ -312,13 +311,9 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         frame(graphics, left, top, imageWidth, imageHeight, finish)
         ShopTheme.shopRails(graphics, left, top, imageWidth, imageHeight, finish)
         bevel(graphics, left + 5, top + 137, left + 171, top + 215, finish.tray, WOOD_DARK, finish.grain)
-        for (slot in menu.slots) {
-            if (!showSlot(slot.y)) continue
-            val x = left + slot.x
-            val y = top + slot.y
-            bevel(graphics, x - 1, y - 1, x + 17, y + 17, finish.slot, SLOT_SHADE, finish.grain)
-            graphics.fill(x, y, x + 16, y + 1, SLOT_EDGE)
-            graphics.fill(x, y + 1, x + 1, y + 16, SLOT_EDGE)
+        for (row in 9 until menu.slots.size step 9) {
+            val slot = menu.slots[row]
+            if (showSlot(slot.y)) graphics.shopSlotRow(left + slot.x - 1, top + slot.y - 1, pawn)
         }
         if (ownerView) desk.draw(graphics, font, left, top, finish, activityOpen,
             if (previousOffers.visible) Component.literal("${currentPage + 1} / $pageCount") else null, ::priceCoins)

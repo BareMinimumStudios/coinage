@@ -1,221 +1,78 @@
 {
   "parent": "coinage:block/shop",
   "overrides": [
-    {
-      "predicate": {
-        "custom_model_data": 1
-      },
-      "model": "coinage:block/display/crate_spruce"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 2
-      },
-      "model": "coinage:block/display/crate_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 3
-      },
-      "model": "coinage:block/display/crate_dark_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 4
-      },
-      "model": "coinage:block/display/crate_cherry"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 5
-      },
-      "model": "coinage:block/display/case_spruce"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 6
-      },
-      "model": "coinage:block/display/case_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 7
-      },
-      "model": "coinage:block/display/case_dark_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 8
-      },
-      "model": "coinage:block/display/case_cherry"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 9
-      },
-      "model": "coinage:block/display/shelf_spruce"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 10
-      },
-      "model": "coinage:block/display/shelf_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 11
-      },
-      "model": "coinage:block/display/shelf_dark_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 12
-      },
-      "model": "coinage:block/display/shelf_cherry"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 13
-      },
-      "model": "coinage:block/display/hook_spruce"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 14
-      },
-      "model": "coinage:block/display/hook_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 15
-      },
-      "model": "coinage:block/display/hook_dark_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 16
-      },
-      "model": "coinage:block/display/hook_cherry"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 17
-      },
-      "model": "coinage:block/display/pedestal_spruce"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 18
-      },
-      "model": "coinage:block/display/pedestal_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 19
-      },
-      "model": "coinage:block/display/pedestal_dark_oak"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 20
-      },
-      "model": "coinage:block/display/pedestal_cherry"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 21
-      },
-      "model": "coinage:block/display/blanket_white"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 22
-      },
-      "model": "coinage:block/display/blanket_orange"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 23
-      },
-      "model": "coinage:block/display/blanket_magenta"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 24
-      },
-      "model": "coinage:block/display/blanket_light_blue"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 25
-      },
-      "model": "coinage:block/display/blanket_yellow"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 26
-      },
-      "model": "coinage:block/display/blanket_lime"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 27
-      },
-      "model": "coinage:block/display/blanket_pink"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 28
-      },
-      "model": "coinage:block/display/blanket_gray"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 29
-      },
-      "model": "coinage:block/display/blanket_light_gray"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 30
-      },
-      "model": "coinage:block/display/blanket_cyan"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 31
-      },
-      "model": "coinage:block/display/blanket_purple"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 32
-      },
-      "model": "coinage:block/display/blanket_blue"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 33
-      },
-      "model": "coinage:block/display/blanket_brown"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 34
-      },
-      "model": "coinage:block/display/blanket_green"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 35
-      },
-      "model": "coinage:block/display/blanket_red"
-    },
-    {
-      "predicate": {
-        "custom_model_data": 36
-      },
-      "model": "coinage:block/display/blanket_black"
-    }
+    {"predicate": {"custom_model_data": 1}, "model": "coinage:block/display/crate_spruce"},
+    {"predicate": {"custom_model_data": 2}, "model": "coinage:block/display/crate_oak"},
+    {"predicate": {"custom_model_data": 3}, "model": "coinage:block/display/crate_dark_oak"},
+    {"predicate": {"custom_model_data": 4}, "model": "coinage:block/display/crate_cherry"},
+    {"predicate": {"custom_model_data": 5}, "model": "coinage:block/display/case_spruce"},
+    {"predicate": {"custom_model_data": 6}, "model": "coinage:block/display/case_oak"},
+    {"predicate": {"custom_model_data": 7}, "model": "coinage:block/display/case_dark_oak"},
+    {"predicate": {"custom_model_data": 8}, "model": "coinage:block/display/case_cherry"},
+    {"predicate": {"custom_model_data": 9}, "model": "coinage:block/display/shelf_spruce"},
+    {"predicate": {"custom_model_data": 10}, "model": "coinage:block/display/shelf_oak"},
+    {"predicate": {"custom_model_data": 11}, "model": "coinage:block/display/shelf_dark_oak"},
+    {"predicate": {"custom_model_data": 12}, "model": "coinage:block/display/shelf_cherry"},
+    {"predicate": {"custom_model_data": 13}, "model": "coinage:block/display/hook_spruce"},
+    {"predicate": {"custom_model_data": 14}, "model": "coinage:block/display/hook_oak"},
+    {"predicate": {"custom_model_data": 15}, "model": "coinage:block/display/hook_dark_oak"},
+    {"predicate": {"custom_model_data": 16}, "model": "coinage:block/display/hook_cherry"},
+    {"predicate": {"custom_model_data": 17}, "model": "coinage:block/display/pedestal_spruce"},
+    {"predicate": {"custom_model_data": 18}, "model": "coinage:block/display/pedestal_oak"},
+    {"predicate": {"custom_model_data": 19}, "model": "coinage:block/display/pedestal_dark_oak"},
+    {"predicate": {"custom_model_data": 20}, "model": "coinage:block/display/pedestal_cherry"},
+    {"predicate": {"custom_model_data": 21}, "model": "coinage:block/display/blanket_white"},
+    {"predicate": {"custom_model_data": 22}, "model": "coinage:block/display/blanket_orange"},
+    {"predicate": {"custom_model_data": 23}, "model": "coinage:block/display/blanket_magenta"},
+    {"predicate": {"custom_model_data": 24}, "model": "coinage:block/display/blanket_light_blue"},
+    {"predicate": {"custom_model_data": 25}, "model": "coinage:block/display/blanket_yellow"},
+    {"predicate": {"custom_model_data": 26}, "model": "coinage:block/display/blanket_lime"},
+    {"predicate": {"custom_model_data": 27}, "model": "coinage:block/display/blanket_pink"},
+    {"predicate": {"custom_model_data": 28}, "model": "coinage:block/display/blanket_gray"},
+    {"predicate": {"custom_model_data": 29}, "model": "coinage:block/display/blanket_light_gray"},
+    {"predicate": {"custom_model_data": 30}, "model": "coinage:block/display/blanket_cyan"},
+    {"predicate": {"custom_model_data": 31}, "model": "coinage:block/display/blanket_purple"},
+    {"predicate": {"custom_model_data": 32}, "model": "coinage:block/display/blanket_blue"},
+    {"predicate": {"custom_model_data": 33}, "model": "coinage:block/display/blanket_brown"},
+    {"predicate": {"custom_model_data": 34}, "model": "coinage:block/display/blanket_green"},
+    {"predicate": {"custom_model_data": 35}, "model": "coinage:block/display/blanket_red"},
+    {"predicate": {"custom_model_data": 36}, "model": "coinage:block/display/blanket_black"},
+    {"predicate": {"custom_model_data": 37}, "model": "coinage:block/display/sill_calcite"},
+    {"predicate": {"custom_model_data": 38}, "model": "coinage:block/display/sill_andesite"},
+    {"predicate": {"custom_model_data": 39}, "model": "coinage:block/display/crate_birch"},
+    {"predicate": {"custom_model_data": 40}, "model": "coinage:block/display/crate_acacia"},
+    {"predicate": {"custom_model_data": 41}, "model": "coinage:block/display/crate_jungle"},
+    {"predicate": {"custom_model_data": 42}, "model": "coinage:block/display/crate_mangrove"},
+    {"predicate": {"custom_model_data": 43}, "model": "coinage:block/display/crate_bamboo"},
+    {"predicate": {"custom_model_data": 44}, "model": "coinage:block/display/crate_crimson"},
+    {"predicate": {"custom_model_data": 45}, "model": "coinage:block/display/crate_warped"},
+    {"predicate": {"custom_model_data": 46}, "model": "coinage:block/display/case_birch"},
+    {"predicate": {"custom_model_data": 47}, "model": "coinage:block/display/case_acacia"},
+    {"predicate": {"custom_model_data": 48}, "model": "coinage:block/display/case_jungle"},
+    {"predicate": {"custom_model_data": 49}, "model": "coinage:block/display/case_mangrove"},
+    {"predicate": {"custom_model_data": 50}, "model": "coinage:block/display/case_bamboo"},
+    {"predicate": {"custom_model_data": 51}, "model": "coinage:block/display/case_crimson"},
+    {"predicate": {"custom_model_data": 52}, "model": "coinage:block/display/case_warped"},
+    {"predicate": {"custom_model_data": 53}, "model": "coinage:block/display/shelf_birch"},
+    {"predicate": {"custom_model_data": 54}, "model": "coinage:block/display/shelf_acacia"},
+    {"predicate": {"custom_model_data": 55}, "model": "coinage:block/display/shelf_jungle"},
+    {"predicate": {"custom_model_data": 56}, "model": "coinage:block/display/shelf_mangrove"},
+    {"predicate": {"custom_model_data": 57}, "model": "coinage:block/display/shelf_bamboo"},
+    {"predicate": {"custom_model_data": 58}, "model": "coinage:block/display/shelf_crimson"},
+    {"predicate": {"custom_model_data": 59}, "model": "coinage:block/display/shelf_warped"},
+    {"predicate": {"custom_model_data": 60}, "model": "coinage:block/display/hook_birch"},
+    {"predicate": {"custom_model_data": 61}, "model": "coinage:block/display/hook_acacia"},
+    {"predicate": {"custom_model_data": 62}, "model": "coinage:block/display/hook_jungle"},
+    {"predicate": {"custom_model_data": 63}, "model": "coinage:block/display/hook_mangrove"},
+    {"predicate": {"custom_model_data": 64}, "model": "coinage:block/display/hook_bamboo"},
+    {"predicate": {"custom_model_data": 65}, "model": "coinage:block/display/hook_crimson"},
+    {"predicate": {"custom_model_data": 66}, "model": "coinage:block/display/hook_warped"},
+    {"predicate": {"custom_model_data": 67}, "model": "coinage:block/display/pedestal_birch"},
+    {"predicate": {"custom_model_data": 68}, "model": "coinage:block/display/pedestal_acacia"},
+    {"predicate": {"custom_model_data": 69}, "model": "coinage:block/display/pedestal_jungle"},
+    {"predicate": {"custom_model_data": 70}, "model": "coinage:block/display/pedestal_mangrove"},
+    {"predicate": {"custom_model_data": 71}, "model": "coinage:block/display/pedestal_bamboo"},
+    {"predicate": {"custom_model_data": 72}, "model": "coinage:block/display/pedestal_crimson"},
+    {"predicate": {"custom_model_data": 73}, "model": "coinage:block/display/pedestal_warped"}
   ]
 }

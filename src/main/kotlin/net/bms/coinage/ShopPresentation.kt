@@ -32,7 +32,7 @@ internal data class ShopPresentation(
 
     fun change(action: ShopAction, offer: Int) = when (action) {
         ShopAction.DESIGN -> copy(style = design.next().first)
-        ShopAction.FINISH -> copy(style = design.first + (style - design.first + 1) % design.finishes)
+        ShopAction.FINISH -> copy(style = design.nextFinish(style))
         ShopAction.POSITION -> copy(position = (position + 1) % 3)
         ShopAction.ROTATE -> copy(turns = (turns + 1) % 8)
         ShopAction.MOTION -> copy(mode = DisplayMode.entries[(mode.ordinal + 1) % DisplayMode.entries.size])

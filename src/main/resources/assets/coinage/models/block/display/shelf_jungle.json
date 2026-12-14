@@ -1,0 +1,7 @@
+{
+  "parent": "coinage:block/display/shelf",
+  "textures": {
+    "all": "coinage:block/display/shelf/shelf_jungle",
+    "particle": "minecraft:block/jungle_planks"
+  }
+}

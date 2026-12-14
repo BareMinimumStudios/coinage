@@ -6,7 +6,9 @@ import net.bms.coinage.client.PurseClient
 import net.bms.coinage.client.ShopClient
 import net.fabricmc.loader.api.FabricLoader
 import net.bms.coinage.client.ShopDisplayRenderer
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry
+import net.minecraft.client.renderer.RenderType
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
@@ -19,6 +21,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens
 
 object CoinageFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
+        CoinageBlocks.shops.values.forEach { BlockRenderLayerMap.INSTANCE.putBlock(it, RenderType.cutout()) }
         BlockEntityRendererRegistry.register(CoinageBlocks.shopType, ::ShopDisplayRenderer)
         PurseClient.initialize(); PurseAmountClient.initialize()
         ShopClient.initialize(FabricLoader.getInstance().isModLoaded("emi"))

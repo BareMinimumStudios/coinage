@@ -10,7 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Restyle an existing shop as a crate, case, shelf, hanging hooks, blanket or enchanted pedestal. Choose from four woods or 16 blanket colors.
+- Restyle a shop with a crate, angled case, two-tier shelf, hanging hooks, blanket, enchanted pedestal or window sill. Choose from 11 woods, 16 blanket colors and two sill finishes. Models, textures and interface artwork adapted from Spud’s Shops by Spudacious5705 under MIT.
 - See quantities and base prices when looking at a shop. The optional preview has its own client setting.
 - Offer daily wages and commissions from shop funds. Signed copies record the terms and trade receipts show staff pay.
 - Display up to three items together. Drag the preview to turn the counter, position a pinned item, hide unavailable goods, or set items to rotate or float.

@@ -1,0 +1,7 @@
+{
+  "parent": "coinage:block/display/case",
+  "textures": {
+    "wood": "minecraft:block/acacia_planks",
+    "4": "coinage:block/display/angled_shop/acacia_angled"
+  }
+}

@@ -1,6 +1,7 @@
 {
   "parent": "coinage:block/display/case",
   "textures": {
+    "4": "coinage:block/display/angled_shop/cherry_angled",
     "wood": "minecraft:block/cherry_planks"
   }
 }

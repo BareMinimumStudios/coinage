@@ -70,7 +70,7 @@ Regular shops **sell items** to players. Pawn shops **buy items** with coins the
 
 Look at a shop to see quantities and base prices. Open it to check the current price. For instance, a stack marked **4 × Apple** beside two silver coins costs two silver for all four apples. Turn off **Show shop prices** in client settings to hide the preview.
 
-Use **Manage → Display → Style** to change the stand and finish. **Staff** lets you offer a role, daily pay and a share of each trade. See [Running a shop](docs/shop-management.md) for examples.
+Use **Manage → Display → Style** to choose a counter, crate, angled case, shelf, hooks, pedestal, blanket or window sill. The finish button cycles through woods, fabrics or stone. **Staff** lets you offer a role, daily pay and a share of each trade. See [Running a shop](docs/shop-management.md) for examples.
 
 Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. In a pawn shop, **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Trades** shows the shop’s last nine completed orders with item counts and coin totals.
 

@@ -1,6 +1,7 @@
 {
   "parent": "coinage:block/display/shelf",
   "textures": {
-    "wood": "minecraft:block/cherry_planks"
+    "all": "coinage:block/display/shelf/shelf_cherry",
+    "particle": "minecraft:block/cherry_planks"
   }
 }
