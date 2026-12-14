@@ -2,6 +2,7 @@ package net.bms.coinage.client
 
 import com.mojang.math.Axis
 import java.util.UUID
+import net.bms.coinage.ShopEntity
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
@@ -39,19 +40,26 @@ internal fun DeskCanvas.face(name: String, x: Int, y: Int, size: Int) {
     PlayerFaceRenderer.draw(this, info?.skin ?: DefaultPlayerSkin.get(UUID.nameUUIDFromBytes(name.toByteArray())), x, y, size)
 }
 
-internal fun DeskCanvas.counterModel(stack: ItemStack, x: Int, y: Int, angle: Float) {
+private val previewRenderer by lazy { ShopDisplayRenderer(null) }
+
+internal fun DeskCanvas.counterModel(shop: ShopEntity, stack: ItemStack, x: Int, y: Int, angle: Float) {
     val client = Minecraft.getInstance()
     val matrix = pose()
     flush()
     matrix.pushPose()
-    matrix.translate(x.toFloat(), y.toFloat(), 150f)
-    matrix.scale(44f, -44f, 44f)
-    matrix.mulPose(Axis.XP.rotationDegrees(22f))
-    matrix.mulPose(Axis.YP.rotationDegrees(angle))
-    client.itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, 15728880, OverlayTexture.NO_OVERLAY,
-        matrix, bufferSource(), client.level, 0)
-    flush()
-    matrix.popPose()
+    try {
+        matrix.translate(x.toFloat(), y.toFloat(), 150f)
+        matrix.scale(42f, -42f, 42f)
+        matrix.mulPose(Axis.XP.rotationDegrees(22f))
+        matrix.mulPose(Axis.YP.rotationDegrees(angle + 180f))
+        client.itemRenderer.renderStatic(stack, ItemDisplayContext.NONE, 15728880, OverlayTexture.NO_OVERLAY,
+            matrix, bufferSource(), client.level, 0)
+        matrix.translate(-.5, -.5, -.5)
+        previewRenderer.preview(shop, matrix, bufferSource())
+        flush()
+    } finally {
+        matrix.popPose()
+    }
 }
 
 internal fun ItemStack.previewStyle(style: Int) {

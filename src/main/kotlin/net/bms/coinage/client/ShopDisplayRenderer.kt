@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.phys.AABB
 import org.joml.Vector3f
 
-internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<ShopEntity> {
-    private val items = context.itemRenderer
+internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?) : BlockEntityRenderer<ShopEntity> {
+    private val items = context?.itemRenderer ?: Minecraft.getInstance().itemRenderer
     private val counter = Countertop()
     private val showcaseExtents = WeakHashMap<BakedModel, AABB>()
     private val extents = WeakHashMap<BakedModel, AABB>()
@@ -54,12 +54,14 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             high.x.toDouble(), high.y.toDouble(), high.z.toDouble()))
     }
 
-    override fun render(shop: ShopEntity, partialTick: Float, pose: PoseStack, buffers: MultiBufferSource, light: Int, overlay: Int) {
+    fun preview(shop: ShopEntity, pose: PoseStack, buffers: MultiBufferSource) {
+        counter.update(shop, 0f)
+        counter.facing = 180f
+        drawProducts(shop, pose, buffers, 15728880)
+    }
+
+    private fun drawProducts(shop: ShopEntity, pose: PoseStack, buffers: MultiBufferSource, brightness: Int) {
         val level = shop.level ?: return
-        val camera = Minecraft.getInstance().gameRenderer.mainCamera.position
-        counter.update(shop, partialTick, camera.distanceToSqr(shop.blockPos.center))
-        if (counter.count == 0) return
-        val brightness = LevelRenderer.getLightColor(level, shop.blockPos.above())
         for (index in 0 until counter.count) {
             val stack = shop.displayItem(index)
             val model = items.getModel(stack, level, null, index)
@@ -85,6 +87,15 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             items.renderStatic(stack, ItemDisplayContext.GROUND, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
             pose.popPose()
         }
+    }
+
+    override fun render(shop: ShopEntity, partialTick: Float, pose: PoseStack, buffers: MultiBufferSource, light: Int, overlay: Int) {
+        val level = shop.level ?: return
+        val camera = Minecraft.getInstance().gameRenderer.mainCamera.position
+        counter.update(shop, partialTick, camera.distanceToSqr(shop.blockPos.center))
+        if (counter.count == 0) return
+        val brightness = LevelRenderer.getLightColor(level, shop.blockPos.above())
+        drawProducts(shop, pose, buffers, brightness)
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font
         val width = font.width(sign)

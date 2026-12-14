@@ -17,8 +17,8 @@ import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.phys.Vec3
 
-internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context) : BlockEntityRenderer<ShopEntity, ShopDisplayRenderer.State> {
-    private val models = context.itemModelResolver()
+internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?) : BlockEntityRenderer<ShopEntity, ShopDisplayRenderer.State> {
+    private val models = context?.itemModelResolver() ?: Minecraft.getInstance().itemModelResolver
 
     class State : BlockEntityRenderState() {
         val counter = Countertop()
@@ -40,6 +40,11 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             models.updateForTopItem(state.payment, state.counter.payment, ItemDisplayContext.GUI, level, null, 0)
         }
         if (level != null && state.counter.count > 0) state.lightCoords = LightCoordsUtil.getLightCoords(level, shop.blockPos.above())
+        extractProducts(shop, state)
+    }
+
+    fun extractProducts(shop: ShopEntity, state: State) {
+        val level = shop.level
         for (index in 0 until state.counter.count) {
             val stack = shop.displayItem(index)
             models.updateForTopItem(state.items[index], stack, ItemDisplayContext.GROUND, level, null, index)
@@ -57,7 +62,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         }
     }
 
-    override fun submit(state: State, pose: PoseStack, nodes: SubmitNodeCollector, camera: CameraRenderState) {
+    fun submitProducts(state: State, pose: PoseStack, nodes: SubmitNodeCollector) {
         val counter = state.counter
         for (index in 0 until counter.count) {
             val tilt = state.angles[index]
@@ -79,6 +84,11 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
             pose.popPose()
         }
+    }
+
+    override fun submit(state: State, pose: PoseStack, nodes: SubmitNodeCollector, camera: CameraRenderState) {
+        val counter = state.counter
+        submitProducts(state, pose, nodes)
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font
         val width = font.width(sign)

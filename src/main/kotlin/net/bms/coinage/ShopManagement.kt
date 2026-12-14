@@ -1,5 +1,6 @@
 package net.bms.coinage
 
+import java.util.UUID
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
@@ -14,10 +15,18 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
     private var role = ShopRole.CLERK
     private var pay = PayTerms()
     private val staff get() = shop.staff
-    private val people by lazy {
+    private var people = emptyList<Pair<UUID, String>>()
+
+    private fun refreshPeople() {
+        val selected = people.getOrNull(candidate)?.first
         val applicant = shop.applications.read(viewer.mainHandItem)
-        (listOfNotNull(applicant) + staff.roster().toList()).distinctBy { it.first }
+        people = (listOfNotNull(applicant) + staff.roster().toList()).distinctBy { it.first }
             .filter { it.first != viewer.uuid && it.first != shop.owner }
+        candidate = people.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+        if (people.getOrNull(candidate)?.first != selected) {
+            role = ShopRole.CLERK
+            pay = PayTerms()
+        }
     }
 
     fun canStock(player: Player) = local && (shop.canManage(player) || staff.role(player.uuid) != null)
@@ -27,6 +36,7 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
 
     fun panel(stockView: Boolean): ShopPanel {
         val owner = local && shop.canManage(viewer)
+        if (owner && stockView) refreshPeople()
         val person = if (owner && stockView) people.getOrNull(candidate) else null
         val job = person?.let { staff[it.first] }
         val own = if (local) staff[viewer.uuid] else null

@@ -235,7 +235,6 @@ internal class ShopDesk(
         return true
     }
 
-    val layout = Countertop()
     private var cachedStyle = -1
     private var block = ItemStack.EMPTY
 

@@ -329,8 +329,10 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             desk.contract(graphics, font, left, top)
             return
         }
-        frame(graphics, left, top, imageWidth, imageHeight, finish)
-        ShopTheme.shopRails(graphics, left, top, imageWidth, imageHeight, finish)
+        // Keep the hotbar coordinates fixed and trim only the bottom rail on short EMI screens.
+        val frameHeight = if (ShopClient.reserveSearchBar) (height - top - 22).coerceIn(218, imageHeight) else imageHeight
+        frame(graphics, left, top, imageWidth, frameHeight, finish)
+        ShopTheme.shopRails(graphics, left, top, imageWidth, frameHeight, finish, compact = frameHeight < imageHeight)
         for (index in 9 until menu.slots.size) {
             val slot = menu.slots[index]
             if (!showSlot(slot.y)) continue

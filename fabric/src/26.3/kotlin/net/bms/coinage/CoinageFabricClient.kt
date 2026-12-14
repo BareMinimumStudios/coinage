@@ -4,6 +4,7 @@ import net.bms.coinage.client.PurseAmountClient
 import net.bms.coinage.client.PursePopupClient
 import net.bms.coinage.client.PurseClient
 import net.bms.coinage.client.ShopClient
+import net.fabricmc.loader.api.FabricLoader
 import net.bms.coinage.client.ShopDisplayRenderer
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
 import net.fabricmc.api.ClientModInitializer
@@ -22,7 +23,7 @@ object CoinageFabricClient : ClientModInitializer {
     override fun onInitializeClient() {
         BlockEntityRenderers.register(CoinageBlocks.shopType, ::ShopDisplayRenderer)
         PurseClient.initialize(); PurseAmountClient.initialize()
-        ShopClient.initialize()
+        ShopClient.initialize(FabricLoader.getInstance().isModLoaded("emi"))
         PursePopupClient.selectionAvailable = { ClientPlayNetworking.canSend(PurseWithdrawPayloads.SELECTED) }
         PursePopupClient.selected = { ClientPlayNetworking.send(it) }
         PursePopupClient.quickAvailable = { ClientPlayNetworking.canSend(PurseWithdrawPayloads.QUICK) }

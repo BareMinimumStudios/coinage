@@ -11,8 +11,12 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.LevelAccessor
+import net.minecraft.world.level.material.Fluid
+import net.minecraft.world.level.material.FluidState
 import net.minecraft.world.level.block.BaseEntityBlock
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.LiquidBlockContainer
 import net.minecraft.world.level.block.Mirror
 import net.minecraft.world.level.block.RenderShape
 import net.minecraft.world.level.block.Rotation
@@ -26,7 +30,12 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 
 class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
-    BaseEntityBlock(BlockBehaviour.Properties.of().strength(3f, 6f).noOcclusion()) {
+    BaseEntityBlock(BlockBehaviour.Properties.of().strength(3f, 6f).noOcclusion()), LiquidBlockContainer {
+    // Thin designs do not block motion. Explicitly reject flowing fluids before they can drop the shop.
+    override fun canPlaceLiquid(player: Player?, level: BlockGetter, pos: BlockPos, state: BlockState, fluid: Fluid) = false
+
+    override fun placeLiquid(level: LevelAccessor, pos: BlockPos, state: BlockState, fluid: FluidState) = false
+
     init {
         registerDefaultState(stateDefinition.any().setValue(STYLE, 0).setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH))
     }

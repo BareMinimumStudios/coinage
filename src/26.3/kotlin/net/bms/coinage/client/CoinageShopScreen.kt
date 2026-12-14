@@ -87,6 +87,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun init() {
         super.init()
+        if (ShopClient.reserveSearchBar) topPos = minOf(topPos, (height - imageHeight - 22).coerceAtLeast(0))
         one = button("gui.coinage.order_one_short", 8, 52, 52, 13) { click(38) }
         stack = button("gui.coinage.order_stack_short", 62, 52, 52, 13) { click(39) }
         maximum = button("gui.coinage.order_max_short", 116, 52, 52, 13) { click(40) }
@@ -328,8 +329,10 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             desk.contract(graphics, font, left, top)
             return
         }
-        frame(graphics, left, top, imageWidth, imageHeight, finish)
-        ShopTheme.shopRails(graphics, left, top, imageWidth, imageHeight, finish)
+        // Keep the hotbar coordinates fixed and trim only the bottom rail on short EMI screens.
+        val frameHeight = if (ShopClient.reserveSearchBar) (height - top - 22).coerceIn(218, imageHeight) else imageHeight
+        frame(graphics, left, top, imageWidth, frameHeight, finish)
+        ShopTheme.shopRails(graphics, left, top, imageWidth, frameHeight, finish, compact = frameHeight < imageHeight)
         for (index in 9 until menu.slots.size) {
             val slot = menu.slots[index]
             if (!showSlot(slot.y)) continue

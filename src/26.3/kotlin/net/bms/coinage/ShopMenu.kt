@@ -23,6 +23,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     private val management = ShopManagement(shop, viewer, remoteName == null)
 
     fun canEdit(player: Player) = remoteName == null && shop.canEdit(player)
+    private var manager = false
     private var shownPage = -1
     private var shownRevision = -1L
     private var shownOffers = emptyList<ShopOffer>()
@@ -37,6 +38,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             val y = 18 + slot / 9 * 18
             if (slot in 9..35) {
                 addSlot(object : Slot(shop.stock, slot - 9, x, y) {
+                    override fun getItem(): ItemStack = if (stockView) super.getItem() else ItemStack.EMPTY
                     override fun mayPlace(stack: ItemStack): Boolean = stockView && management.canStock(playerInventory.player)
                     override fun mayPickup(player: Player): Boolean = stockView && management.canTake(player)
                 })
@@ -55,7 +57,12 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     }
 
     private fun updateDisplay() {
-        if (stockView && !management.canStock(viewer)) stockView = false
+        val authorized = canManage(viewer)
+        if (manager != authorized || stockView && !management.canStock(viewer)) {
+            manager = authorized
+            if (!management.canStock(viewer)) stockView = false
+            shownRevision = -1
+        }
         page = page.coerceIn(0, shop.pageCount - 1)
         val player = viewer as? ServerPlayer
         val market = player?.let(shop::market)
@@ -141,11 +148,13 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
 
     fun canManage(player: Player): Boolean = remoteName == null && shop.canManage(player)
 
-    override fun stillValid(player: Player): Boolean = if (remoteName != null) {
-        player is ServerPlayer && player.isAlive && !player.isSpectator && RemoteShops.resolve(player, remoteName) === shop
-    } else
-        shop.level?.getBlockEntity(shop.blockPos) === shop &&
+    override fun stillValid(player: Player): Boolean {
+        if (player !== viewer || !player.isAlive || player.isSpectator || shop.isRemoved) return false
+        if (remoteName != null) return player is ServerPlayer && RemoteShops.resolve(player, remoteName) === shop
+        val level = player.level()
+        return level === shop.level && level.getBlockEntity(shop.blockPos) === shop &&
             player.distanceToSqr(shop.blockPos.x + .5, shop.blockPos.y + .5, shop.blockPos.z + .5) <= 64
+    }
 
     override fun clickMenuButton(player: Player, id: Int): Boolean {
         if (stockView || !stillValid(player) || !carried.isEmpty || id !in 0 until shop.pageCount) return false
@@ -207,11 +216,12 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
             broadcastChanges()
             return
         }
+        if (slot in 9..35 && (!stockView || !management.canStock(player))) return
         super.clicked(slot, button, type, player)
     }
 
     override fun quickMoveStack(player: Player, index: Int): ItemStack {
-        if (index !in slots.indices || !stockView || !management.canStock(player)) return ItemStack.EMPTY
+        if (!stillValid(player) || index !in slots.indices || !stockView || !management.canStock(player)) return ItemStack.EMPTY
         if (index < 9 || index in 36..53 || (index < 36 && !management.canTake(player))) return ItemStack.EMPTY
         val slot = slots[index]
         if (!slot.hasItem()) return ItemStack.EMPTY

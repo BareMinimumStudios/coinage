@@ -27,7 +27,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Fit oversized merchandise to the available display space and keep the current management tab when the screen resizes.
 - Fixed the Creative purse shortcut interfering with search and opening against the wrong inventory.
-- Fixed dragging the offer scrollbar and display preview on 26.3. Leave room for EMI search on short 1.21.1 screens.
+- Fixed dragging the offer scrollbar and display preview on 26.3. Leave room for EMI search on short screens on both Minecraft versions.
+- Rotate the merchandise with the shop in the preview, including crate piles, case inserts and both shelf levels.
+- Prevent flowing water from washing away thin shop displays on 1.21.1.
+- Refresh the staff list while management is open and hide stock slots outside management.
 - Fixed a disconnect when NeoForge 26.3 syncs the piggy bank coloring recipe on world join (#2).
 
 ## [0.1.3] - 2026-12-04

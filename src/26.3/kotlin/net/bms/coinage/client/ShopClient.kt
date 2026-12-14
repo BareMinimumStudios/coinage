@@ -10,7 +10,11 @@ internal object ShopClient {
     var available: () -> Boolean = { false }
     private var requestId = 0
 
-    fun initialize() {
+    var reserveSearchBar = false
+        private set
+
+    fun initialize(emiLoaded: Boolean) {
+        reserveSearchBar = emiLoaded
         ShopEditPayloads.receive = { reply ->
             (Minecraft.getInstance().gui.screen() as? ShopEditScreen)?.receive(reply)
         }

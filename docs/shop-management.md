@@ -88,6 +88,12 @@ To move a pinned item, click the block icon. Cycle through the positions and cli
 
 **Available only** hides offers without enough stock for one trade. The offer stays in the list so you can still edit it.
 
+Click the finish name to cycle through 11 woods on crates, cases, shelves, hooks and pedestals. Blankets have 16 colors and window sills have two finishes. The original counter has a fixed finish. Drag in the preview to inspect the shop from another angle. This only changes your view.
+
+![Oak crate with the displayed items piled inside](screenshots/28-crate-preview.png)
+
+![Orange blanket in the display editor](screenshots/29-blanket-preview.png)
+
 ![Block icon beside Offers and live counter preview](screenshots/25-display-style.png)
 
 ![Rotate a pinned item with the circular arrow](screenshots/26-rotate.png)

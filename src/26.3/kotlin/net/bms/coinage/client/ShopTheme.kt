@@ -54,12 +54,13 @@ internal object ShopTheme {
         return left
     }
 
-    fun shopRails(graphics: GuiGraphicsExtractor, left: Int, top: Int, width: Int, height: Int, finish: Finish) {
+    fun shopRails(graphics: GuiGraphicsExtractor, left: Int, top: Int, width: Int, height: Int, finish: Finish, compact: Boolean = false) {
         val right = left + width
         val bottom = top + height
         bevel(graphics, left + 2, top + 4, left + 6, bottom - 4, finish.rail, finish.grain, WOOD_DARK)
         bevel(graphics, right - 6, top + 4, right - 2, bottom - 4, finish.rail, finish.grain, WOOD_DARK)
-        bevel(graphics, left + 2, bottom - 7, right - 2, bottom - 2, finish.rail, finish.grain, WOOD_DARK)
+        val railTop = if (compact) top + 214 else bottom - 7
+        bevel(graphics, left + 2, railTop, right - 2, bottom - 2, finish.rail, finish.grain, WOOD_DARK)
         for (x in listOf(left + 3, right - 6)) {
             bevel(graphics, x - 1, top + 3, x + 3, top + 7, BRASS, GOLD_EDGE, WOOD_DARK)
             graphics.fill(x, top + 4, x + 2, top + 5, finish.header)

@@ -1,8 +1,5 @@
 package net.bms.coinage.client
 
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.roundToInt
 import net.bms.coinage.ShopRole
 import net.bms.coinage.description
 import net.bms.coinage.client.ShopTheme.BRASS
@@ -82,18 +79,8 @@ internal fun ShopDesk.draw(
         }
         display -> {
             bevel(graphics, left + 8, top + 21, left + 89, top + 99, finish.tray, SLOT_SHADE, finish.grain)
-            val shop = counter()
-            if (shop != null) {
-                layout.update(shop, 0f)
-                graphics.counterModel(shopItem(shop), left + 48, top + 65, angle)
-                val yaw = Math.toRadians(angle.toDouble())
-                for (index in 0 until layout.count) {
-                    val offset = layout.offset(index)
-                    val spread = if (cos(yaw) < 0) -1 else 1
-                    val x = left + 48 + (offset * 43 * spread).roundToInt()
-                    val y = top + 52 + (12 - layout.surface(index)) * 2 - (layout.lift * 40 + offset * 14 * sin(yaw)).roundToInt()
-                    graphics.model(shop.displayItem(index), x, y, if (layout.count == 3) .74f else .94f)
-                }
+            counter()?.let { shop ->
+                graphics.counterModel(shop, shopItem(shop), left + 48, top + 55, angle)
             }
             center(label("drag").string, 48, 88, 76, MUTED)
             if (panel.presentation.design.single) {
