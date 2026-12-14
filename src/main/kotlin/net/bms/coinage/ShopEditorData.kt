@@ -59,6 +59,8 @@ internal object ShopEditorData {
 
     fun markPayment(stack: ItemStack, payment: ItemStack) {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data(stack).apply {
+            if (payment.item is MoneyBagItem) putLong("payment_bag_value", MoneyBagItem.value(payment))
+            else remove("payment_bag_value")
             putInt("payment_icon", BuiltInRegistries.ITEM.getId(payment.item))
             putString("item_payment", payment.hoverName.string.take(96))
         }))
@@ -66,7 +68,12 @@ internal object ShopEditorData {
 
     fun paymentIcon(stack: ItemStack): ItemStack {
         val id = data(stack).getInt("payment_icon")
-        return BuiltInRegistries.ITEM.byId(id)?.let { ItemStack(it) } ?: ItemStack.EMPTY
+        val item = BuiltInRegistries.ITEM.byId(id) ?: return ItemStack.EMPTY
+        if (item is MoneyBagItem) {
+            val value = data(stack).getLong("payment_bag_value")
+            if (value > 0) return MoneyBagItem.create(value)
+        }
+        return ItemStack(item)
     }
 
     fun paymentName(stack: ItemStack) = data(stack).getString("item_payment").takeIf { it.isNotBlank() }

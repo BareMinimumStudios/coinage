@@ -51,6 +51,7 @@
   "gui.coinage.order_choose_quantity": "Pick an amount",
   "gui.coinage.order_short_total": "%s bronze",
   "gui.coinage.order_item_count": "%s items",
+  "gui.coinage.each_bag": "In each pouch",
   "gui.coinage.order_summary": "%s items · %s",
   "gui.coinage.recent_earlier": ">",
   "gui.coinage.recent_later": "<",

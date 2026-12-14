@@ -129,8 +129,8 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         }
         button.showIconName = true
         button.icon = item
-        button.setTooltip(Tooltip.create(Component.translatable(if (payment)
-            "gui.coinage.choose_payment" else "gui.coinage.choose_product")))
+        button.setTooltip(Tooltip.create(paymentHint(Component.translatable(if (payment)
+            "gui.coinage.choose_payment" else "gui.coinage.choose_product"), item)))
         addRenderableWidget(button)
     }
 
@@ -145,7 +145,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             }
             button.active = !stack.isEmpty
             button.icon = stack
-            if (!stack.isEmpty) button.setTooltip(Tooltip.create(stack.hoverName))
+            if (!stack.isEmpty) button.setTooltip(Tooltip.create(paymentHint(stack.hoverName, stack)))
             addRenderableWidget(button)
         }
         if (payment) {

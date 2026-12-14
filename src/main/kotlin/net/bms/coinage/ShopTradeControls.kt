@@ -132,7 +132,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             listOf(
                 Component.translatable("gui.coinage.order_quantity", units, offer.stack.hoverName).withStyle(ChatFormatting.AQUA),
                 (if (offer.barter) offer.amount(total) else Component.translatable("gui.coinage.order_total", total)).copy().withStyle(ChatFormatting.GOLD)
-            ))
+            ) + pouchRows(offer.payment, total))
         ShopEditorData.markOrderPreview(confirmation, units, total, order.quantitySlot)
         if (offer.barter) ShopEditorData.markPayment(confirmation, offer.payment)
         display.setItem(42, confirmation)
@@ -144,10 +144,18 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     }
 
     companion object {
+        private fun pouchRows(payment: ItemStack, count: Long): List<Component> {
+            if (payment.item !is MoneyBagItem) return emptyList()
+            return buildList {
+                if (count > 1) add(Component.translatable("gui.coinage.each_bag").withStyle(ChatFormatting.GRAY))
+                CurrencyTooltip.appendRows(MoneyBagItem.value(payment), CurrencyValues.current(), ChatFormatting.WHITE) { add(it) }
+            }
+        }
+
         fun barterPreview(item: ItemStack, offer: ShopOffer, pawn: Boolean) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             val key = if (pawn) "gui.coinage.receive_item" else "gui.coinage.payment_item"
-            item.set(DataComponents.LORE, ItemLore(lore + Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD)))
+            item.set(DataComponents.LORE, ItemLore(lore + Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD) + pouchRows(offer.payment, offer.price)))
         }
 
         fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {

@@ -19,6 +19,10 @@ The price covers the entire stack. At the default rates, `200` buys four diamond
 
 ![Editing the number of emeralds a customer pays](screenshots/11-barter.png)
 
+Choose a filled **Money Bag** as the payment item to require a matching physical pouch. Hover over the offer to see the coins inside. Each trade needs its own matching pouch. For example, buying twice requires two pouches with 20 silver and 3 bronze each. Choose **Coins** instead to accept the equivalent value without requiring a bag.
+
+![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.png)
+
 A regular shop sells goods from stock. A pawn shop pays customers for goods. For item payouts, put the payment items in the pawn shop’s stock.
 
 Item trades put what the customer hands over in a separate 27-slot register. Choose **Manage → Stock → Collect** to move those items into your inventory and any stored coins into your purse. Items that don’t fit stay in the register. A full register blocks new trades that need more space.

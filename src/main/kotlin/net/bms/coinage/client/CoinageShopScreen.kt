@@ -16,6 +16,7 @@ import net.bms.coinage.client.ShopTheme.bevel
 import net.bms.coinage.client.ShopTheme.frame
 import net.bms.coinage.ClientPurseState
 import net.bms.coinage.CurrencyTooltip
+import net.bms.coinage.MoneyBagItem
 import net.bms.coinage.ShopEditorData
 import net.bms.coinage.ShopTrade
 import net.minecraft.ChatFormatting
@@ -234,8 +235,12 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         stack.message = quantityLabel("gui.coinage.order_stack_short", selectedSlot == 39)
         maximum.message = quantityLabel("gui.coinage.order_max_short", selectedSlot == 40)
         confirm.active = open && !order.isEmpty
-        confirm.setTooltip(if (!confirm.active) null else Tooltip.create(Component.translatable(
-            "gui.coinage.order_summary", ShopEditorData.previewUnits(order), paymentLabel(order, ShopEditorData.previewTotal(order)))))
+        confirm.setTooltip(if (!confirm.active) null else {
+            val total = ShopEditorData.previewTotal(order)
+            val summary = Component.translatable("gui.coinage.order_summary", ShopEditorData.previewUnits(order), paymentLabel(order, total))
+            Tooltip.create(if (ShopEditorData.paymentName(order) == null) summary
+                else paymentHint(summary, ShopEditorData.paymentIcon(order), total))
+        })
         confirm.message = Component.translatable(if (ShopEditorData.isPawnShop(menu.slots[53].item))
             "gui.coinage.confirm_sale_short" else "gui.coinage.confirm_purchase_short")
         history.visible = canManage && desk.canRead && !ownerView && !ordering
@@ -421,6 +426,13 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
 
     override fun renderTooltip(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         super.renderTooltip(graphics, mouseX, mouseY)
+        if (ordering && menu.carried.isEmpty && mouseX - leftPos in 8..165 && mouseY - topPos in 66..78) {
+            val order = menu.slots[42].item
+            if (ShopEditorData.paymentName(order) != null && ShopEditorData.paymentIcon(order).item is MoneyBagItem) {
+                graphics.renderTooltip(font, order, mouseX, mouseY)
+                return
+            }
+        }
         if (browsing && menu.carried.isEmpty) {
             val offer = offerRows.firstOrNull { row ->
                 row.visible && mouseX in row.x until (row.x + row.width) && mouseY in row.y until (row.y + row.height)
@@ -440,6 +452,7 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
         private var cachedRates = ClientPurseState.rates
         private var cachedCoins: Component = Component.empty()
         private var narrated = ItemStack.EMPTY
+        private var pouch = ItemStack.EMPTY
         val offer get() = menu.slots[index].item
 
         fun refresh() {
@@ -447,6 +460,8 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             visible = browsing && !offer.isEmpty
             if (!visible || narrated === offer) return
             narrated = offer
+            pouch = if (ShopEditorData.paymentName(offer) == null) ItemStack.EMPTY
+                else ShopEditorData.paymentIcon(offer).takeIf { it.item is MoneyBagItem } ?: ItemStack.EMPTY
             message = Component.translatable("gui.coinage.offer_row_narration", offer.hoverName,
                 price(offer), availability(offer))
         }
@@ -484,18 +499,19 @@ internal class CoinageShopScreen(menu: ChestMenu, inventory: Inventory, title: C
             }
             val coins = ShopEditorData.paymentName(stack)?.let { Component.literal("$value × $it") } ?: cachedCoins
             val amount = if (font.width(coins) <= 96) coins else Component.translatable("gui.coinage.offer_price_tooltip")
-            val amountWidth = font.width(amount)
+            val amountWidth = if (pouch.isEmpty) font.width(amount) else 16
             val compact = width - 34 - amountWidth
             val status = availability(stack).string
-            val below = font.width(name) > compact && font.width(status) <= compact - 8
+            val below = pouch.isEmpty && font.width(name) > compact && font.width(status) <= compact - 8
             val nameWidth = if (below) width - 28 else compact
-            val stockWidth = if (below) compact - 8 else width - 36
+            val stockWidth = if (below || !pouch.isEmpty) compact - 8 else width - 36
             graphics.drawString(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 4,
                 if (available == 0) MUTED else INK, false)
             val edge = x + width - 5 - amountWidth
             val priceY = y + if (below) 15 else 4
             graphics.fill(edge - 3, priceY - 1, edge - 2, priceY + 7, finish.grain)
-            graphics.drawString(font, amount, edge, priceY, GOLD, false)
+            if (pouch.isEmpty) graphics.drawString(font, amount, edge, priceY, GOLD, false)
+            else graphics.renderItem(pouch, edge, y + 4)
             stockIcon(graphics, x + 24, y + 16, available)
             graphics.drawString(font, ShopTheme.fit(font, status, stockWidth), x + 32, y + 15,
                 if (available == 0) ERROR else MUTED, false)
