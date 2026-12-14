@@ -25,9 +25,14 @@ Click an item under **Pin (optional)** to keep it on the counter. Click it again
 
 Choose **Style** to switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Every design except the counter accepts one offer. Remove extra offers before switching. Stock and staff stay with the shop.
 
-Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. Both shelf levels show the same product. Try mounting the hooks below a beam and the shelf against a wall.
+Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. Both shelf levels show the same product. Hang a single hook below a beam with room for the item underneath. Its tag reads from both sides. Items on a market blanket bob gently above the fabric.
 
-Crates, glass cases and shelves show the offer’s base price. The pile is decorative. A shelf marked **×4** with two silver coins sells four items for two silver.
+Item payments use the requested item’s icon and count. Their prices stay fixed even when the shared market is enabled. Each single-product display shows the quantity per trade in gold and the base price beside it or below it. The items on display are decorative. A shelf marked **×4** with two silver coins sells four items for two silver.
+
+![Regular counter and merchant crate](screenshots/12-counter-crate.png)
+![Glass display case and two-tier shelf](screenshots/13-case-shelf.png)
+![Hanging hooks and enchanted pedestal](screenshots/14-hooks-pedestal.png)
+![Market blanket and window sill](screenshots/15-blanket-sill.png)
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
 

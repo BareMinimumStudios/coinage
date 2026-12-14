@@ -30,11 +30,14 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
     var rotation = 0f
     var lift = 0.0
 
-    val mat get() = presentation.design == ShopDesign.BLANKET
+    val hook get() = presentation.design == ShopDesign.HOOK
+    private val mat get() = presentation.design == ShopDesign.BLANKET
     val shelf get() = presentation.design == ShopDesign.SHELF
     val crate get() = presentation.design == ShopDesign.CRATE
     val case get() = presentation.design == ShopDesign.CASE
     var quantity: Component? = null
+        private set
+    var payment = ItemStack.EMPTY
         private set
     var sign: Component? = null
         private set
@@ -47,14 +50,17 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         }
         nearby = distanceSquared < 12 * 12
         presentation = shop.presentation
+        payment = ItemStack.EMPTY
         sign = null
         quantity = null
         if (count == 0) return
-        if (nearby && shop.hasSingleProduct && (case || crate || shelf)) {
+        spaceBelow = hook && nearby && shop.level?.isEmptyBlock(shop.blockPos.below()) == true
+        if (nearby && shop.hasSingleProduct && presentation.design.single) {
             val offer = shop.displayOffer(0)
-            val key = Label(if (crate) 0 else offer.stack.count, offer.price, ClientPurseState.rates, shelf)
-            if (crate) quantity = amounts.getOrPut(offer.stack.count) { Component.literal(offer.stack.count.toString()) }
-            sign = if (offer.barter) key.caption(offer.amount()) else labels.getOrPut(key) {
+            val key = Label(if (crate) 0 else offer.stack.count, offer.price, ClientPurseState.rates)
+            if (crate) quantity = amounts.getOrPut(offer.stack.count) { Component.literal("×${offer.stack.count}") }
+            payment = offer.payment
+            sign = if (offer.barter) key.caption(Component.literal("   " + payment.count)) else labels.getOrPut(key) {
                 if (labels.size >= 128) labels.clear()
                 key.caption(CurrencyTooltip.inline(offer.price, ClientPurseState.rates, ChatFormatting.WHITE))
             }
@@ -67,7 +73,52 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         }
         val time = ((shop.level?.gameTime ?: 0L) % 144L) + partialTick
         rotation = if (mode == DisplayMode.TURN) time * 2.5f else 0f
-        lift = if (mode == DisplayMode.FLOAT) .065 + .045 * sin(time * Math.PI / 36) else 0.0
+        lift = if (mat || mode == DisplayMode.FLOAT) .065 + .045 * sin(time * Math.PI / 36) else 0.0
+    }
+
+    // Coordinates are relative to the center of the block, facing the customer.
+    private enum class Board(val y: Double, val z: Double, val width: Float, val scale: Float, val tilt: Float = 0f) {
+        SHELF(8.75 / 16, -.022, .7f, .015f),
+        CRATE(.14, .669, .44f, .018f, -22.5f),
+        CASE(.514375, .454, .44f, .018f, -22.5f),
+        HOOK(11.0 / 16, .036, .56f, .016f),
+        PEDESTAL(5.5 / 16, .332, .61f, .017f),
+        BLANKET(.007, .307, .56f, .016f, -90f),
+        SILL(1.36 / 16, .499, .63f, .014f)
+    }
+
+    fun placeSign(pose: PoseStack, width: Int): Float {
+        val board = when (presentation.design) {
+            ShopDesign.SHELF -> Board.SHELF
+            ShopDesign.CRATE -> Board.CRATE
+            ShopDesign.CASE -> Board.CASE
+            ShopDesign.HOOK -> Board.HOOK
+            ShopDesign.PEDESTAL -> Board.PEDESTAL
+            ShopDesign.BLANKET -> Board.BLANKET
+            ShopDesign.SILL -> Board.SILL
+            ShopDesign.COUNTER -> return 0f
+        }
+        pose.translate(.5, board.y, .5)
+        pose.turnShop(Axis.YP, facing)
+        pose.translate(0.0, 0.0, board.z)
+        if (board.tilt != 0f) pose.turnShop(Axis.XP, board.tilt)
+        return minOf(board.scale, board.width / maxOf(1, width))
+    }
+
+    // The three spaces before the payment count reserve twelve font pixels.
+    fun placePayment(pose: PoseStack, width: Int, digits: Int, bounds: AABB) {
+        val size = (10.0 / maxOf(1.0, bounds.xsize, bounds.ysize, bounds.zsize)).toFloat()
+        pose.translate(width / 2.0 - digits - 6, 0.0, .35)
+        pose.scale(size, -size, size * .04f)
+        val center = bounds.center
+        pose.translate(-center.x, -center.y, -center.z)
+    }
+
+    fun secondSign(pose: PoseStack) {
+        if (hook) {
+            pose.translate(0.0, 0.0, -2 * Board.HOOK.z)
+            pose.turnShop(Axis.YP, 180f)
+        } else pose.translate(0.0, -7.0 / 16, 0.0)
     }
 
     fun yaw(index: Int) = rotation +
@@ -96,7 +147,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         ShopDesign.SHELF -> -.22
         ShopDesign.CRATE -> 0.0
         ShopDesign.CASE -> 0.0
-        ShopDesign.BLANKET -> 0.0
+        ShopDesign.BLANKET -> -.09
         ShopDesign.SILL -> -.08
         else -> if (count == 3 && offset(index) == 0.0) .08 else 0.0
     }
@@ -129,7 +180,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
     }
 
     fun tilt(stack: ItemStack, solid: Boolean): Float = when {
-        mat -> -90f
+        mat -> if (solid) 0f else -30f
         solid || presentation.design == ShopDesign.HOOK -> 0f
         slope != 0f -> -90f
         mode == DisplayMode.FLOAT -> 0f
@@ -145,8 +196,9 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
     // Spud’s Shops stores Y rotation before X rotation in each crate placement.
     private data class Placement(val x: Float, val y: Float, val z: Float, val yaw: Float, val pitch: Float)
     private var nearby = false
+    private var spaceBelow = false
     private val showcase get() = nearby && count == 1 && mode == DisplayMode.STILL &&
-        (crate || case || presentation.design == ShopDesign.SHELF)
+        (crate || case || shelf || presentation.design == ShopDesign.HOOK || presentation.design == ShopDesign.SILL)
 
     fun context(solid: Boolean) = when {
         !showcase -> ItemDisplayContext.GROUND
@@ -186,6 +238,27 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
                 pose.scale(size, size, size)
                 draw()
             }
+            hook -> {
+                pose.translate(0.0, if (solid || !spaceBelow) .25 else .02, 0.0)
+                if (solid) pose.turnShop(Axis.YP, 180f) else pose.turnShop(Axis.ZP, 45f)
+                val size = fit * if (solid) .5f else if (spaceBelow) .7f else .34f
+                pose.scale(size, size, size)
+                draw()
+            }
+            presentation.design == ShopDesign.SILL -> {
+                val size = fit * if (solid) .22f else .31f
+                for (side in -1..1) {
+                    pose.pushPose()
+                    val y = .163 + size * bounds.ysize / 2
+                    pose.translate(side * .27, y, .09 * side * side)
+                    pose.turnShop(Axis.YP, 180f + side * 20f)
+                    pose.scale(size, size, size)
+                    val center = bounds.center
+                    pose.translate(-center.x, -center.y, -center.z)
+                    draw()
+                    pose.popPose()
+                }
+            }
             else -> {
                 // Both shelf levels belong to the same offer.
                 for (row in 0..1) for (side in -1..1 step 2) for (layer in 0 until (if (solid) 1 else 3)) {
@@ -217,7 +290,9 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         val width = when (count) { 3 -> .275; 2 -> .38; else -> .52 }
         val limit = when (presentation.design) {
             ShopDesign.SHELF -> .275
-            ShopDesign.BLANKET -> if (count == 1) .78 else width
+            ShopDesign.BLANKET -> if (count == 1) .53 else width
+            ShopDesign.PEDESTAL -> .42
+            ShopDesign.HOOK -> .28
             ShopDesign.CRATE -> when {
                 count == 1 -> .44
                 count == 2 -> .32
@@ -234,8 +309,9 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         }
         val scale = minOf(if (tilt == -90f) 1.6 else 1.0, limit / maxOf(.01, span), clearance / maxOf(.01, height))
         offsets[index] = when (presentation.design) {
-            ShopDesign.HOOK -> .37 - scale * height / 2 + lift.coerceAtMost(.04)
-            ShopDesign.BLANKET -> .001 + .04 * scale * height / 2
+            ShopDesign.SILL -> .163 + scale * height / 2 + lift
+            ShopDesign.HOOK -> .4 - scale * height / 2 + lift.coerceAtMost(.04)
+            ShopDesign.BLANKET -> lift + scale * height / 2
             ShopDesign.CRATE -> scale * height / 2 + lift
             ShopDesign.CASE -> .001 + scale * height / 2 + lift
             else -> surface(index) / 16.0 + .012 + scale * height / 2 + lift.coerceAtMost(clearance - scale * height)
@@ -245,10 +321,10 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     fun height(index: Int) = offsets[index]
 
-    private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates, val shelf: Boolean) {
+    private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates) {
         fun caption(amount: Component): Component {
-            if (quantity == 0 || quantity == 1 && !shelf) return amount
-            return Component.empty().append(Component.literal("×$quantity  ").withStyle(ChatFormatting.YELLOW)).append(amount)
+            if (quantity == 0) return amount
+            return Component.empty().append(Component.literal("×$quantity ").withStyle(ChatFormatting.YELLOW)).append(amount)
         }
     }
 

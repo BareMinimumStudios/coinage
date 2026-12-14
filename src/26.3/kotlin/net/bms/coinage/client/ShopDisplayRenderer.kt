@@ -22,6 +22,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
 
     class State : BlockEntityRenderState() {
         val counter = Countertop()
+        val payment = ItemStackRenderState()
         val items = Array(3) { ItemStackRenderState() }
         val bounds = Array(3) { Countertop.fallback }
         val scales = FloatArray(3)
@@ -35,6 +36,9 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         super.extractRenderState(shop, state, partialTick, camera, breaking)
         val level = shop.level
         state.counter.update(shop, partialTick, camera.distanceToSqr(Vec3.atCenterOf(shop.blockPos)))
+        if (!state.counter.payment.isEmpty) {
+            models.updateForTopItem(state.payment, state.counter.payment, ItemDisplayContext.GUI, level, null, 0)
+        }
         if (level != null && state.counter.count > 0) state.lightCoords = LightCoordsUtil.getLightCoords(level, shop.blockPos.above())
         for (index in 0 until state.counter.count) {
             val stack = shop.displayItem(index)
@@ -67,7 +71,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             pose.translate(counter.offset(index), 0.0, counter.depth(index))
             if (counter.slope != 0f) pose.turnShop(Axis.XP, counter.slope)
             pose.translate(0.0, counter.height(index), 0.0)
-            pose.scale(scale, if (counter.mat) scale * .04f else scale, scale)
+            pose.scale(scale, scale, scale)
             pose.rotateDegrees(Axis.YP, counter.yaw(index))
             pose.rotateDegrees(Axis.XP, tilt)
             val center = state.bounds[index].center
@@ -78,12 +82,8 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font
         val width = font.width(sign)
-        val size = minOf(if (counter.shelf) .015f else .018f, (if (counter.shelf) .7f else .44f) / maxOf(1, width))
         pose.pushPose()
-        pose.translate(.5, if (counter.shelf) 8.75 / 16 else if (counter.crate) .14 else .514375, .5)
-        pose.rotateDegrees(Axis.YP, counter.facing)
-        pose.translate(0.0, 0.0, if (counter.shelf) -.022 else if (counter.crate) .669 else .454)
-        if (!counter.shelf) pose.rotateDegrees(Axis.XP, -22.5f)
+        val size = counter.placeSign(pose, width)
         counter.quantity?.let { quantity ->
             pose.pushPose()
             pose.translate(0.0, .172, 0.0)
@@ -92,10 +92,17 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
                 Font.DisplayMode.NORMAL, state.lightCoords, 0xFFFFD35C.toInt(), 0, 0)
             pose.popPose()
         }
-        repeat(if (counter.shelf) 2 else 1) { row ->
+        repeat(if (counter.shelf || counter.hook) 2 else 1) { row ->
             pose.pushPose()
-            if (row == 1) pose.translate(0.0, -7.0 / 16, 0.0)
+            if (row == 1) counter.secondSign(pose)
             pose.scale(size, -size, size)
+            if (!counter.payment.isEmpty) {
+                pose.pushPose()
+                val bounds = Countertop.usable(state.payment.modelBoundingBox)
+                counter.placePayment(pose, width, font.width(counter.payment.count.toString()), bounds)
+                state.payment.submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
+                pose.popPose()
+            }
             nodes.submitText(pose, -width / 2f, -4f, sign.visualOrderText, false, Font.DisplayMode.NORMAL,
                 state.lightCoords, -1, 0, 0)
             pose.popPose()

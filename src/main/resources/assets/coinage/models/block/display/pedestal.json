@@ -5,7 +5,8 @@
     "metal": "minecraft:block/gold_block",
     "gem": "minecraft:block/amethyst_block",
     "stone": "minecraft:block/polished_blackstone",
-    "1": "coinage:block/display/cushion/purple"
+    "1": "coinage:block/display/cushion/purple",
+    "label": "minecraft:block/dark_oak_planks"
   },
   "elements": [
     {
@@ -298,38 +299,6 @@
     },
     {
       "from": [
-        6,
-        4,
-        3.5
-      ],
-      "to": [
-        10,
-        7,
-        4
-      ],
-      "faces": {
-        "north": {
-          "texture": "#gem"
-        },
-        "south": {
-          "texture": "#gem"
-        },
-        "east": {
-          "texture": "#gem"
-        },
-        "west": {
-          "texture": "#gem"
-        },
-        "up": {
-          "texture": "#gem"
-        },
-        "down": {
-          "texture": "#gem"
-        }
-      }
-    },
-    {
-      "from": [
         1.5,
         11,
         1.5
@@ -393,6 +362,70 @@
             3.5
           ],
           "texture": "#1"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        3.5,
+        3
+      ],
+      "to": [
+        13.5,
+        7.5,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal"
+        },
+        "south": {
+          "texture": "#metal"
+        },
+        "east": {
+          "texture": "#metal"
+        },
+        "west": {
+          "texture": "#metal"
+        },
+        "up": {
+          "texture": "#metal"
+        },
+        "down": {
+          "texture": "#metal"
+        }
+      }
+    },
+    {
+      "from": [
+        2.75,
+        3.75,
+        2.75
+      ],
+      "to": [
+        13.25,
+        7.25,
+        3.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#label"
+        },
+        "south": {
+          "texture": "#label"
+        },
+        "east": {
+          "texture": "#label"
+        },
+        "west": {
+          "texture": "#label"
+        },
+        "up": {
+          "texture": "#label"
+        },
+        "down": {
+          "texture": "#label"
         }
       }
     }

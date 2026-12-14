@@ -78,10 +78,10 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean, name: String) : BaseE
             Direction.WEST to Block.box(9.0, 0.0, 0.5, 16.0, 14.0, 15.5),
             Direction.EAST to Block.box(0.0, 0.0, 0.5, 7.0, 14.0, 15.5)
         )
-        private val sideHook = Block.box(5.0, 6.0, 0.0, 11.0, 16.0, 16.0)
+        private val sideHook = Block.box(5.0, 0.0, 3.0, 11.0, 16.0, 13.0)
         private val shapes = Array(ShopDesign.LAST + 1) { id ->
             when (val design = ShopDesign.of(id)) {
-                ShopDesign.HOOK -> Block.box(0.0, 6.0, 5.0, 16.0, 16.0, 11.0)
+                ShopDesign.HOOK -> Block.box(3.0, 0.0, 5.0, 13.0, 16.0, 11.0)
                 ShopDesign.CASE -> Block.box(0.0, 0.0, 0.0, 16.0, 18.0, 16.0)
                 ShopDesign.BLANKET -> Block.box(1.0, 0.0, 1.0, 15.0, .125, 15.0)
                 ShopDesign.CRATE -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)

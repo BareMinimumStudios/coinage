@@ -11,15 +11,18 @@ import org.junit.jupiter.api.Test
 
 class ShopManagementTest {
     @Test
-    fun matIconsRestOnTheFabricEvenForLargeModels() {
+    fun blanketHoverClearsTheFabricEvenForLargeModels() {
         val mat = Countertop(ShopPresentation(style = ShopDesign.BLANKET.first))
         val box = AABB(-2.0, -2.0, -.25, 2.0, 2.0, .25)
         for (count in 1..3) {
             mat.count = count
-            val scale = mat.fit(0, box, -90f)
-            assertEquals(.02 / 16, mat.base)
-            assertEquals(.001, mat.height(0) - box.zsize * scale * .04 / 2, .00001)
-            assertTrue(scale * box.xsize <= 1.0 / count)
+            for (lift in listOf(.02, .11)) {
+                mat.lift = lift
+                val scale = mat.fit(0, box, 0f)
+                assertEquals(.02 / 16, mat.base)
+                assertEquals(lift, mat.height(0) - box.ysize * scale / 2, .00001)
+                assertTrue(scale * box.xsize <= 1.0 / count)
+            }
         }
     }
 

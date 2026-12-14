@@ -77,7 +77,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
             pose.translate(counter.offset(index), 0.0, counter.depth(index))
             if (counter.slope != 0f) pose.turnShop(Axis.XP, counter.slope)
             pose.translate(0.0, counter.height(index), 0.0)
-            pose.scale(scale, if (counter.mat) scale * .04f else scale, scale)
+            pose.scale(scale, scale, scale)
             pose.mulPose(Axis.YP.rotationDegrees(counter.yaw(index)))
             pose.mulPose(Axis.XP.rotationDegrees(tilt))
             val center = bounds.center
@@ -88,12 +88,8 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font
         val width = font.width(sign)
-        val size = minOf(if (counter.shelf) .015f else .018f, (if (counter.shelf) .7f else .44f) / maxOf(1, width))
         pose.pushPose()
-        pose.translate(.5, if (counter.shelf) 8.75 / 16 else if (counter.crate) .14 else .514375, .5)
-        pose.mulPose(Axis.YP.rotationDegrees(counter.facing))
-        pose.translate(0.0, 0.0, if (counter.shelf) -.022 else if (counter.crate) .669 else .454)
-        if (!counter.shelf) pose.mulPose(Axis.XP.rotationDegrees(-22.5f))
+        val size = counter.placeSign(pose, width)
         counter.quantity?.let { quantity ->
             pose.pushPose()
             pose.translate(0.0, .172, 0.0)
@@ -102,10 +98,18 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
                 pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, brightness)
             pose.popPose()
         }
-        repeat(if (counter.shelf) 2 else 1) { row ->
+        repeat(if (counter.shelf || counter.hook) 2 else 1) { row ->
             pose.pushPose()
-            if (row == 1) pose.translate(0.0, -7.0 / 16, 0.0)
+            if (row == 1) counter.secondSign(pose)
             pose.scale(size, -size, size)
+            if (!counter.payment.isEmpty) {
+                pose.pushPose()
+                val model = items.getModel(counter.payment, level, null, 0)
+                val bounds = showcaseExtents.getOrPut(model) { measure(model, ItemDisplayContext.GUI) }
+                counter.placePayment(pose, width, font.width(counter.payment.count.toString()), bounds)
+                items.renderStatic(counter.payment, ItemDisplayContext.GUI, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, 0)
+                pose.popPose()
+            }
             font.drawInBatch(sign, -width / 2f, -4f, -1, false, pose.last().pose(), buffers,
                 Font.DisplayMode.NORMAL, 0, brightness)
             pose.popPose()

@@ -5,7 +5,9 @@
     "all": "coinage:block/display/rug/red",
     "edge": "minecraft:block/white_wool",
     "wood": "minecraft:block/red_wool",
-    "particle": "#wood"
+    "particle": "#wood",
+    "label": "minecraft:block/brown_wool",
+    "trim": "minecraft:block/yellow_wool"
   },
   "elements": [
     {
@@ -166,6 +168,40 @@
             0.5
           ],
           "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0.04,
+        2
+      ],
+      "to": [
+        13,
+        0.04,
+        4.25
+      ],
+      "faces": {
+        "up": {
+          "texture": "#trim"
+        }
+      }
+    },
+    {
+      "from": [
+        3.15,
+        0.06,
+        2.15
+      ],
+      "to": [
+        12.85,
+        0.06,
+        4.1
+      ],
+      "faces": {
+        "up": {
+          "texture": "#label"
         }
       }
     }
