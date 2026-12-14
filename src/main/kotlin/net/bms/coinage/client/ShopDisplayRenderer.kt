@@ -102,9 +102,14 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context)
                 pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, brightness)
             pose.popPose()
         }
-        pose.scale(size, -size, size)
-        font.drawInBatch(sign, -width / 2f, -4f, -1, false, pose.last().pose(), buffers,
-            Font.DisplayMode.NORMAL, 0, brightness)
+        repeat(if (counter.shelf) 2 else 1) { row ->
+            pose.pushPose()
+            if (row == 1) pose.translate(0.0, -7.0 / 16, 0.0)
+            pose.scale(size, -size, size)
+            font.drawInBatch(sign, -width / 2f, -4f, -1, false, pose.last().pose(), buffers,
+                Font.DisplayMode.NORMAL, 0, brightness)
+            pose.popPose()
+        }
         pose.popPose()
     }
 }

@@ -1096,7 +1096,7 @@
       }
     },
     {
-      "name": "Price board",
+      "name": "Upper price board",
       "from": [
         2,
         7.5,
@@ -1105,6 +1105,39 @@
       "to": [
         14,
         10,
+        9.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#label"
+        },
+        "south": {
+          "texture": "#label"
+        },
+        "up": {
+          "texture": "#label"
+        },
+        "down": {
+          "texture": "#label"
+        },
+        "west": {
+          "texture": "#label"
+        },
+        "east": {
+          "texture": "#label"
+        }
+      }
+    },
+    {
+      "name": "Lower price board",
+      "from": [
+        2,
+        0.5,
+        8.4
+      ],
+      "to": [
+        14,
+        3,
         9.05
       ],
       "faces": {
