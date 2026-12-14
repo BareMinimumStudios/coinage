@@ -10,7 +10,7 @@ The Coinage logo and banner use Coinage's in-game coin and shop textures with se
 
 ## Spud’s Shops
 
-The shop display models, block textures, cushions and selected management icons in Coinage are adapted from [Spud’s Shops](https://github.com/Milo-Cat/spuds-shops) by Spudacious5705, Fabric and NeoForge 1.21.1. The supplied 1.9.0 JAR includes the original MIT notice reproduced below. Coinage also adapts the original crate placement logic and case geometry, including artwork credited to Janko1902 in the source model. Changes include display placement, materials and interface integration. These assets retain the MIT license below.
+The shop display models, block textures, cushions, stock and payment warnings, and selected management icons in Coinage are adapted from [Spud’s Shops](https://github.com/Milo-Cat/spuds-shops) by Spudacious5705, Fabric and NeoForge 1.21.1. The supplied 1.9.0 JAR includes the original MIT notice reproduced below. Coinage also adapts the original crate placement logic and case geometry, including artwork credited to Janko1902 in the source model. Changes include display placement, materials and interface integration. These assets retain the MIT license below.
 
 MIT License
 

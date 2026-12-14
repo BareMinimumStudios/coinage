@@ -560,7 +560,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             val value = ShopEditorData.offerPrice(stack)
             val nameWidth = width - 40 - priceColumn
             val status = availability(stack).string
-            val stockWidth = nameWidth - 8
+            val iconSpace = if (PurseClient.config.showShopIcons) 8 else 0
+            val stockWidth = nameWidth - iconSpace
             graphics.text(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 4,
                 if (available == 0) MUTED else INK, false)
             val edge = x + width - 7 - priceWidth
@@ -569,8 +570,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.fill(divider, y + 5, divider + 1, y + height - 5, finish.grain)
             if (paymentItem.isEmpty) graphics.text(font, amount, edge, priceY, GOLD, false)
             else graphics.payment(font, paymentItem, value, edge, priceY)
-            stockIcon(graphics, x + 24, y + 16, available)
-            graphics.text(font, ShopTheme.fit(font, status, stockWidth), x + 32, y + 15,
+            if (iconSpace > 0) stockIcon(graphics, x + 24, y + 16, available)
+            graphics.text(font, ShopTheme.fit(font, status, stockWidth), x + 24 + iconSpace, y + 15,
                 if (available == 0) ERROR else MUTED, false)
         }
     }

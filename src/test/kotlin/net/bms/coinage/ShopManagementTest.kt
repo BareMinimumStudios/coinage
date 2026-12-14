@@ -1,15 +1,45 @@
 package net.bms.coinage
 
 import java.util.UUID
+import kotlin.math.hypot
 import net.bms.coinage.client.Countertop
 import net.minecraft.world.phys.AABB
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
 class ShopManagementTest {
+    companion object {
+        @BeforeAll
+        @JvmStatic
+        fun bootstrap() = bootstrapShopTradeItems()
+    }
+
+    @Test
+    fun oversizedModelsFitDuringRotationOnEveryDisplay() {
+        val models = listOf(
+            AABB(-2.0, -2.0, -.25, 2.0, 2.0, .25),
+            AABB(-1.0, -1.0, -1.0, 1.0, 1.0, 1.0),
+            AABB(-.5, -.75, -1.75, .5, .75, 1.75)
+        )
+        for (design in ShopDesign.entries) {
+            val display = Countertop(ShopPresentation(mode = DisplayMode.TURN, style = design.first))
+            for (count in (1..3).filter(design::accepts)) {
+                display.count = count
+                for (box in models) {
+                    val scale = display.fit(0, box, 0f)
+                    assertTrue(scale > 0f)
+                    assertTrue(hypot(box.xsize, box.zsize) * scale <= 1.0 / count)
+                    assertTrue(box.ysize * scale <= .481)
+                    assertTrue(display.height(0).isFinite())
+                }
+            }
+        }
+    }
+
     @Test
     fun inventorySortingCannotPressShopControls() {
         for (slot in (0..8) + (36..53)) {

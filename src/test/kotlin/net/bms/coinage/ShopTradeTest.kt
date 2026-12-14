@@ -14,6 +14,21 @@ import org.junit.jupiter.api.Test
 
 class ShopTradeTest {
     @Test
+    fun registerWarningChecksTheEntirePaymentAndItsComponents() {
+        val till = SimpleContainer(2)
+        val payment = ItemStack(Items.EMERALD, 3)
+        till.setItem(0, ItemStack(Items.EMERALD, 62))
+        val token = ItemStack(Items.EMERALD)
+        token.set(DataComponents.CUSTOM_NAME, Component.literal("Token"))
+        till.setItem(1, token)
+        assertEquals(0, ShopTrade.registerBatches(till, payment))
+        till.setItem(1, ItemStack(Items.EMERALD, 63))
+        assertEquals(1, ShopTrade.registerBatches(till, payment))
+        till.setItem(0, ItemStack.EMPTY)
+        assertEquals(21, ShopTrade.registerBatches(till, payment))
+    }
+
+    @Test
     fun onlyCountersAllowMultipleOffers() {
         for (design in ShopDesign.entries) {
             assertEquals(true, design.accepts(1))

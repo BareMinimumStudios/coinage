@@ -39,6 +39,9 @@ internal class PurseClientConfig : Config(ResourceLocation.fromNamespaceAndPath(
     @Translatable.Name("Show purse HUD")
     var showHud = true
     var showShopPrices = true
+    @Translatable.Name("Shop icons")
+    @Translatable.Desc("Show stock icons in offer lists and floating warnings above nearby shops. Only the owner sees a full register.")
+    var showShopIcons = true
     @Translatable.Name("Inventory purse button")
     var inventoryButton = true
     var purseOffsets = PurseButtonOffsets()

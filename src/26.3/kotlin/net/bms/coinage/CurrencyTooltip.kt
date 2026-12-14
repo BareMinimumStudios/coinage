@@ -9,6 +9,18 @@ import net.minecraft.resources.Identifier
 
 internal object CurrencyTooltip {
     private val font = FontDescription.Resource(Identifier.fromNamespaceAndPath(MOD_ID, "purse_coins"))
+    private val alerts = FontDescription.Resource(Identifier.fromNamespaceAndPath(MOD_ID, "shop_alerts"))
+
+    private val empty = Component.literal("\ue006").withStyle { it.withFont(alerts) }
+    private val full = Component.literal("\ue007").withStyle { it.withFont(alerts) }
+    private val low = Component.literal("!").withStyle(ChatFormatting.BOLD, ChatFormatting.GOLD)
+
+    fun warning(alert: ShopAlert): Component? = when (alert) {
+        ShopAlert.NONE -> null
+        ShopAlert.LOW -> low
+        ShopAlert.EMPTY -> empty
+        ShopAlert.FULL -> full
+    }
 
     fun inline(value: Long, rates: ExchangeRates, color: ChatFormatting): Component = Component.empty().apply {
         appendRows(value, rates, color) { row ->

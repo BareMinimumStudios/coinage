@@ -2,7 +2,10 @@ package net.bms.coinage.client
 
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
+import net.bms.coinage.CurrencyTooltip
+import net.bms.coinage.ShopAlerts
 import net.bms.coinage.ShopEntity
+import net.minecraft.network.chat.Component
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.SubmitNodeCollector
@@ -22,6 +25,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
 
     class State : BlockEntityRenderState() {
         val counter = Countertop()
+        var warning: Component? = null
         val payment = ItemStackRenderState()
         val items = Array(3) { ItemStackRenderState() }
         val bounds = Array(3) { Countertop.fallback }
@@ -35,7 +39,10 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
     override fun extractRenderState(shop: ShopEntity, state: State, partialTick: Float, camera: Vec3, breaking: ModelFeatureRenderer.CrumblingOverlay?) {
         super.extractRenderState(shop, state, partialTick, camera, breaking)
         val level = shop.level
-        state.counter.update(shop, partialTick, camera.distanceToSqr(Vec3.atCenterOf(shop.blockPos)))
+        val distance = camera.distanceToSqr(Vec3.atCenterOf(shop.blockPos))
+        state.warning = if (distance < ShopAlerts.RANGE * ShopAlerts.RANGE && PurseClient.config.showShopIcons)
+            CurrencyTooltip.warning(shop.alert) else null
+        state.counter.update(shop, partialTick, distance)
         if (!state.counter.payment.isEmpty) {
             models.updateForTopItem(state.payment, state.counter.payment, ItemDisplayContext.GUI, level, null, 0)
         }
@@ -88,6 +95,15 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
 
     override fun submit(state: State, pose: PoseStack, nodes: SubmitNodeCollector, camera: CameraRenderState) {
         val counter = state.counter
+        state.warning?.let { icon ->
+            pose.pushPose()
+            pose.translate(.5, 1.58, .5)
+            pose.rotate(camera.orientation)
+            pose.scale(.021f, -.021f, .021f)
+            nodes.submitText(pose, -Minecraft.getInstance().font.width(icon) / 2f, -4f, icon.visualOrderText,
+                true, Font.DisplayMode.NORMAL, 0xF000F0, -1, 0, 0)
+            pose.popPose()
+        }
         submitProducts(state, pose, nodes)
         val sign = counter.sign ?: return
         val font = Minecraft.getInstance().font

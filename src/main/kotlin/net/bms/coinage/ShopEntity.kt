@@ -87,6 +87,39 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         return displayItems[fixed + Math.floorMod(page * (displayCount - fixed) + index - fixed, displayItems.size - fixed)]
     }
 
+    internal var alert = ShopAlert.NONE
+        private set
+    private var checkedStock = -1L
+    private var checkedMarket = -1L
+    private var stockAlert = ShopAlert.NONE
+    private var fullRegister = false
+
+    internal fun alertFor(player: ServerPlayer): ShopAlert {
+        if (offers.isEmpty()) return ShopAlert.NONE
+        val market = if (shopBlock.pawn) market(player) else null
+        val prices = market?.revision ?: -1L
+        if (checkedStock != revision || checkedMarket != prices) {
+            checkedStock = revision
+            checkedMarket = prices
+            stockAlert = ShopAlert.NONE
+            fullRegister = false
+            for (offer in orderedOffers()) {
+                if (shopBlock.pawn || offer.barter && !shopBlock.unlimited) {
+                    val incoming = if (shopBlock.pawn) offer.stack else offer.payment
+                    if (ShopTrade.registerBatches(register, incoming) == 0) {
+                        fullRegister = true
+                        continue
+                    }
+                }
+                if (shopBlock.unlimited || stockAlert == ShopAlert.EMPTY) continue
+                val units = availability(offer, quote(offer, market))
+                if (units == 0) stockAlert = ShopAlert.EMPTY
+                else if (units <= offer.stack.count * 3) stockAlert = ShopAlert.LOW
+            }
+        }
+        return if (fullRegister && owner == player.uuid) ShopAlert.FULL else stockAlert
+    }
+
     private fun merchandise(): List<ShopOffer> {
         val result = ArrayList<ShopOffer>()
         for (offer in orderedOffers()) {
@@ -401,6 +434,11 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     }
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
+        val warning = if (tag.contains("coinage_alert")) tag.getInt("coinage_alert") else -1
+        if (warning >= 0) {
+            alert = ShopAlert.entries.getOrElse(warning) { ShopAlert.NONE }
+            return
+        }
         super.loadAdditional(tag, registries)
         presentation = if (shopBlock.pawn) ShopPresentation() else ShopPresentation.unpack(tag.getInt("presentation"), tag.getInt("featured"))
         if (tag.getBoolean("display_update")) {
@@ -433,7 +471,10 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         ContainerHelper.loadAllItems(tag.getCompound("register"), register.items, registries)
         val list = NonNullList.withSize(27, ItemStack.EMPTY)
         ContainerHelper.loadAllItems(tag.getCompound("stock"), list, registries)
-        for (slot in list.indices) stock.setItem(slot, list[slot])
+        // Before the register existed, pawn shops kept purchased goods in stock.
+        val destination = if (shopBlock.pawn && !tag.contains("register")) register else stock
+        if (destination === register) stock.clearContent()
+        for (slot in list.indices) destination.setItem(slot, list[slot])
     }
 
     companion object {

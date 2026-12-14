@@ -105,13 +105,17 @@ internal object ShopTrade {
         }
         val incoming = if (pawn) offer.stack else offer.payment
         if (till == null) return 0
+        return minOf(batches, registerBatches(till, incoming).toLong()).toInt() * offer.stack.count
+    }
+
+    internal fun registerBatches(till: Container, incoming: ItemStack): Int {
         val space = (0 until till.containerSize).sumOf { slot ->
             val item = till.getItem(slot)
             if (item.isEmpty || ItemStack.isSameItemSameComponents(item, incoming))
                 (minOf(till.maxStackSize, incoming.maxStackSize) - item.count).coerceAtLeast(0)
             else 0
         }
-        return minOf(batches, (space / incoming.count).toLong()).toInt() * offer.stack.count
+        return space / incoming.count
     }
 
     private fun copy(container: Container): SimpleContainer = SimpleContainer(container.containerSize).also { copy ->

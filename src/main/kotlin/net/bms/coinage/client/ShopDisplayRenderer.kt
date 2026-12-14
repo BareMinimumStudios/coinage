@@ -3,7 +3,10 @@ package net.bms.coinage.client
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.math.Axis
 import java.util.WeakHashMap
+import net.bms.coinage.CurrencyTooltip
+import net.bms.coinage.ShopAlerts
 import net.bms.coinage.ShopEntity
+import net.minecraft.network.chat.Component
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.LevelRenderer
@@ -89,10 +92,25 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
         }
     }
 
+    private fun drawAlert(icon: Component, pose: PoseStack, buffers: MultiBufferSource) {
+        val client = Minecraft.getInstance()
+        pose.pushPose()
+        pose.translate(.5, 1.58, .5)
+        pose.mulPose(client.gameRenderer.mainCamera.rotation())
+        pose.scale(.021f, -.021f, .021f)
+        client.font.drawInBatch(icon, -client.font.width(icon) / 2f, -4f, -1, true,
+            pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, 0xF000F0)
+        pose.popPose()
+    }
+
     override fun render(shop: ShopEntity, partialTick: Float, pose: PoseStack, buffers: MultiBufferSource, light: Int, overlay: Int) {
         val level = shop.level ?: return
         val camera = Minecraft.getInstance().gameRenderer.mainCamera.position
-        counter.update(shop, partialTick, camera.distanceToSqr(shop.blockPos.center))
+        val distance = camera.distanceToSqr(shop.blockPos.center)
+        if (distance < ShopAlerts.RANGE * ShopAlerts.RANGE && PurseClient.config.showShopIcons) {
+            CurrencyTooltip.warning(shop.alert)?.let { drawAlert(it, pose, buffers) }
+        }
+        counter.update(shop, partialTick, distance)
         if (counter.count == 0) return
         val brightness = LevelRenderer.getLightColor(level, shop.blockPos.above())
         drawProducts(shop, pose, buffers, brightness)

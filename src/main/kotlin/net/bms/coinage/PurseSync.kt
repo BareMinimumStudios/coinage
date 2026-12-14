@@ -10,6 +10,7 @@ internal object PurseSync {
     private class Session {
         var balance = -1L
         var rates: ExchangeRates? = null
+        val alerts = ShopAlerts()
         var lastHello = 0L
         var lastOpen = 0L
     }
@@ -38,6 +39,9 @@ internal object PurseSync {
 
     fun tick(server: MinecraftServer) {
         val state = servers[server] ?: return
+        for (player in server.playerList.players) {
+            if ((player.tickCount + player.id) % 20 == 0) state.sessions[player.uuid]?.alerts?.update(player)
+        }
         val rates = CurrencyValues.current()
         if (rates != state.rates) {
             state.rates = rates
