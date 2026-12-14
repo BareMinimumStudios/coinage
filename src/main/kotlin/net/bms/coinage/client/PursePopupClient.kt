@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.client.gui.screens.inventory.MerchantScreen
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.CreativeModeTab
 
@@ -30,7 +31,7 @@ internal object PursePopupClient {
 
     fun anchor(screen: AbstractContainerScreen<*>): Pair<Int, Int> {
         val access = screen as ContainerScreenAccessor
-        val offset = if (screen is CreativeModeInventoryScreen) 38 else access.`coinage$getWidth`() - if (usesInsetIcon(screen)) 23 else 16
+        val offset = access.`coinage$getWidth`() - if (usesInsetIcon(screen)) 23 else 16
         val settings = PurseClient.config.purseOffsets
         val (dx, dy) = when {
             screen is CreativeModeInventoryScreen -> settings.creativeX.get() to settings.creativeY.get()
@@ -49,10 +50,18 @@ internal object PursePopupClient {
         val player = client.player ?: return false
         if (!ClientPurseState.ready || !player.isAlive) return false
         if (screen is PursePopupScreen) { screen.onClose(); return true }
-        val parent = if (screen == null) InventoryScreen(player).also { client.setScreen(it) }
-            else screen as? AbstractContainerScreen<*> ?: return false
-        if (parent.menu !== client.player?.containerMenu) return false
+        // Creative replaces InventoryScreen during init. Use the screen that actually opened.
+        if (screen == null) client.setScreen(InventoryScreen(player))
+        val parent = client.screen as? AbstractContainerScreen<*> ?: return false
+        if (screen != null && parent !== screen) return false
+        if (parent.menu !== player.containerMenu || !parent.menu.carried.isEmpty) return false
+        if (parent is CreativeModeInventoryScreen && !isButtonVisible(parent)) {
+            val inventory = BuiltInRegistries.CREATIVE_MODE_TAB.firstOrNull { it.type == CreativeModeTab.Type.INVENTORY }
+                ?: return false
+            (parent as CreativeScreenAccessor).`coinage$selectTab`(inventory)
+        }
         client.setScreen(PursePopupScreen(parent))
+        tick()
         return true
     }
 
@@ -88,7 +97,7 @@ internal object PursePopupClient {
         val (x, y) = anchor(screen)
         button.x = x
         button.y = y
-        button.visible = isButtonVisible(screen)
+        button.visible = current === screen && isButtonVisible(screen)
         button.active = ClientPurseState.ready
         if (tooltipRevision != ClientPurseState.revision) {
             tooltipRevision = ClientPurseState.revision

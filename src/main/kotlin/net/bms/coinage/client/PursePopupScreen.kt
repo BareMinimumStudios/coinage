@@ -123,7 +123,10 @@ internal class PursePopupScreen(val parent: AbstractContainerScreen<*>) : Screen
         updateButtons()
     }
 
-    override fun onClose() { client.setScreen(if (client.player?.containerMenu === menu) parent else null) }
+    override fun onClose() {
+        client.setScreen(if (client.player?.containerMenu === menu) parent else null)
+        PursePopupClient.tick()
+    }
     override fun isPauseScreen() = false
     override fun renderBackground(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {}
 
