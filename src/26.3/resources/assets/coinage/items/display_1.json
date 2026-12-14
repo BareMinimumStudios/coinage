@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "coinage:block/display/crate_spruce"
+    "model": "coinage:block/display/crate"
   }
 }

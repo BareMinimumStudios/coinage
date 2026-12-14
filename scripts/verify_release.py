@@ -17,6 +17,49 @@ studio = "pokesmells, Bare Minimum Studios"
 metadata_paths = {"fabric": "fabric.mod.json", "neoforge": "META-INF/neoforge.mods.toml"}
 
 
+def verify_displays(archive, target):
+    assets = "assets/coinage/"
+    states = json.loads(archive.read(assets + "blockstates/shop.json"))["variants"]
+    models = {entry["model"] for entry in states.values()}
+    models.discard("coinage:block/shop")
+    if len(models) != 52:
+        raise SystemExit(f"Expected 52 display finishes, found {len(models)}")
+    overrides = json.loads(archive.read(assets + "models/item/shop.json"))["overrides"]
+    previews = {row["predicate"]["custom_model_data"]: row["model"] for row in overrides}
+    if len(previews) != len(models) or set(previews.values()) != models:
+        raise SystemExit("Shop preview models differ from the available block designs")
+    for style, model in previews.items():
+        if states[f"facing=north,style={style}"]["model"] != model:
+            raise SystemExit(f"Misaligned shop preview for style {style}")
+    if target == "26.3":
+        files = {name for name in archive.namelist() if name.startswith(assets + "items/display_")}
+        if files != {assets + f"items/display_{style}.json" for style in previews}:
+            raise SystemExit("Missing or unused shop item definition")
+        for style, model in previews.items():
+            definition = json.loads(archive.read(assets + f"items/display_{style}.json"))
+            if definition["model"]["model"] != model:
+                raise SystemExit(f"Incorrect item model for shop style {style}")
+
+    used = set()
+    while models:
+        model = models.pop()
+        path = assets + "models/" + model.removeprefix("coinage:") + ".json"
+        if path in used:
+            continue
+        used.add(path)
+        data = json.loads(archive.read(path))
+        parent = data.get("parent", "")
+        if parent.startswith("coinage:block/display/"):
+            models.add(parent)
+        for texture in data.get("textures", {}).values():
+            if texture.startswith("coinage:block/display/"):
+                used.add(assets + "textures/" + texture.removeprefix("coinage:") + ".png")
+    for name in archive.namelist():
+        if name.startswith((assets + "models/block/display/", assets + "textures/block/display/")):
+            if name.endswith((".png", ".json")) and name not in used:
+                raise SystemExit(f"Unused shop asset: {name}")
+
+
 def verify(loader):
     target = os.getenv("COINAGE_TARGET", "1.21.1")
     if target not in {"1.21.1", "26.3"} or loader not in metadata_paths:
@@ -162,6 +205,8 @@ def verify(loader):
             path = f"data/c/tags/worldgen/structure/{tag}.json"
             if json.loads(archive.read(path)) != {"replace": False, "values": values}:
                 raise SystemExit(f"Incorrect shared structure tag for {target}: {tag}")
+        verify_displays(archive, target)
+
         def check_model_references(value, source):
             if isinstance(value, dict):
                 for key, entry in value.items():

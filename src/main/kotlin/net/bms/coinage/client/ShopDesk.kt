@@ -150,7 +150,7 @@ internal class ShopDesk(
             design.active = !multiple
             design.setTooltip(if (multiple) Tooltip.create(label("remove_extra")) else null)
         }
-        finish.visible = adjusting && panel.presentation.style != 0
+        finish.visible = adjusting && panel.presentation.design.finishes > 1
         if (adjust.visible) {
             adjust.message = label(if (adjusting) "finish_adjust" else "adjust")
             adjust.width = if (adjusting) 37 else 20

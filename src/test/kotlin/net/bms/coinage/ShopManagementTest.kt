@@ -147,15 +147,26 @@ class ShopManagementTest {
             assertEquals(initial, layout)
             layout = layout.change(ShopAction.DESIGN, 0)
         }
-        assertEquals((0..ShopDesign.LAST).toSet(), seen)
+        assertEquals(53, seen.size)
+        for (style in (17..20) + (67..73)) assertEquals(ShopDesign.COUNTER, ShopDesign.of(style))
+        for (style in 0..ShopDesign.LAST) {
+            val decoded = ShopPresentation.unpack(style shl 10, 0)
+            assertTrue(decoded.style in seen)
+            assertEquals(ShopDesign.of(style), decoded.design)
+        }
         assertEquals(ShopPresentation(featured = 3, turns = 5, count = 2), layout)
     }
 
     @Test
     fun originalStylesKeepTheirMaterialsWhenNewWoodsAreAdded() {
-        val wooden = listOf(ShopDesign.CRATE, ShopDesign.CASE, ShopDesign.SHELF, ShopDesign.HOOK, ShopDesign.PEDESTAL)
+        val wooden = listOf(ShopDesign.CRATE, ShopDesign.CASE, ShopDesign.SHELF, ShopDesign.HOOK)
         for ((index, design) in wooden.withIndex()) {
             var style = 1 + index * 4
+            if (design == ShopDesign.CRATE) {
+                assertEquals(1, design.finishes)
+                assertEquals(style, design.nextFinish(style))
+                continue
+            }
             repeat(11) { finish ->
                 assertEquals(design, ShopDesign.of(style))
                 assertEquals("wood_$finish", design.finishKey(style))

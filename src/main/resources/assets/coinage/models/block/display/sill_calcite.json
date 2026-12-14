@@ -1,6 +1,0 @@
-{
-  "parent": "coinage:block/display/sill",
-  "textures": {
-    "texture": "coinage:block/display/window_sill/calcite"
-  }
-}

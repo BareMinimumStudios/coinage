@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "coinage:block/display/hook_spruce"
+    "model": "coinage:block/display/hook"
   }
 }

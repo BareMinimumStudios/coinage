@@ -2,7 +2,6 @@
   "parent": "coinage:block/display/blanket",
   "textures": {
     "all": "coinage:block/display/rug/white",
-    "wood": "minecraft:block/white_wool",
-    "edge": "minecraft:block/brown_wool"
+    "wood": "minecraft:block/white_wool"
   }
 }

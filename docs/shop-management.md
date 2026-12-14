@@ -75,21 +75,21 @@ Under **Manage → Settings**, click the hopper to turn automation on or off. Th
 
 ## Regular shop displays
 
-![Seven display styles in Minecraft](screenshots/07-displays.png)
+Before placing a shop, sneak and use it while looking into the air. Each use changes the design of the stack in your hand. Stop when you see the design you want, then place it. In Creative you can pick each design directly from the Coinage tab. Pawn shops always use the counter.
 
 The **Counter** supports multiple offers. Use **Items** to set the number of products on the counter, from one to three. Choose **Still**, **Rotate** or **Float**. Drag the preview to turn the counter. This changes your viewing angle only.
 
 Click an item under **Pin (optional)** to keep it on the counter. Click it again to unpin it. Use the arrows or mouse wheel to browse other offers. The remaining spots cycle through the other products every four seconds.
 
-Click the block icon beside **Offers** to preview and switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, enchanted pedestal, market blanket and window sill. Every design except the counter accepts one offer. Remove extra offers before switching. Stock and staff stay with the shop.
+To change an existing shop, click the block icon beside **Offers** to preview and switch between the original counter, merchant crate, angled display case, two-tier shelf, hanging hooks, market blanket and window sill. Every design except the counter accepts one offer. Remove extra offers before switching. Stock and staff stay with the shop.
 
-Use the button below the design name to cycle through 11 wood finishes, 16 blanket colors or two stone finishes for the sill. Both shelf levels show the same product. Hang a single hook below a beam with room for the item underneath. Its tag reads from both sides. Items on a market blanket bob gently above the fabric.
+Both shelf levels show the same product. Hang a single hook below a chain or beam with room for the item underneath. Its tag reads from both sides. Items on a market blanket bob gently above the fabric.
 
 Item payments use the requested item’s icon and count. Their prices stay fixed even when the shared market is enabled. Each single-product display shows the quantity per trade in gold and the base price beside it or below it. The items on display are decorative. A shelf marked **×4** with two silver coins sells four items for two silver.
 
-![Regular counter and merchant crate](screenshots/12-counter-crate.png)
+![Display case, shelf, hanging hook and merchant crates holding logs and ingots](screenshots/31-shop-placement.png)
 ![Glass display case and two-tier shelf](screenshots/13-case-shelf.png)
-![Hanging hooks and enchanted pedestal](screenshots/14-hooks-pedestal.png)
+![Hanging hook with a low stock warning beside the chain](screenshots/32-chain-hook.png)
 ![Market blanket and window sill](screenshots/15-blanket-sill.png)
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
@@ -98,13 +98,11 @@ Look at the shop to see up to three offers at their base prices. The coin amount
 
 To move a pinned item, click the block icon. Cycle through the positions and click the circular arrow to turn the item 45 degrees at a time. Other products change places to make room. Choose **Done** to return to the display controls. Check the shop in the world to see the item’s angle.
 
-![Single-offer display settings](screenshots/09-style.png)
-
 **Available only** hides offers without enough stock for one trade. The offer stays in the list so you can still edit it.
 
-Click the finish name to cycle through 11 woods on crates, cases, shelves, hooks and pedestals. Blankets have 16 colors and window sills have two finishes. The original counter has a fixed finish. Drag in the preview to inspect the shop from another angle. This only changes your view.
+Click the finish name to cycle through 11 woods on cases, shelves and hooks. Blankets have 16 colors and window sills have two finishes. The counter and merchant crate each have one finish. Drag in the preview to inspect the shop from another angle. This only changes your view.
 
-![Oak crate with the displayed items piled inside](screenshots/28-crate-preview.png)
+![Merchant crates displaying piles of oak logs and netherite ingots](screenshots/33-merchant-crates.png)
 
 ![Orange blanket in the display editor](screenshots/29-blanket-preview.png)
 

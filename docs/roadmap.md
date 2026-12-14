@@ -13,7 +13,7 @@ One release for Minecraft 1.21.1 and 26.3 on Fabric and NeoForge. The NeoForge r
 
 ## Shop variants
 
-- [x] Add a merchant’s crate, display case, market shelf, hanging hook, market blanket and enchanted pedestal.
+- [x] Add a merchant’s crate, display case, market shelf, hanging hook, market blanket and window sill.
 - [x] Share display settings across variants. Support wood finishes and fabric dyes where applicable.
 - [x] Keep the walnut and gold controls, recessed slots and compact labels. Check placement, lighting and the floor under each model.
 

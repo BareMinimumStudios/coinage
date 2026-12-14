@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import org.joml.Matrix3f
 
 internal class Countertop(private var presentation: ShopPresentation = ShopPresentation()) {
     private val mode get() = presentation.mode
@@ -41,6 +42,14 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         private set
     var sign: Component? = null
         private set
+
+    fun placeAlert(pose: PoseStack) {
+        pose.translate(.5, if (hook) 1.11 else 1.58, .5)
+    }
+
+    fun offsetAlert(pose: PoseStack) {
+        if (hook) pose.translate(.45, 0.0, 0.0)
+    }
 
     fun update(shop: ShopEntity, partialTick: Float, distanceSquared: Double = 0.0) {
         count = when {
@@ -82,7 +91,6 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         CRATE(.14, .669, .44f, .018f, -22.5f),
         CASE(.514375, .454, .44f, .018f, -22.5f),
         HOOK(11.0 / 16, .036, .56f, .016f),
-        PEDESTAL(5.5 / 16, .332, .61f, .017f),
         BLANKET(.007, .307, .56f, .016f, -90f),
         SILL(1.36 / 16, .499, .63f, .014f)
     }
@@ -93,7 +101,6 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             ShopDesign.CRATE -> Board.CRATE
             ShopDesign.CASE -> Board.CASE
             ShopDesign.HOOK -> Board.HOOK
-            ShopDesign.PEDESTAL -> Board.PEDESTAL
             ShopDesign.BLANKET -> Board.BLANKET
             ShopDesign.SILL -> Board.SILL
             ShopDesign.COUNTER -> return 0f
@@ -131,21 +138,21 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     // Work in the tray's local coordinates so yaw and scale preserve contact.
     val slope get() = when (presentation.design) {
-        ShopDesign.CRATE -> 40f
+        ShopDesign.CRATE -> 45f
         ShopDesign.CASE -> 22.5f
         else -> 0f
     }
 
     val base get() = when (presentation.design) {
         ShopDesign.BLANKET -> .02 / 16
-        ShopDesign.CRATE -> .3
+        ShopDesign.CRATE -> .358
         ShopDesign.CASE -> .942
         else -> 0.0
     }
 
     fun depth(index: Int) = when (presentation.design) {
         ShopDesign.SHELF -> -.22
-        ShopDesign.CRATE -> 0.0
+        ShopDesign.CRATE -> -.081
         ShopDesign.CASE -> 0.0
         ShopDesign.BLANKET -> -.09
         ShopDesign.SILL -> -.08
@@ -193,8 +200,6 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     private val offsets = DoubleArray(3)
 
-    // Spud’s Shops stores Y rotation before X rotation in each crate placement.
-    private data class Placement(val x: Float, val y: Float, val z: Float, val yaw: Float, val pitch: Float)
     private var nearby = false
     private var spaceBelow = false
     private val showcase get() = nearby && count == 1 && mode == DisplayMode.STILL &&
@@ -202,7 +207,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     fun context(solid: Boolean) = when {
         !showcase -> ItemDisplayContext.GROUND
-        solid && !crate -> ItemDisplayContext.NONE
+        solid -> ItemDisplayContext.NONE
         else -> ItemDisplayContext.GUI
     }
 
@@ -214,18 +219,14 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         pose.turnShop(Axis.YP, facing - 180f)
         when {
             crate -> {
-                if (solid) pose.translate(0.0, -.18, -.08)
-                pose.translate(0.0, .3, 0.0)
-                pose.turnShop(Axis.XP, 40f)
-                pose.translate(0.0, -.3, 0.0)
-                if (solid) pose.scale(.95f, 1.2f, .95f)
+                // Match the model pivot at (8, -1, 4). The inner tray is 12 by 15 pixels.
+                pose.translate(0.0, -1.0 / 16, -4.0 / 16)
+                pose.turnShop(Axis.XP, 45f)
+                val center = bounds.center
                 for (item in if (solid) blocks else goods) {
                     pose.pushPose()
-                    pose.translate(item.x.toDouble(), item.y.toDouble(), -item.z.toDouble())
-                    pose.turnShop(Axis.YP, item.yaw)
-                    pose.turnShop(Axis.XP, item.pitch - if (solid) 40f else 0f)
-                    if (solid) pose.scale(.4f * fit, .31667f * fit, .4f * fit)
-                    else pose.scale(.5f * fit, .5f * fit, .8f * fit)
+                    item.apply(pose, bounds)
+                    pose.translate(-center.x, -center.y, -center.z)
                     draw()
                     pose.popPose()
                 }
@@ -260,17 +261,28 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
                 }
             }
             else -> {
-                // Both shelf levels belong to the same offer.
-                for (row in 0..1) for (side in -1..1 step 2) for (layer in 0 until (if (solid) 1 else 3)) {
-                    pose.pushPose()
-                    val height = if (solid) .284 else .204 + layer * .02
-                    pose.translate(side * (if (solid) .23 else .2), height + row * .44, .3)
-                    if (!solid) pose.turnShop(Axis.XP, 90f)
-                    pose.turnShop(if (solid) Axis.YP else Axis.ZP, side * (layer + 1) * 55f)
-                    val size = fit * if (solid) .2f else .4f
-                    pose.scale(size, size, size)
-                    draw()
-                    pose.popPose()
+                // Leave the backboard clear even at the widest point of each rotated layer.
+                val center = bounds.center
+                val layers = if (solid) 1 else 3
+                var height = 0.0
+                for (layer in 0 until layers) {
+                    val angle = (layer + 1) * 55f
+                    val radians = Math.toRadians(angle.toDouble())
+                    val span = if (solid) hypot(bounds.xsize, bounds.zsize)
+                        else bounds.xsize * abs(sin(radians)) + bounds.ysize * abs(cos(radians))
+                    val size = minOf(fit * (if (solid) .2f else .4f), (.32 / maxOf(span, .01)).toFloat())
+                    val thickness = size * (if (solid) bounds.ysize else bounds.zsize)
+                    for (row in 0..1) for (side in -1..1 step 2) {
+                        pose.pushPose()
+                        pose.translate(side * .19, (3 + row * 7) / 16.0 + height + thickness / 2, .25)
+                        if (!solid) pose.turnShop(Axis.XP, 90f)
+                        pose.turnShop(if (solid) Axis.YP else Axis.ZP, side * angle)
+                        pose.scale(size, size, size)
+                        pose.translate(-center.x, -center.y, -center.z)
+                        draw()
+                        pose.popPose()
+                    }
+                    height += thickness + .001
                 }
             }
         }
@@ -291,7 +303,6 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         val limit = when (presentation.design) {
             ShopDesign.SHELF -> .275
             ShopDesign.BLANKET -> if (count == 1) .53 else width
-            ShopDesign.PEDESTAL -> .42
             ShopDesign.HOOK -> .28
             ShopDesign.CRATE -> when {
                 count == 1 -> .44
@@ -304,6 +315,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         val clearance = when (presentation.design) {
             ShopDesign.HOOK -> .34
             ShopDesign.SHELF -> .30
+            ShopDesign.CRATE -> .32
             ShopDesign.CASE -> .14
             else -> .48
         }
@@ -312,7 +324,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             ShopDesign.SILL -> .163 + scale * height / 2 + lift
             ShopDesign.HOOK -> .4 - scale * height / 2 + lift.coerceAtMost(.04)
             ShopDesign.BLANKET -> lift + scale * height / 2
-            ShopDesign.CRATE -> scale * height / 2 + lift
+            ShopDesign.CRATE -> scale * height / 2 + lift.coerceAtMost(.36 - scale * height)
             ShopDesign.CASE -> .001 + scale * height / 2 + lift
             else -> surface(index) / 16.0 + .012 + scale * height / 2 + lift.coerceAtMost(clearance - scale * height)
         }
@@ -320,6 +332,37 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
     }
 
     fun height(index: Int) = offsets[index]
+
+    // Each pose has a fixed rotation. Cache its absolute basis so even off-centre
+    // item models can be fitted by their rotated extents without measuring vertices again.
+    private class Placement(
+        val x: Float, val y: Float, val z: Float, val yaw: Float, val pitch: Float, val roll: Float
+    ) {
+        private val axes = Matrix3f()
+            .rotateZ(Math.toRadians(roll.toDouble()).toFloat())
+            .rotateY(Math.toRadians(yaw.toDouble()).toFloat())
+            .rotateX(Math.toRadians(pitch.toDouble()).toFloat())
+
+        fun apply(pose: PoseStack, box: AABB) {
+            val width = abs(axes.m00()) * box.xsize + abs(axes.m10()) * box.ysize + abs(axes.m20()) * box.zsize
+            val height = abs(axes.m01()) * box.xsize + abs(axes.m11()) * box.ysize + abs(axes.m21()) * box.zsize
+            val depth = abs(axes.m02()) * box.xsize + abs(axes.m12()) * box.ysize + abs(axes.m22()) * box.zsize
+            val scale = minOf(.46, .42 / width, .42 / height, .318 / depth)
+            val dx = width * scale / 2
+            val dy = height * scale / 2
+            val dz = depth * scale / 2
+            pose.translate(
+                x.toDouble().coerceIn(-.369 + dx, .369 - dx),
+                (y + .055).coerceIn(.069 + dy, .994 - dy),
+                -(z + .036).coerceIn(.066 + dz, .432 - dz)
+            )
+            pose.turnShop(Axis.ZP, roll)
+            pose.turnShop(Axis.YP, yaw)
+            pose.turnShop(Axis.XP, pitch)
+            val size = scale.toFloat()
+            pose.scale(size, size, size)
+        }
+    }
 
     private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates) {
         fun caption(amount: Component): Component {
@@ -332,33 +375,33 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         private val amounts = mutableMapOf<Int, Component>()
         private val labels = mutableMapOf<Label, Component>()
         private val goods = listOf(
-            Placement(0.02f, 0.2f, 0.33f, -8f, 0f),
-            Placement(-0.23f, 0.53f, 0.26f, -4f, -4f),
-            Placement(0.02f, 0.4f, 0.28f, 175f, 5f),
-            Placement(0.08f, 0.6f, 0.28f, -175f, 5f),
-            Placement(0.23f, 0.7f, 0.22f, 17f, -8f),
-            Placement(-0.25f, 0.34f, 0.29f, -170f, 0f),
-            Placement(-0.23f, 0.7f, 0.24f, 170f, 187f),
-            Placement(-0.24f, 0.18f, 0.24f, -170f, -16f),
-            Placement(0.24f, 0.16f, 0.3f, 165f, 0f),
-            Placement(0.22f, 0.45f, 0.3f, -10f, -8f),
-            Placement(0.23f, 0.72f, 0.19f, 170f, -170f),
-            Placement(-0.04f, 0.77f, 0.26f, 0f, -14f)
+            Placement(0.02f, 0.2f, 0.33f, -8f, 0f, 13f),
+            Placement(-0.23f, 0.53f, 0.26f, -4f, -4f, -21f),
+            Placement(0.02f, 0.4f, 0.28f, 175f, 5f, 17f),
+            Placement(0.08f, 0.6f, 0.28f, -175f, 5f, -11f),
+            Placement(0.23f, 0.7f, 0.22f, 17f, -8f, 26f),
+            Placement(-0.25f, 0.34f, 0.29f, -170f, 0f, -32f),
+            Placement(-0.23f, 0.7f, 0.24f, 170f, 187f, 19f),
+            Placement(-0.24f, 0.18f, 0.24f, -170f, -16f, -14f),
+            Placement(0.24f, 0.16f, 0.3f, 165f, 0f, -22f),
+            Placement(0.22f, 0.45f, 0.3f, -10f, -8f, 8f),
+            Placement(0.23f, 0.72f, 0.19f, 170f, -170f, -29f),
+            Placement(-0.04f, 0.77f, 0.26f, 0f, -14f, 29f)
         )
         private val blocks = listOf(
-            Placement(0.02f, 0.2f, 0.33f, -8f, 0f),
-            Placement(-0.23f, 0.53f, 0.26f, -4f, -4f),
-            Placement(0.02f, 0.4f, 0.28f, 175f, 5f),
-            Placement(0.08f, 0.6f, 0.28f, -175f, 5f),
-            Placement(0.23f, 0.7f, 0.22f, 17f, -8f),
-            Placement(-0.25f, 0.34f, 0.29f, -170f, 0f),
-            Placement(-0.23f, 0.7f, 0.24f, 170f, 187f),
-            Placement(-0.28f, 0.2f, 0.33f, -150f, 10f),
-            Placement(0.24f, 0.22f, 0.35f, 165f, 0f),
-            Placement(0.25f, 0.45f, 0.33f, -10f, -8f),
-            Placement(0.23f, 0.79f, 0.23f, 170f, -170f),
-            Placement(-0.25f, 0.79f, 0.18f, -30f, 10f),
-            Placement(-0.04f, 0.79f, 0.22f, 45f, 18f)
+            Placement(0.02f, 0.2f, 0.33f, -8f, 0f, 15f),
+            Placement(-0.23f, 0.53f, 0.26f, -4f, -4f, -16f),
+            Placement(0.02f, 0.4f, 0.28f, 175f, 5f, 26f),
+            Placement(0.08f, 0.6f, 0.28f, -175f, 5f, -8f),
+            Placement(0.23f, 0.7f, 0.22f, 17f, -8f, 23f),
+            Placement(-0.25f, 0.34f, 0.29f, -170f, 0f, -26f),
+            Placement(-0.23f, 0.7f, 0.24f, 170f, 187f, 11f),
+            Placement(-0.28f, 0.2f, 0.33f, -150f, 10f, 28f),
+            Placement(0.24f, 0.22f, 0.35f, 165f, 0f, -14f),
+            Placement(0.25f, 0.45f, 0.33f, -10f, -8f, 14f),
+            Placement(0.23f, 0.79f, 0.23f, 170f, -170f, -18f),
+            Placement(-0.25f, 0.79f, 0.18f, -30f, 10f, 7f),
+            Placement(-0.04f, 0.79f, 0.22f, 45f, 18f, -27f)
         )
 
         val fallback = AABB(-.25, -.25, -.25, .25, .25, .25)

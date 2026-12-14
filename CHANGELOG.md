@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Spot low stock, sold-out offers and full registers by the gold triangle, crossed-out crate and coin register above nearby shops. Turn off **Shop icons** in client settings to hide the floating warnings. Offer rows now show availability as text only.
 - Set a coin price or request a specific item. Collect item payments from a separate register.
 - Use a counter for multiple offers or a single-product display for one. Shelves, crates and cases show the base price.
-- Restyle a shop with a crate, angled case, two-tier shelf, hanging hooks, blanket, enchanted pedestal or window sill. Choose from 11 woods, 16 blanket colors and two sill finishes. Models, textures and interface artwork adapted from Spud’s Shops by Spudacious5705 under MIT.
+- Restyle a shop with a crate, angled case, two-tier shelf, hanging hooks, blanket or window sill. Choose a design before placing the shop by sneaking and using it in the air, or pick one from Creative. Cases, shelves and hooks have 11 wood finishes. Merchant crates have one finish and keep uneven piles inside the rim. Models, textures and interface artwork adapted from Spud’s Shops by Spudacious5705 under MIT.
 - See quantities and base prices when looking at a shop. The optional preview has its own client setting.
 - Offer daily wages and commissions from shop funds. Signed copies record the terms and trade receipts show staff pay.
 - Display up to three items together. Drag the preview to turn the counter, position a pinned item, hide unavailable goods, or set items to rotate or float.

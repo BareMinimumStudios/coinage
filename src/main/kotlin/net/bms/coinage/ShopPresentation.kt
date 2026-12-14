@@ -47,7 +47,7 @@ internal data class ShopPresentation(
             DisplayMode.entries.getOrNull(bits and 3) ?: DisplayMode.STILL,
             ((bits shr 2) and 3).takeIf { it > 0 } ?: 3,
             bits and 16 != 0, featured.coerceAtLeast(0),
-            ((bits shr 5) and 3).coerceAtMost(2), (bits shr 7) and 7, (bits ushr 10).takeIf { it <= ShopDesign.LAST } ?: 0
+            ((bits shr 5) and 3).coerceAtMost(2), (bits shr 7) and 7, ShopDesign.canonical(bits ushr 10)
         )
     }
 }

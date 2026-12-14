@@ -58,7 +58,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     private var displayItems: List<ShopOffer> = emptyList()
 
     internal val staff = ShopStaff()
-    internal var presentation = ShopPresentation()
+    internal var presentation = ShopPresentation(style = ShopDesign.canonical(state.getValue(ShopBlock.STYLE)))
         private set
 
     internal fun canEdit(player: Player) = canManage(player) || staff.role(player.uuid) == ShopRole.MANAGER

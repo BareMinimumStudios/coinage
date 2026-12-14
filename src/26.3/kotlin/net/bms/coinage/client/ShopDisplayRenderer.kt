@@ -97,8 +97,9 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
         val counter = state.counter
         state.warning?.let { icon ->
             pose.pushPose()
-            pose.translate(.5, 1.58, .5)
+            counter.placeAlert(pose)
             pose.rotate(camera.orientation)
+            counter.offsetAlert(pose)
             pose.scale(.021f, -.021f, .021f)
             nodes.submitText(pose, -Minecraft.getInstance().font.width(icon) / 2f, -4f, icon.visualOrderText,
                 true, Font.DisplayMode.NORMAL, 0xF000F0, -1, 0, 0)

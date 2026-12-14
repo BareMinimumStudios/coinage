@@ -211,7 +211,10 @@ object CoinageBlocks {
         "inexhaustible_shop" to ShopBlock(false, true, "inexhaustible_shop"),
         "inexhaustible_pawn_shop" to ShopBlock(true, true, "inexhaustible_pawn_shop")
     )
-    val shopItems = shops.mapValues { (name, block) -> BlockItem(block, CoinageItems.properties(name).useBlockDescriptionPrefix()) }
+    val shopItems = shops.mapValues { (name, block) ->
+        val properties = CoinageItems.properties(name).useBlockDescriptionPrefix()
+        if (block.pawn) BlockItem(block, properties) else ShopPlacementItem(block, properties)
+    }
     lateinit var shopType: BlockEntityType<ShopEntity>
     lateinit var piggyType: BlockEntityType<PiggyBankEntity>
 }

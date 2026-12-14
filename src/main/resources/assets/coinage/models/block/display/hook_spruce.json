@@ -1,6 +1,0 @@
-{
-  "parent": "coinage:block/display/hook",
-  "textures": {
-    "wood": "minecraft:block/spruce_planks"
-  }
-}

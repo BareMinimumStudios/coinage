@@ -4,7 +4,8 @@
   "textures": {
     "wood": "minecraft:block/spruce_planks",
     "particle": "#wood",
-    "2": "coinage:block/display/shop_hook"
+    "2": "coinage:block/display/shop_hook",
+    "iron": "minecraft:block/polished_deepslate"
   },
   "elements": [
     {
@@ -16,7 +17,7 @@
       ],
       "to": [
         8,
-        16,
+        10,
         9.5
       ],
       "rotation": {
@@ -41,7 +42,7 @@
         "east": {
           "uv": [
             3,
-            0.25,
+            3.25,
             4.5,
             5
           ],
@@ -59,7 +60,7 @@
         "west": {
           "uv": [
             4.5,
-            0.25,
+            3.25,
             6,
             5
           ],
@@ -114,7 +115,7 @@
             6.5,
             7
           ],
-          "texture": "#2"
+          "texture": "#wood"
         },
         "east": {
           "uv": [
@@ -132,7 +133,7 @@
             9.5,
             2
           ],
-          "texture": "#2"
+          "texture": "#wood"
         },
         "west": {
           "uv": [
@@ -172,7 +173,7 @@
       ],
       "to": [
         9.5,
-        16.5,
+        10,
         8
       ],
       "rotation": {
@@ -188,7 +189,7 @@
         "north": {
           "uv": [
             0,
-            0,
+            3.25,
             1.5,
             7
           ],
@@ -206,7 +207,7 @@
         "south": {
           "uv": [
             1.5,
-            0,
+            3.25,
             3,
             7
           ],
@@ -238,6 +239,166 @@
             1.5
           ],
           "texture": "#2"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        13,
+        7.5
+      ],
+      "to": [
+        7.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        8.5,
+        13,
+        7.5
+      ],
+      "to": [
+        9.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        15,
+        7.5
+      ],
+      "to": [
+        8.5,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        13,
+        7.5
+      ],
+      "to": [
+        8.5,
+        14,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        16,
+        7
+      ],
+      "to": [
+        8.5,
+        17,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron"
+        },
+        "south": {
+          "texture": "#iron"
+        },
+        "east": {
+          "texture": "#iron"
+        },
+        "west": {
+          "texture": "#iron"
+        },
+        "up": {
+          "texture": "#iron"
+        },
+        "down": {
+          "texture": "#iron"
         }
       }
     }

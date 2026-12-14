@@ -37,6 +37,7 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean, name: String) : BaseE
 
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState =
         defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.horizontalDirection.opposite)
+            .setValue(STYLE, if (pawn) 0 else context.itemInHand.shopDesign().first)
 
     override fun rotate(state: BlockState, rotation: Rotation): BlockState =
         state.setValue(BlockStateProperties.HORIZONTAL_FACING, rotation.rotate(state.getValue(BlockStateProperties.HORIZONTAL_FACING)))
@@ -85,7 +86,6 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean, name: String) : BaseE
                 ShopDesign.CASE -> Block.box(0.0, 0.0, 0.0, 16.0, 18.0, 16.0)
                 ShopDesign.BLANKET -> Block.box(1.0, 0.0, 1.0, 15.0, .125, 15.0)
                 ShopDesign.CRATE -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)
-                ShopDesign.PEDESTAL -> Block.box(1.0, 0.0, 1.0, 15.0, 12.0, 15.0)
                 else -> Block.box(0.0, 0.0, 0.0, 16.0, design.surface.toDouble(), 16.0)
             }
         }

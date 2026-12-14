@@ -2,7 +2,6 @@
   "parent": "minecraft:block/block",
   "render_type": "minecraft:cutout",
   "textures": {
-    "wood": "minecraft:block/spruce_planks",
     "particle": "#4",
     "4": "coinage:block/display/crate_shop"
   },

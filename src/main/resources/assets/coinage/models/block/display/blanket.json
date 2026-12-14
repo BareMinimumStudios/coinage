@@ -3,7 +3,6 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "all": "coinage:block/display/rug/red",
-    "edge": "minecraft:block/white_wool",
     "wood": "minecraft:block/red_wool",
     "particle": "#wood",
     "label": "minecraft:block/brown_wool",

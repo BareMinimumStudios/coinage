@@ -95,8 +95,9 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
     private fun drawAlert(icon: Component, pose: PoseStack, buffers: MultiBufferSource) {
         val client = Minecraft.getInstance()
         pose.pushPose()
-        pose.translate(.5, 1.58, .5)
+        counter.placeAlert(pose)
         pose.mulPose(client.gameRenderer.mainCamera.rotation())
+        counter.offsetAlert(pose)
         pose.scale(.021f, -.021f, .021f)
         client.font.drawInBatch(icon, -client.font.width(icon) / 2f, -4f, -1, true,
             pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, 0xF000F0)
@@ -107,10 +108,10 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
         val level = shop.level ?: return
         val camera = Minecraft.getInstance().gameRenderer.mainCamera.position
         val distance = camera.distanceToSqr(shop.blockPos.center)
+        counter.update(shop, partialTick, distance)
         if (distance < ShopAlerts.RANGE * ShopAlerts.RANGE && PurseClient.config.showShopIcons) {
             CurrencyTooltip.warning(shop.alert)?.let { drawAlert(it, pose, buffers) }
         }
-        counter.update(shop, partialTick, distance)
         if (counter.count == 0) return
         val brightness = LevelRenderer.getLightColor(level, shop.blockPos.above())
         drawProducts(shop, pose, buffers, brightness)
