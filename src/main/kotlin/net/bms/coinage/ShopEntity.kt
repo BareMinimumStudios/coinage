@@ -31,6 +31,8 @@ import org.slf4j.LoggerFactory
 class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.shopType, pos, state), MenuProvider, WorldlyContainer {
     var owner: UUID? = null
         private set
+    internal var marketApproved = false
+        private set
     var automationEnabled = false
         private set
     var storedCoins = 0L
@@ -191,11 +193,23 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     fun claim(player: Player) {
         if (owner == null) {
             owner = player.uuid
+            marketApproved = isOperator(player)
             setChanged()
         }
     }
 
-    fun canManage(player: Player): Boolean = owner == player.uuid || player.hasPermissions(2)
+    fun canManage(player: Player): Boolean = owner == player.uuid || isOperator(player)
+
+    internal fun isOperator(player: Player): Boolean = player.hasPermissions(2)
+
+    internal fun approveMarket(player: ServerPlayer, enabled: Boolean): Boolean {
+        if (!isOperator(player) || owner == null) return false
+        if (marketApproved != enabled) {
+            marketApproved = enabled
+            setChanged()
+        }
+        return true
+    }
 
     fun configure(player: Player, slot: Int, price: Long, template: ItemStack = player.mainHandItem, payment: ItemStack = ItemStack.EMPTY): Boolean {
         if (!canEdit(player) || slot < 0 || slot == Int.MAX_VALUE || price < 0) return false
@@ -276,6 +290,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     }
 
     internal fun market(player: ServerPlayer): ShopMarket? {
+        if (!marketApproved) return null
         val config = CurrencyValues.configuration?.market ?: return null
         if (!config.enabled) return null
         val server = player.server
@@ -284,7 +299,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     }
 
     internal fun quote(offer: ShopOffer, market: ShopMarket?): Long {
-        if (offer.barter) return offer.price
+        if (!marketApproved || offer.barter) return offer.price
         val expression = CurrencyValues.configuration?.market?.pricePercent ?: return offer.price
         val item = BuiltInRegistries.ITEM.getKey(offer.stack.item).toString()
         return market?.quote(item, offer.price, expression) ?: offer.price
@@ -362,6 +377,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         super.saveAdditional(tag, registries)
         owner?.let { tag.putUUID("owner", it) }
         tag.putLong("coins", storedCoins)
+        tag.putBoolean("marketApproved", marketApproved)
         tag.putBoolean("automation", automationEnabled)
         tag.putInt("presentation", presentation.packed())
         tag.putInt("featured", presentation.featured)
@@ -396,6 +412,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         visibleOffers = null
         applications.load(tag.getString("applications"))
         staff.load(tag.getString("staff"))
+        marketApproved = owner != null && tag.getBoolean("marketApproved")
         automationEnabled = tag.getBoolean("automation")
         activity.clear()
         val ops = registries.createSerializationContext(NbtOps.INSTANCE)

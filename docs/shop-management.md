@@ -72,3 +72,18 @@ Before hiring, click the daily amount and percentage to change them. Both start 
 After signing, bring a plain book and choose **Staff → Copy** to keep a signed record. This uses one book. The document records the role, pay and shop coordinates. Giving it to another player does not give them permission to work at the shop.
 
 Choose **Revoke** and confirm to cancel an invitation or end a contract. An employee can choose **Leave job** from the same tab.
+
+## Operator controls
+
+Look at a shop or pawn shop within six blocks. These commands require permission level 2.
+
+| Command | What it does |
+| --- | --- |
+| `/coinage shop inspect` | Privately lists the owner, coin balance in bronze, market status, offers, current prices and available units. Add a page number to see more offers. |
+| `/coinage shop market` | Checks whether the shop is approved and whether the server market is running. |
+| `/coinage shop market true` | Approves the shop for shared pricing. |
+| `/coinage shop market false` | Restores fixed prices and stops trades from affecting the market. |
+
+A shop starts approved if an operator places it or claims it first. Opening someone else’s shop leaves their pricing alone. Inspection works without ownership or a staff contract and never claims an unowned shop. Approval stays with the shop across restarts. Shops saved before this setting was added start with fixed prices.
+
+Enable the shared market in Fzzy Config to activate approved shops. Only Coinage payments participate. Trades for emeralds or other items always use the amount the owner set. Opening a shop remotely uses the same rules as visiting it in person.

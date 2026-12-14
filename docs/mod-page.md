@@ -28,7 +28,7 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 - **Staff contracts.** Workers sign with paper at the shop. Hand the contract to the owner to become a clerk, stockkeeper or manager. Offer a daily wage, commission or both. [See how pay works](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md).
 - **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and total payment before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
 - **Villagers and wandering traders.** Trade in the familiar layout with recessed slots and clear **You pay** and **You get** labels. Coin prices and payouts show their icons and counts, and eligible trades can draw directly from your purse.
-- **Shared supply and demand.** When enabled, purchases and sales affect prices across participating shops. Prices return to their base values on a configurable timer, which defaults to two hours of game time at 20 TPS.
+- **Shared supply and demand.** When enabled, Coinage payments affect prices across operator-approved shops. Item payments stay fixed. Prices return to their base values on a configurable timer, which defaults to two hours of game time at 20 TPS.
 - **Easy NPC integration.** Open a named Coinage shop from an NPC command, or trade through Easy NPC’s built-in screen. Eligible NPC offers show the shared market quote with the same coin icons and trade labels.
 
 Server owners can configure the economy through Fzzy Config and use datapacks to customize merchant offers and coin drops.

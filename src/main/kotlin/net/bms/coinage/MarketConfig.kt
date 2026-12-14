@@ -6,7 +6,7 @@ import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt
 
 @Translatable.Name("Shop market")
 class MarketConfig : ConfigSection() {
-    @Translatable.Desc("Share supply and demand between shops and pawn shops.")
+    @Translatable.Desc("Share prices for Coinage payments at operator-approved shops and eligible Easy NPC trades. Item payments stay fixed.")
     var enabled = false
 
     @Translatable.Name("Market reset interval (seconds)")
