@@ -48,7 +48,7 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean, name: String) : BaseE
         state: BlockState, level: BlockGetter, pos: BlockPos,
         context: CollisionContext
     ): VoxelShape {
-        val style = state.getValue(STYLE)
+        val style = if (pawn) 0 else state.getValue(STYLE)
         val facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING)
         if (ShopDesign.of(style) == ShopDesign.SHELF) return shelves.getValue(facing)
         if (ShopDesign.of(style) == ShopDesign.HOOK && facing.axis == Direction.Axis.X) return sideHook

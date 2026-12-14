@@ -6,6 +6,8 @@ import net.bms.coinage.ShopEntity
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.client.gui.Font
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 
@@ -44,14 +46,20 @@ internal object ShopPriceTag {
         for (i in 0 until count) {
             val offer = shop.displayOffer(i)
             val stack = offer.stack
-            val price = if (offer.barter) offer.amount() else priceTag(i, offer.price)
+            val price = if (offer.barter) Component.literal(offer.price.toString()) else priceTag(i, offer.price)
             val row = y + 16 + i * 14
             val tag = if (font.width(price) <= width - 54) price else Component.literal("…")
-            val end = left + width - font.width(tag) - 5
+            val end = left + width - font.width(tag) - 5 - if (offer.barter) 14 else 0
             graphics.model(stack, left + 10, row + 4, .75f)
             val name = Component.translatable("gui.coinage.order_quantity", stack.count, stack.hoverName)
             graphics.write(font, ShopTheme.fit(font, name.string, end - left - 22), left + 19, row, ShopTheme.INK)
-            graphics.write(font, tag.visualOrderText, end, row, ShopTheme.GOLD)
+            if (offer.barter) graphics.payment(font, offer.payment, offer.price, end, row)
+            else graphics.write(font, tag.visualOrderText, end, row, ShopTheme.GOLD)
         }
     }
+}
+
+internal fun DeskCanvas.payment(font: Font, item: ItemStack, count: Long, x: Int, y: Int) {
+    model(item, x + 6, y + 4, .75f)
+    write(font, count.toString(), x + 14, y, ShopTheme.INK)
 }

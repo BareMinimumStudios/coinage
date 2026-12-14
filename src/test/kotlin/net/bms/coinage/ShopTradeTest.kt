@@ -88,19 +88,22 @@ class ShopTradeTest {
     fun `a pawn shop never removes items for an order it cannot fund or store`() {
         val inventory = SimpleContainer(36)
         val stock = SimpleContainer(1)
+        val till = SimpleContainer(1)
+        stock.setItem(0, ItemStack(Items.EMERALD, 64))
         inventory.setItem(0, ItemStack(Items.WHEAT, 64))
-        stock.setItem(0, ItemStack(Items.WHEAT, 48))
+        till.setItem(0, ItemStack(Items.WHEAT, 48))
         val offer = ShopOffer(0, 25, ItemStack(Items.WHEAT, 8))
 
-        assertNull(ShopTrade.plan(inventory, stock, 0, 49, offer, 25, 2, pawn = true, unlimited = false))
-        assertNull(ShopTrade.plan(inventory, stock, 0, 100, offer, 25, 3, pawn = true, unlimited = false))
+        assertNull(ShopTrade.plan(inventory, stock, 0, 49, offer, 25, 2, pawn = true, unlimited = false, till = till))
+        assertNull(ShopTrade.plan(inventory, stock, 0, 100, offer, 25, 3, pawn = true, unlimited = false, till = till))
         assertEquals(64, inventory.getItem(0).count)
-        assertEquals(48, stock.getItem(0).count)
+        assertEquals(48, till.getItem(0).count)
 
-        val plan = ShopTrade.plan(inventory, stock, 0, 100, offer, 25, 2, pawn = true, unlimited = false)!!
-        plan.apply(inventory, stock)
+        val plan = ShopTrade.plan(inventory, stock, 0, 100, offer, 25, 2, pawn = true, unlimited = false, till = till)!!
+        plan.apply(inventory, stock, till)
+        assertEquals(Items.EMERALD, stock.getItem(0).item)
         assertEquals(48, inventory.getItem(0).count)
-        assertEquals(64, stock.getItem(0).count)
+        assertEquals(64, till.getItem(0).count)
         assertEquals(50L, plan.balance)
         assertEquals(50L, plan.storedCoins)
     }
@@ -172,9 +175,14 @@ class ShopTradeTest {
         val offer = ShopOffer(0, 25, ItemStack(Items.WHEAT, 8))
         stock.setItem(0, ItemStack(Items.WHEAT, 51))
         assertEquals(48, ShopTrade.availableUnits(stock, 0, offer, 25, pawn = false, unlimited = false))
-        assertEquals(8, ShopTrade.availableUnits(stock, 100, offer, 25, pawn = true, unlimited = false))
-        assertEquals(0, ShopTrade.availableUnits(stock, 24, offer, 25, pawn = true, unlimited = false))
-        assertEquals(ShopTrade.UNLIMITED, ShopTrade.availableUnits(stock, 0, offer, 25, pawn = true, unlimited = true))
+        val till = SimpleContainer(1)
+        till.setItem(0, ItemStack(Items.WHEAT, 51))
+        assertEquals(8, ShopTrade.availableUnits(stock, 100, offer, 25, pawn = true, unlimited = false, till = till))
+        assertEquals(0, ShopTrade.availableUnits(stock, 24, offer, 25, pawn = true, unlimited = false, till = till))
+        assertEquals(8, ShopTrade.availableUnits(stock, 0, offer, 25, pawn = true, unlimited = true, till = till))
+        till.setItem(0, ItemStack(Items.DIRT, 64))
+        assertEquals(0, ShopTrade.availableUnits(stock, 100, offer, 25, true, false, till))
+        assertEquals(0, ShopTrade.availableUnits(stock, 0, offer, 25, true, true, till))
     }
 
     @Test
@@ -190,8 +198,34 @@ class ShopTradeTest {
         assertEquals(ShopTrade.Failure.PLAYER_ITEMS, reason(0, 25, true))
         inventory.setItem(0, ItemStack(Items.WHEAT, 8))
         stock.setItem(0, ItemStack(Items.DIRT, 64))
-        assertEquals(ShopTrade.Failure.SHOP_STORAGE, reason(0, 25, true))
+        assertEquals(ShopTrade.Failure.REGISTER_FULL, reason(0, 25, true))
         assertEquals(8, inventory.getItem(0).count)
+    }
+
+    @Test
+    fun pawnPurchasesAlwaysUseRegisterEvenWithUnlimitedPayouts() {
+        for (barter in listOf(false, true)) for (unlimited in listOf(false, true)) {
+            val player = SimpleContainer(36)
+            val stock = SimpleContainer(1)
+            val till = SimpleContainer(1)
+            val payment = if (barter) ItemStack(Items.EMERALD, 2) else ItemStack.EMPTY
+            val offer = ShopOffer(0, 2, ItemStack(Items.APPLE, 4), payment)
+            player.setItem(0, ItemStack(Items.APPLE, 16))
+            stock.setItem(0, ItemStack(Items.EMERALD, 10))
+            till.setItem(0, ItemStack(Items.DIRT, 64))
+            fun order() = ShopTrade.evaluate(player, stock, 0, 20, offer, 2, 2, true, unlimited, till)
+            assertEquals(ShopTrade.Failure.REGISTER_FULL, (order() as ShopTrade.Rejected).reason)
+            assertEquals(16, player.getItem(0).count)
+            assertEquals(10, stock.getItem(0).count)
+            till.clearContent()
+            val plan = order() as ShopTrade.Plan
+            plan.apply(player, stock, till)
+            assertEquals(8, till.getItem(0).count)
+            assertEquals(Items.APPLE, till.getItem(0).item)
+            assertEquals(if (barter && !unlimited) 6 else 10, stock.getItem(0).count)
+            assertEquals(if (barter) 0L else 4L, plan.balance)
+            assertEquals(if (barter || unlimited) 20L else 16L, plan.storedCoins)
+        }
     }
 
     companion object {

@@ -8,6 +8,7 @@ import net.bms.coinage.description
 import net.bms.coinage.client.ShopTheme.BRASS
 import net.bms.coinage.client.ShopTheme.GOLD
 import net.bms.coinage.client.ShopTheme.GOLD_EDGE
+import net.bms.coinage.client.ShopTheme.INK
 import net.bms.coinage.client.ShopTheme.MUTED
 import net.bms.coinage.client.ShopTheme.SLOT_SHADE
 import net.bms.coinage.client.ShopTheme.WOOD_DARK
@@ -28,16 +29,16 @@ internal fun ShopDesk.draw(
     if (!display) {
         graphics.fill(left + 8, top + 25, left + 105, top + 26, finish.grain)
         val caption = label(when (tab) {
-            ShopTab.STOCK -> "stock_label"
+            ShopTab.STOCK -> if (pawn) "payout_items" else "owner_stock"
             ShopTab.STAFF -> when (panel.status) {
                 1 -> "staff_wait"
                 2 -> "staff_signed"
                 else -> "desk_staff"
             }
-            ShopTab.HISTORY -> "desk_history"
+            ShopTab.HISTORY -> if (pawn) "purchase_log" else "desk_history"
             else -> "desk_settings"
         })
-        val shown = ShopTheme.fit(font, caption.string, 90)
+        val shown = ShopTheme.fit(font, caption.string, if (pawn && stock && panel.owner) 76 else 90)
         graphics.fill(left + 7, top + 19, left + 12 + font.width(shown), top + 31, finish.body)
         graphics.write(font, shown, left + 8, top + 22, GOLD)
     }
@@ -114,9 +115,18 @@ internal fun ShopDesk.draw(
         }
         stock && panel.owner -> {
             val coins = priceCoins(balance)
-            if (finish == ShopTheme.Finish.WALNUT) center(label("balance_short").string, 46, 93, 78, GOLD)
-            val width = font.width(coins)
-            if (width <= 77) graphics.write(font, coins.visualOrderText, left + 46 - width / 2, top + (if (finish == ShopTheme.Finish.WALNUT) 104 else 95), GOLD)
+            val caption = label("balance_short").string
+            val amountWidth = font.width(coins)
+            val space = if (pawn) 99 else 158
+            val margin = font.width(caption) + 6
+            val showLabel = margin + amountWidth <= space
+            if (showLabel) graphics.write(font, caption, left + 9, top + 96, GOLD)
+            if (amountWidth <= space) {
+                val x = left + 9 + if (showLabel) margin else 0
+                graphics.write(font, coins.visualOrderText, x, top + 96, GOLD)
+            } else {
+                graphics.write(font, ShopTheme.fit(font, balance.toString() + " b", space), left + 9, top + 96, INK)
+            }
         }
     }
 }

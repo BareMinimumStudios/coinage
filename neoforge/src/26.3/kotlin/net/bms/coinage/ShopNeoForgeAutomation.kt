@@ -10,7 +10,7 @@ internal object ShopNeoForgeAutomation {
     fun register(bus: IEventBus) {
         bus.addListener { event: RegisterCapabilitiesEvent ->
             event.registerBlockEntity(Capabilities.Item.BLOCK, CoinageBlocks.shopType) { shop, side ->
-                WorldlyContainerWrapper(shop.stock, side ?: Direction.DOWN)
+                WorldlyContainerWrapper(shop.automationInventory, side ?: Direction.DOWN)
             }
         }
     }

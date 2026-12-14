@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.Container
 import net.minecraft.world.ContainerHelper
 import net.minecraft.world.MenuProvider
-import net.minecraft.world.SimpleContainer
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
@@ -47,7 +46,8 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         private set
     internal val pageCount: Int get() = maxOf(1, ((offers.size.toLong() + ShopTrade.OFFERS_PER_PAGE - 1) / ShopTrade.OFFERS_PER_PAGE).toInt())
     val stock = ShopStock(this)
-    internal val register = SimpleContainer(27)
+    internal val register = ShopStock(this)
+    val automationInventory get() = if (shopBlock.pawn) register else stock
 
     private var displayItems: List<ShopOffer> = emptyList()
 
@@ -62,6 +62,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     internal fun acceptsOffer(slot: Int) = !presentation.design.single || offers.isEmpty() || offers.containsKey(slot)
 
     internal fun changeDisplay(action: ShopAction, offer: Int) {
+        if (shopBlock.pawn) return
         val next = presentation.change(action, offer)
         if (next == presentation || !next.design.accepts(offers.size)) return
         if (next.style != presentation.style) {
@@ -175,16 +176,16 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         return true
     }
 
-    override fun getContainerSize(): Int = stock.containerSize
-    override fun isEmpty(): Boolean = stock.isEmpty
-    override fun getItem(slot: Int): ItemStack = stock.getItem(slot)
-    override fun removeItem(slot: Int, amount: Int): ItemStack = stock.removeItem(slot, amount)
-    override fun removeItemNoUpdate(slot: Int): ItemStack = stock.removeItemNoUpdate(slot)
-    override fun setItem(slot: Int, stack: ItemStack) = stock.setItem(slot, stack)
-    override fun clearContent() = stock.clearContent()
+    override fun getContainerSize(): Int = automationInventory.containerSize
+    override fun isEmpty(): Boolean = automationInventory.isEmpty
+    override fun getItem(slot: Int): ItemStack = automationInventory.getItem(slot)
+    override fun removeItem(slot: Int, amount: Int): ItemStack = automationInventory.removeItem(slot, amount)
+    override fun removeItemNoUpdate(slot: Int): ItemStack = automationInventory.removeItemNoUpdate(slot)
+    override fun setItem(slot: Int, stack: ItemStack) = automationInventory.setItem(slot, stack)
+    override fun clearContent() = automationInventory.clearContent()
     override fun stillValid(player: Player): Boolean = canManage(player) &&
         level?.getBlockEntity(blockPos) === this && player.distanceToSqr(blockPos.x + .5, blockPos.y + .5, blockPos.z + .5) <= 64
-    override fun getSlotsForFace(side: Direction): IntArray = stock.getSlotsForFace(side)
+    override fun getSlotsForFace(side: Direction): IntArray = automationInventory.getSlotsForFace(side)
     override fun canPlaceItem(slot: Int, stack: ItemStack): Boolean = automationEnabled && !shopBlock.pawn
     override fun canTakeItem(target: Container, slot: Int, stack: ItemStack): Boolean = automationEnabled && shopBlock.pawn
     override fun canPlaceItemThroughFace(slot: Int, stack: ItemStack, side: Direction?): Boolean = canPlaceItem(slot, stack)
@@ -235,10 +236,10 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         return true
     }
 
-    fun withdraw(player: ServerPlayer): Boolean {
+    fun withdraw(player: ServerPlayer, fundsOnly: Boolean = false): Boolean {
         if (!canManage(player)) return false
         var collected = false
-        if (!register.isEmpty) {
+        if (!fundsOnly && !register.isEmpty) {
             for (i in 0 until register.containerSize) {
                 val stack = register.getItem(i)
                 if (stack.isEmpty) continue
@@ -249,7 +250,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
             if (collected) setChanged()
             if (!register.isEmpty) player.sendSystemMessage(Component.translatable("gui.coinage.register_space"))
         }
-        if (storedCoins == 0L) return collected
+        if ((shopBlock.pawn && !fundsOnly) || storedCoins == 0L) return collected
         val ledger = PurseLedger.get(player.server)
         val balance = ledger.balance(player.uuid)
         if (balance > Long.MAX_VALUE - storedCoins) return false
@@ -401,7 +402,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
-        presentation = ShopPresentation.unpack(tag.getInt("presentation"), tag.getInt("featured"))
+        presentation = if (shopBlock.pawn) ShopPresentation() else ShopPresentation.unpack(tag.getInt("presentation"), tag.getInt("featured"))
         if (tag.getBoolean("display_update")) {
             val ops = registries.createSerializationContext(NbtOps.INSTANCE)
             displayItems = tag.get("display")?.let { ShopOffer.LIST_CODEC.parse(ops, it).result().orElse(null) } ?: emptyList()

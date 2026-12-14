@@ -7,7 +7,7 @@ import net.minecraft.core.Direction
 internal object ShopFabricAutomation {
     fun register() {
         ItemStorage.SIDED.registerForBlockEntity({ shop, side ->
-            InventoryStorage.of(shop.stock, side ?: Direction.DOWN)
+            InventoryStorage.of(shop.automationInventory, side ?: Direction.DOWN)
         }, CoinageBlocks.shopType)
     }
 }

@@ -11,11 +11,11 @@ class ShopStock(private val shop: ShopEntity) : SimpleContainer(27), WorldlyCont
         shop.setChanged()
     }
 
-    override fun getSlotsForFace(side: Direction): IntArray = if (shop.automationEnabled) SLOTS else NO_SLOTS
+    override fun getSlotsForFace(side: Direction): IntArray = if (shop.automationEnabled && this === shop.automationInventory) SLOTS else NO_SLOTS
     override fun canPlaceItemThroughFace(slot: Int, stack: ItemStack, side: Direction?): Boolean =
-        shop.automationEnabled && !shop.shopBlock.pawn
+        shop.automationEnabled && this === shop.stock && !shop.shopBlock.pawn
     override fun canTakeItemThroughFace(slot: Int, stack: ItemStack, side: Direction): Boolean =
-        shop.automationEnabled && shop.shopBlock.pawn
+        shop.automationEnabled && this === shop.register && shop.shopBlock.pawn
 
     companion object {
         private val SLOTS = IntArray(27) { it }

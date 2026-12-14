@@ -121,7 +121,7 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
                 } else if (!staff.remove(id)) return
             }
             else -> {
-                if (!stockView || !shop.canEdit(player)) return
+                if (!stockView || shop.shopBlock.pawn || !shop.canEdit(player)) return
                 if (action == ShopAction.DESIGN && shop.multipleOffers) {
                     player.sendSystemMessage(Component.translatable("gui.coinage.remove_extra"))
                     return

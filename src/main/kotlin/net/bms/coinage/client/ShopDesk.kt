@@ -46,7 +46,14 @@ internal class ShopDesk(
     val stock get() = tab == ShopTab.STOCK
     val settings get() = tab == ShopTab.SETTINGS
     val display get() = tab == ShopTab.DISPLAY
-    val title get() = label(if (pending) "contract" else tab.key)
+    val pawn get() = ShopEditorData.isPawnShop(menu.slots[53].item)
+    private fun tabKey(target: ShopTab) = when (target) {
+        ShopTab.STOCK -> if (pawn) "payouts" else "stock_label"
+        ShopTab.OFFERS -> if (pawn) "wanted_items" else target.key
+        ShopTab.HISTORY -> if (pawn) "purchases" else "sales"
+        else -> target.key
+    }
+    val title get() = label(if (pending) "contract" else tabKey(tab))
     private var confirmRemove = false
     var adjusting = false
         private set
@@ -119,11 +126,16 @@ internal class ShopDesk(
             widget.visible = ownerView && when (target) {
                 ShopTab.HISTORY -> canRead
                 ShopTab.OFFERS -> editor && ShopClient.available()
-                ShopTab.DISPLAY -> editor
+                ShopTab.DISPLAY -> editor && !pawn
                 ShopTab.SETTINGS -> panel.owner
                 else -> true
             }
             if (widget.visible) {
+                val name = label(tabKey(target))
+                if (widget.message != name) {
+                    widget.message = name
+                    widget.setTooltip(Tooltip.create(name))
+                }
                 widget.setY(y)
                 y += 21
             }

@@ -100,6 +100,10 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             val entries = shop.recentActivity()
             for ((index, entry) in entries.withIndex()) {
                 display.setItem(36 + index, entry.item.copy().apply {
+                    if (!entry.payment.isEmpty) {
+                        ShopEditorData.markOrderPreview(this, entry.units, entry.price, 0)
+                        ShopEditorData.markPayment(this, entry.payment)
+                    }
                     set(DataComponents.CUSTOM_NAME, Component.translatable(
                         if (shop.shopBlock.pawn) "gui.coinage.activity_sale" else "gui.coinage.activity_purchase",
                         entry.player, entry.units, entry.item.hoverName).withStyle { it.withItalic(false) })

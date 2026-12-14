@@ -4,12 +4,12 @@ Choose **Manage** to open the side tabs. Hover over an icon to see its name. Cho
 
 ## Make an offer
 
-Open **Manage → Edit offers**. On a counter, choose **New offer** to add another trade.
+Open **Manage → Edit offers** in a regular shop or **Manage → Wanted items** in a pawn shop. On a counter, choose **New offer** to add another trade.
 
 1. Click the product and pick an item from your inventory. The shop copies the item as a sample. You keep the original.
 2. Type the quantity per trade or use **−** and **+**. You can sell a stack even if you only have one sample.
 3. Choose the payment. For coins, enter a bronze amount or an expression such as `2 * silver + 5`. For barter, click **Coins**, select an item and enter the number required. Named tokens must match their item data.
-4. Choose **Save**. Add merchandise or payment items in **Stock**.
+4. Choose **Save**. Add goods in **Merchandise** or fund the pawn shop in **Payouts**.
 
 ![Choosing a product from the inventory](screenshots/17-choose-product.png)
 
@@ -23,16 +23,29 @@ Choose a filled **Money Bag** as the payment item to require a matching physical
 
 ![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.png)
 
-A regular shop sells goods from stock. A pawn shop buys goods from customers. Both currently support the same display styles. On a pawn shop, the display shows what the shop wants to buy.
+When selling to a pawn shop, choose **1 offer**, **1 stack**, or **Max**. Check the quantity on the left and the payout on the right before selecting **Sell**.
 
-| Shop | Coin trades | Item trades |
-| --- | --- | --- |
-| Regular | The customer pays into the shop balance. | The customer's payment goes into the register. |
-| Pawn | The shop pays from its balance and stores purchases in stock. | The shop pays from stock and stores purchases in the register. |
+![Selling two apples for two emeralds](screenshots/22-pawn-bulk.png)
 
-Item trades put what the customer hands over in a separate 27-slot register. Choose **Manage → Stock → Collect** to move those items into your inventory and any stored coins into your purse. Items that don’t fit stay in the register. A full register blocks new trades that need more space.
+## Stock and purchases
 
-## Display
+**Regular shops** sell from **Merchandise**. Customers pay with coins or items. **Collect** moves the coin balance to your purse and item payments from the register to your inventory. **Sales** lists recent orders.
+
+**Pawn shops** buy from customers at a multi-offer counter. Set the goods you want under **Wanted items**. Open **Payouts** to add payment items, deposit physical coins with **Coins**, or transfer your balance with **Purse**.
+
+![Pawn shop payouts and separate collection controls](screenshots/20-pawn-payouts.png)
+
+- **Collect** takes purchased goods from the register and leaves payout funds in place.
+- **Refund** returns the remaining coin balance to your purse.
+- **Purchases** lists recent orders. With automation enabled, hoppers can take purchases from the register. They cannot take payment items.
+
+![Purchases paid in emeralds and silver](screenshots/21-pawn-purchases.png)
+
+Each register has 27 slots. Anything that won’t fit in your inventory stays there. Even an inexhaustible pawn shop needs space for the goods it buys. A full register stops purchases that won’t fit before money or items change hands.
+
+Existing pawn shops use the counter automatically. Items already in stock remain in **Payouts** because older shops mixed purchases and payment items. You can take older purchases out manually.
+
+## Regular shop displays
 
 ![Seven display styles in Minecraft](screenshots/07-displays.png)
 
@@ -59,7 +72,7 @@ To move a pinned item, choose **Style**. Cycle through the positions and turn th
 
 ![Single-offer display settings](screenshots/09-style.png)
 
-**Available only** hides offers without enough stock for one trade. A pawn shop also needs enough room and coins to buy the goods. The offer stays in the list so you can still edit it.
+**Available only** hides offers without enough stock for one trade. The offer stays in the list so you can still edit it.
 
 ## Staff
 
@@ -84,7 +97,7 @@ Before hiring, click the daily amount and percentage to change them. Both start 
 - The first qualifying customer coin trade in each 24,000 ticks of world time pays the daily wage in bronze. Missed days do not accumulate.
 - Barter does not trigger payroll. Commission uses the coin total for the whole order and rounds down to whole bronze. A 5% share of a two-silver sale earns 10 bronze at the default exchange rates. The shop can promise up to 100% across all invitations and signed contracts.
 - The shop pays from its balance after the trade. Pawn shops need enough left after paying the seller. The owner’s and signed employees’ own trades never trigger pay.
-- Contracts are paid in roster order. If the shop cannot cover an employee’s payment, that employee skips the commission and the wage can still be paid on a later trade that day. Staff can receive funds offline. Hover over a receipt in **Trades** to see total staff pay.
+- Contracts are paid in roster order. If the shop cannot cover an employee’s payment, that employee skips the commission and the wage can still be paid on a later trade that day. Staff can receive funds offline. Hover over a receipt in **Sales** or **Purchases** to see total staff pay.
 
 After signing, bring a plain book and choose **Staff → Copy** to keep a signed record. This uses one book. The document records the role, pay and shop coordinates. Giving it to another player does not give them permission to work at the shop.
 

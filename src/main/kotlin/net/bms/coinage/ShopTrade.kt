@@ -15,7 +15,6 @@ internal object ShopTrade {
         ORDER_LIMIT("order_limit"),
         SOLD_OUT("sold_out"),
         SHOP_FUNDS("shop_funds"),
-        SHOP_STORAGE("shop_storage"),
         SHOP_BALANCE("shop_balance"),
         REGISTER_FULL("register_full"),
         PAYMENT_MISSING("payment_missing"),
@@ -41,8 +40,8 @@ internal object ShopTrade {
 
     fun plan(
         inventory: Container, stock: Container, balance: Long, storedCoins: Long,
-        offer: ShopOffer, unitPrice: Long, batches: Int, pawn: Boolean, unlimited: Boolean
-    ): Plan? = evaluate(inventory, stock, balance, storedCoins, offer, unitPrice, batches, pawn, unlimited) as? Plan
+        offer: ShopOffer, unitPrice: Long, batches: Int, pawn: Boolean, unlimited: Boolean, till: Container? = null
+    ): Plan? = evaluate(inventory, stock, balance, storedCoins, offer, unitPrice, batches, pawn, unlimited, till) as? Plan
 
     fun evaluate(
         inventory: Container, stock: Container, balance: Long, storedCoins: Long,
@@ -60,10 +59,9 @@ internal object ShopTrade {
             val outgoing = if (pawn) payment else goods
             if (!InventoryTransactions.removeMatching(player, incoming, minOf(36, player.containerSize)))
                 return Rejected(if (pawn) Failure.PLAYER_ITEMS else Failure.PAYMENT_MISSING)
-            if (!unlimited) {
-                if (!InventoryTransactions.removeMatching(merchandise, outgoing)) return Rejected(Failure.SOLD_OUT)
-                if (register == null || !InventoryTransactions.insert(register, incoming)) return Rejected(Failure.REGISTER_FULL)
-            }
+            if (!unlimited && !InventoryTransactions.removeMatching(merchandise, outgoing)) return Rejected(Failure.SOLD_OUT)
+            if ((pawn || !unlimited) && (register == null || !InventoryTransactions.insert(register, incoming)))
+                return Rejected(Failure.REGISTER_FULL)
             if (!InventoryTransactions.insert(player, outgoing, minOf(36, player.containerSize))) return Rejected(Failure.PLAYER_SPACE)
             return Plan(player, merchandise, balance, storedCoins, register)
         }
@@ -76,8 +74,9 @@ internal object ShopTrade {
         val items = template.copyWithCount(template.count * batches)
         if (pawn) {
             if (!InventoryTransactions.removeMatching(playerCopy, items, 36)) return Rejected(Failure.PLAYER_ITEMS)
-            if (!unlimited && !InventoryTransactions.insert(stockCopy, items)) return Rejected(Failure.SHOP_STORAGE)
-            return Plan(playerCopy, stockCopy, balance + price, if (unlimited) storedCoins else storedCoins - price)
+            val register = till?.let(::copy) ?: return Rejected(Failure.REGISTER_FULL)
+            if (!InventoryTransactions.insert(register, items)) return Rejected(Failure.REGISTER_FULL)
+            return Plan(playerCopy, stockCopy, balance + price, if (unlimited) storedCoins else storedCoins - price, register)
         }
         val payment = CurrencyPayment.plan(playerCopy, balance, price) ?: return Rejected(Failure.PLAYER_FUNDS)
         payment.apply(playerCopy)
@@ -87,34 +86,32 @@ internal object ShopTrade {
     }
 
     fun availableUnits(stock: Container, coins: Long, offer: ShopOffer, price: Long, pawn: Boolean, unlimited: Boolean, till: Container? = null): Int {
-        if (unlimited) return UNLIMITED
-        if (offer.barter) {
-            val incoming = if (pawn) offer.stack else offer.payment
-            val outgoing = if (pawn) offer.payment else offer.stack
-            val supply = (0 until stock.containerSize).sumOf {
-                val item = stock.getItem(it)
-                if (ItemStack.isSameItemSameComponents(item, outgoing)) item.count else 0
+        if (unlimited && !pawn) return UNLIMITED
+        if (price <= 0 || offer.stack.isEmpty) return 0
+        val batches = when {
+            unlimited -> Long.MAX_VALUE
+            pawn && !offer.barter -> coins / price
+            else -> {
+                val outgoing = if (pawn) offer.payment else offer.stack
+                val supply = (0 until stock.containerSize).sumOf { slot ->
+                    val item = stock.getItem(slot)
+                    if (ItemStack.isSameItemSameComponents(item, outgoing)) item.count else 0
+                }
+                (supply / outgoing.count).toLong()
             }
-            if (till == null) return 0
-            val space = (0 until till.containerSize).sumOf {
-                val item = till.getItem(it)
-                if (item.isEmpty || ItemStack.isSameItemSameComponents(item, incoming))
-                    minOf(till.maxStackSize, incoming.maxStackSize) - item.count else 0
-            }
-            return minOf(supply / outgoing.count, space / incoming.count) * offer.stack.count
         }
-        val template = offer.stack
-        val stockUnits = (0 until stock.containerSize).sumOf { slot ->
-            val stack = stock.getItem(slot)
-            val matching = ItemStack.isSameItemSameComponents(stack, template)
-            if (pawn) {
-                if (stack.isEmpty || matching) (minOf(stock.maxStackSize, template.maxStackSize) - stack.count).coerceAtLeast(0)
-                else 0
-            } else if (matching) stack.count else 0
+        if (!pawn && !offer.barter) {
+            return minOf(batches, (Long.MAX_VALUE - coins) / price).toInt() * offer.stack.count
         }
-        val availableBatches = stockUnits / template.count
-        val fundedBatches = if (pawn) coins / price else (Long.MAX_VALUE - coins) / price
-        return minOf(availableBatches.toLong(), fundedBatches).toInt() * template.count
+        val incoming = if (pawn) offer.stack else offer.payment
+        if (till == null) return 0
+        val space = (0 until till.containerSize).sumOf { slot ->
+            val item = till.getItem(slot)
+            if (item.isEmpty || ItemStack.isSameItemSameComponents(item, incoming))
+                (minOf(till.maxStackSize, incoming.maxStackSize) - item.count).coerceAtLeast(0)
+            else 0
+        }
+        return minOf(batches, (space / incoming.count).toLong()).toInt() * offer.stack.count
     }
 
     private fun copy(container: Container): SimpleContainer = SimpleContainer(container.containerSize).also { copy ->

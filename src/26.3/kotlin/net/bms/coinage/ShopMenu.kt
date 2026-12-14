@@ -196,7 +196,8 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
                 if (slot == 52) page = if (button == 1) shop.pageCount - 1 else (page + 1).coerceAtMost(shop.pageCount - 1)
             }
             if (slot == 45 && stockView && canManage(player) && type == ContainerInput.PICKUP && button == 0) shop.setAutomation(player, !shop.automationEnabled)
-            if (slot == 49 && stockView && canManage(player) && player is ServerPlayer && type == ContainerInput.PICKUP && button == 0) shop.withdraw(player)
+            if (slot == 49 && stockView && canManage(player) && player is ServerPlayer && type == ContainerInput.PICKUP &&
+                (button == 0 || button == 1 && shop.shopBlock.pawn)) shop.withdraw(player, fundsOnly = button == 1)
             if (slot == 50 && stockView && player is ServerPlayer && type == ContainerInput.PICKUP && button in 0..1 &&
                 shop.shopBlock.pawn && canManage(player)) {
                 val success = if (button == 0) shop.fundInventory(player)

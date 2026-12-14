@@ -63,7 +63,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         }
         if (amount.isEmpty()) amount = currentItem.count.coerceAtLeast(1).toString()
         quantity = addRenderableWidget(EditBox(font, left + 158, top + 54, 31, 12,
-            Component.translatable("gui.coinage.offer_template"))).apply {
+            Component.translatable(if (pawn) "gui.coinage.wanted_per_trade" else "gui.coinage.offer_template"))).apply {
             setBordered(false)
             setMaxLength(3)
             value = amount
@@ -270,12 +270,12 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             return
         }
         val badgeLeft = ShopTheme.directionBadge(graphics, font, left + PANEL_WIDTH - 12, top + 4, finish, pawn)
-        graphics.drawString(font, ShopTheme.fit(font, title.string, badgeLeft - left - 16), left + 12, top + 6, ShopTheme.GOLD, false)
+        graphics.drawString(font, ShopTheme.fit(font, if (pawn) Component.translatable("gui.coinage.wanted_items").string else title.string, badgeLeft - left - 16), left + 12, top + 6, ShopTheme.GOLD, false)
         val heading = if (single) Component.translatable("gui.coinage.one_product")
             else Component.translatable("gui.coinage.offer_id", savedNumber)
         graphics.drawString(font, heading, left + 12, top + 24, ShopTheme.GOLD, false)
-        graphics.drawString(font, Component.translatable("gui.coinage.offer_template"), left + 12, top + 39, ShopTheme.INK, false)
-        graphics.drawString(font, Component.translatable("gui.coinage.payment_per_trade"), left + 12, top + 74, ShopTheme.INK, false)
+        graphics.drawString(font, Component.translatable(if (pawn) "gui.coinage.wanted_per_trade" else "gui.coinage.offer_template"), left + 12, top + 39, ShopTheme.INK, false)
+        graphics.drawString(font, Component.translatable(if (pawn) "gui.coinage.payout_per_trade" else "gui.coinage.payment_per_trade"), left + 12, top + 74, ShopTheme.INK, false)
         field(graphics, left + 155, top + 51, 37, quantity.isFocused)
         field(graphics, left + 134, top + 86, 79, price.isFocused)
         val hint = when {
