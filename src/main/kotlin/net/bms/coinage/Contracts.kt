@@ -3,15 +3,16 @@ package net.bms.coinage
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import java.util.UUID
+import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.CustomData
-import net.minecraft.world.item.component.ItemLore
 
 internal class Contracts(private val changed: () -> Unit) {
     data class Signature(val name: String, val token: String, val remaining: Int)
@@ -37,7 +38,12 @@ internal class Contracts(private val changed: () -> Unit) {
         changed()
         return ItemStack(CoinageItems.contract, count).apply {
             set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.contract_signed"))
-            set(DataComponents.LORE, ItemLore(listOf(Component.translatable("gui.coinage.application", signature.name))))
+            set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+            val signer = Component.literal(signature.name).withStyle(ChatFormatting.GOLD)
+            set(DataComponents.LORE, menuLore(listOf(
+                Component.translatable("gui.coinage.application", signer).withStyle(ChatFormatting.GRAY),
+                Component.translatable("gui.coinage.hand_contract").withStyle(ChatFormatting.AQUA)
+            )))
             set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
                 putString("coinage_signature", "$key/${signature.token}")
             }))
@@ -74,13 +80,16 @@ internal class Contracts(private val changed: () -> Unit) {
         val codec: Codec<Map<String, Signature>> = Codec.unboundedMap(Codec.STRING, signatureCodec)
 
         fun properties(properties: Item.Properties): Item.Properties = properties.stacksTo(16)
-            .component(DataComponents.LORE, ItemLore(listOf(Component.translatable("tooltip.coinage.contract"))))
+            .component(DataComponents.LORE, menuLore(listOf(
+                Component.translatable("tooltip.coinage.contract").withStyle(ChatFormatting.AQUA),
+                Component.translatable("tooltip.coinage.contract_stack").withStyle(ChatFormatting.GRAY)
+            )))
 
         fun sign(player: ServerPlayer, hand: InteractionHand): Boolean {
             val stack = player.getItemInHand(hand)
             if (stack.count !in 1..16 || stack.has(DataComponents.CUSTOM_DATA)) return false
-            val server = player.level().server ?: return false
-            val registry = PurseLedger.get(server).contracts
+            val server: MinecraftServer? = player.level().server
+            val registry = PurseLedger.get(server ?: return false).contracts
             player.setItemInHand(hand, registry.issue(player.uuid, player.name.string, stack.count))
             player.sendSystemMessage(Component.translatable("gui.coinage.hand_contract"))
             return true

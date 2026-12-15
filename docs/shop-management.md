@@ -113,7 +113,7 @@ Click the finish name to cycle through 11 woods on cases, shelves and hooks. Bla
 ## Staff
 
 1. Craft **one paper and one ink sac** together. Picking up paper unlocks the recipe. You can also find **Shop Contract** in the Coinage Creative tab.
-2. Use the contract in hand to sign the whole stack. Contracts signed by the same player stack up to 16. Split off one and hand it to the owner.
+2. Use the contract in hand to sign the whole stack. Signed contracts shimmer and show the signer in gold. Contracts signed by the same player stack up to 16. Split off one and hand it to the owner.
 3. The owner holds it in their main hand and opens **Manage → Staff**.
 4. Choose the role, agree on any pay and select **Hire**. Each successful hire consumes one signed contract. Only give contracts to owners you want to work for.
 
