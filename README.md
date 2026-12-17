@@ -1,6 +1,6 @@
 # Coinage
 
-![Coinage banner](docs/branding/coinage-banner.png)
+![Coinage banner](docs/branding/coinage-banner.webp)
 
 Coinage adds physical coins, a personal purse, piggy banks, player shops, pawn shops, and currency trades for villagers and wandering traders.
 
@@ -15,13 +15,13 @@ By pokesmells and Bare Minimum Studios.
 
 A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
 
-<p align="center"><a href="docs/screenshots/01-player-shop.png"><img src="docs/screenshots/01-player-shop.png" width="49%" alt="Shop selling items"></a> <a href="docs/screenshots/03-bulk-order.png"><img src="docs/screenshots/03-bulk-order.png" width="49%" alt="Bulk order with the total in coins"></a></p>
+<p align="center"><a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" width="49%" alt="Shop selling items"></a> <a href="docs/screenshots/03-bulk-order.webp"><img src="docs/screenshots/03-bulk-order.webp" width="49%" alt="Bulk order with the total in coins"></a></p>
 
 ### Pick a display
 
 Sneak and use a shop in the air to choose a design before placing it. A counter holds multiple offers. For one product, choose a merchant crate, angled glass case, two-tier shelf, hanging hook, market blanket or window sill. Preview the display, turn it around and change the finish in **Manage → Display**. Cases, shelves and hooks have 11 wood finishes. Blankets come in 16 colors.
 
-<p align="center"><a href="docs/screenshots/33-merchant-crates.png"><img src="docs/screenshots/33-merchant-crates.png" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="docs/screenshots/32-chain-hook.png"><img src="docs/screenshots/32-chain-hook.png" width="49%" alt="Hanging shop hook on a chain"></a></p>
+<p align="center"><a href="docs/screenshots/33-merchant-crates.webp"><img src="docs/screenshots/33-merchant-crates.webp" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="docs/screenshots/32-chain-hook.webp"><img src="docs/screenshots/32-chain-hook.webp" width="49%" alt="Hanging shop hook on a chain"></a></p>
 
 ### Manage stock and hire staff
 
@@ -29,13 +29,13 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 - **Contracts** let you hire a clerk, stockkeeper or manager. Have the applicant craft a contract with paper and an ink sac, sign it and give it to you. Hold it and open **Staff** to set a role, daily wage or commission.
 - **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
 
-<p align="center"><a href="docs/screenshots/20-pawn-payouts.png"><img src="docs/screenshots/20-pawn-payouts.png" width="49%" alt="Funding a pawn shop"></a> <a href="docs/screenshots/21-pawn-purchases.png"><img src="docs/screenshots/21-pawn-purchases.png" width="49%" alt="Collecting purchased goods from the register"></a></p>
+<p align="center"><a href="docs/screenshots/20-pawn-payouts.webp"><img src="docs/screenshots/20-pawn-payouts.webp" width="49%" alt="Funding a pawn shop"></a> <a href="docs/screenshots/21-pawn-purchases.webp"><img src="docs/screenshots/21-pawn-purchases.webp" width="49%" alt="Collecting purchased goods from the register"></a></p>
 
 ## Set prices across the server
 
 Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market** tab to enroll it. Open **Manage prices** or run `/coinage market` to search for an item and set its price across participating shops.
 
-<p align="center"><a href="docs/screenshots/36-market-manager.png"><img src="docs/screenshots/36-market-manager.png" width="49%" alt="Operator price list"></a> <a href="docs/screenshots/37-market-price.png"><img src="docs/screenshots/37-market-price.png" width="49%" alt="Minimum, base and maximum price for carrots"></a></p>
+<p align="center"><a href="docs/screenshots/36-market-manager.webp"><img src="docs/screenshots/36-market-manager.webp" width="49%" alt="Operator price list"></a> <a href="docs/screenshots/37-market-price.webp"><img src="docs/screenshots/37-market-price.webp" width="49%" alt="Minimum, base and maximum price for carrots"></a></p>
 
 - **Fixed** keeps the same price per item. Four apples at seven bronze each cost 28 bronze.
 - **Dynamic** follows supply and demand within your limits. With a minimum of three, a base of five and a maximum of eight bronze, four carrots start at 20 bronze and stay between 12 and 32.
@@ -43,13 +43,13 @@ Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market*
 
 Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
 
-<p align="center"><a href="docs/screenshots/38-market-lock.png"><img src="docs/screenshots/38-market-lock.png" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="docs/screenshots/35-dynamic-prices.png"><img src="docs/screenshots/35-dynamic-prices.png" width="49%" alt="Coin and item offers in a participating shop"></a></p>
+<p align="center"><a href="docs/screenshots/38-market-lock.webp"><img src="docs/screenshots/38-market-lock.webp" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="docs/screenshots/35-dynamic-prices.webp"><img src="docs/screenshots/35-dynamic-prices.webp" width="49%" alt="Coin and item offers in a participating shop"></a></p>
 
 ## Trade with villagers and NPCs
 
 Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
 
-<p align="center"><a href="docs/screenshots/05-villager-purse.png"><img src="docs/screenshots/05-villager-purse.png" width="49%" alt="Purse open during a villager trade"></a> <a href="docs/screenshots/06-easynpc-trading.png"><img src="docs/screenshots/06-easynpc-trading.png" width="49%" alt="Easy NPC trading with coin prices"></a></p>
+<p align="center"><a href="docs/screenshots/05-villager-purse.webp"><img src="docs/screenshots/05-villager-purse.webp" width="49%" alt="Purse open during a villager trade"></a> <a href="docs/screenshots/06-easynpc-trading.webp"><img src="docs/screenshots/06-easynpc-trading.webp" width="49%" alt="Easy NPC trading with coin prices"></a></p>
 
 [Shop guide and operator commands](docs/shop-management.md) · [Full screenshot gallery](docs/screenshots/)
 

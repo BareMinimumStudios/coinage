@@ -14,7 +14,7 @@ Look toward a shop from within 12 blocks. The icon turns to face you. It can tak
 
 Turn off **Shop icons** in the client settings to hide these warnings. The text still shows availability. Price previews have a separate switch.
 
-![Owner view showing a full register, a sold-out offer and low stock from left to right](screenshots/30-shop-alerts.png)
+![Owner view showing a full register, a sold-out offer and low stock from left to right](screenshots/30-shop-alerts.webp)
 
 ## Make an offer
 
@@ -27,35 +27,35 @@ Open **Manage → Edit offers** in a regular shop or **Manage → Wanted items**
 
 To remove an offer, click the trash can and check the offer number and item. Choose **Delete** to remove it or **Cancel** to keep editing.
 
-![Confirming which offer to remove](screenshots/27-delete-offer.png)
+![Confirming which offer to remove](screenshots/27-delete-offer.webp)
 
-![Choosing a product from the inventory](screenshots/17-choose-product.png)
+![Choosing a product from the inventory](screenshots/17-choose-product.webp)
 
 The price covers the entire stack. At the default rates, `200` buys four diamonds for two silver in this example. A regular shop sells the diamonds. A pawn shop buys them from the customer.
 
-![Setting a pawn shop payout for four diamonds](screenshots/16-pawn-editor.png)
+![Setting a pawn shop payout for four diamonds](screenshots/16-pawn-editor.webp)
 
-![A pawn shop paying two emeralds for three apples](screenshots/11-barter.png)
+![A pawn shop paying two emeralds for three apples](screenshots/11-barter.webp)
 
 Choose a filled **Money Bag** as the payment item to require a matching physical pouch. Hover over the offer to see the coins inside. Each trade needs its own matching pouch. For example, buying twice requires two pouches with 20 silver and 3 bronze each. Choose **Coins** instead to accept the equivalent value without requiring a bag.
 
-![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.png)
+![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.webp)
 
 When selling to a pawn shop, choose **1 offer**, **1 stack**, or **Max**. Check the quantity on the left and the payout on the right before selecting **Sell**.
 
-![Selling two apples for two emeralds](screenshots/22-pawn-bulk.png)
+![Selling two apples for two emeralds](screenshots/22-pawn-bulk.webp)
 
 ## Stock and purchases
 
 Hover over **?** for a quick explanation. Click it to keep the instructions open, then click **<** to return to the items.
 
-![Regular shop stock and collection](screenshots/23-shop-merchandise.png)
+![Regular shop stock and collection](screenshots/23-shop-merchandise.webp)
 
 **Regular shops** sell from **Merchandise**. Customers pay with coins or items. **Collect** moves the coin balance to your purse and item payments from the register to your inventory. **Sales** lists recent orders.
 
 **Pawn shops** buy from customers at a multi-offer counter. Set the goods you want under **Wanted items**. Open **Payouts** to add payment items, deposit physical coins with **Coins**, or transfer your balance with **Purse**.
 
-![Pawn shop payouts and separate collection controls](screenshots/20-pawn-payouts.png)
+![Pawn shop payouts and separate collection controls](screenshots/20-pawn-payouts.webp)
 
 - **Collect** takes purchased goods from the register and leaves payout funds in place.
 - **Refund** returns the remaining coin balance to your purse.
@@ -63,7 +63,7 @@ Hover over **?** for a quick explanation. Click it to keep the instructions open
 
 Scroll through the trade history or use the arrows below the receipts.
 
-![Purchases paid in emeralds and silver](screenshots/21-pawn-purchases.png)
+![Purchases paid in emeralds and silver](screenshots/21-pawn-purchases.webp)
 
 Each register has 27 slots. Anything that won’t fit in your inventory stays there. Even an inexhaustible pawn shop needs space for the goods it buys. A full register stops purchases that won’t fit before money or items change hands.
 
@@ -71,7 +71,7 @@ Existing pawn shops use the counter automatically. When loading a shop saved bef
 
 Under **Manage → Settings**, click the hopper to turn automation on or off. The label and the colored square show the current setting.
 
-![Hoppers enabled](screenshots/24-hoppers.png)
+![Hoppers enabled](screenshots/24-hoppers.webp)
 
 ## Regular shop displays
 
@@ -87,14 +87,14 @@ Both shelf levels show the same product. Hang a single hook below a chain or bea
 
 Item payments use the requested item’s icon and count. Their prices stay fixed even when the shared market is enabled. Each single-product display shows the quantity per trade in gold and the base price beside it or below it. The items on display are decorative. A shelf marked **×4** with two silver coins sells four items for two silver.
 
-![Display case, shelf, hanging hook and merchant crates holding logs and ingots](screenshots/31-shop-placement.png)
-![Glass display case and two-tier shelf](screenshots/13-case-shelf.png)
-![Hanging hook with a low stock warning beside the chain](screenshots/32-chain-hook.png)
-![Market blanket and window sill](screenshots/15-blanket-sill.png)
+![Display case, shelf, hanging hook and merchant crates holding logs and ingots](screenshots/31-shop-placement.webp)
+![Glass display case and two-tier shelf](screenshots/13-case-shelf.webp)
+![Hanging hook with a low stock warning beside the chain](screenshots/32-chain-hook.webp)
+![Market blanket and window sill](screenshots/15-blanket-sill.webp)
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
 
-![An amethyst shard for two emeralds](screenshots/08-prices.png)
+![An amethyst shard for two emeralds](screenshots/08-prices.webp)
 
 To move a pinned item, click the block icon. Cycle through the positions and click the circular arrow to turn the item 45 degrees at a time. Other products change places to make room. Choose **Done** to return to the display controls. Check the shop in the world to see the item’s angle.
 
@@ -102,13 +102,13 @@ To move a pinned item, click the block icon. Cycle through the positions and cli
 
 Click the finish name to cycle through 11 woods on cases, shelves and hooks. Blankets have 16 colors and window sills have two finishes. The counter and merchant crate each have one finish. Drag in the preview to inspect the shop from another angle. This only changes your view.
 
-![Merchant crates displaying swords, bread, apples, oak logs and netherite ingots](screenshots/33-merchant-crates.png)
+![Merchant crates displaying swords, bread, apples, oak logs and netherite ingots](screenshots/33-merchant-crates.webp)
 
-![Orange blanket in the display editor](screenshots/29-blanket-preview.png)
+![Orange blanket in the display editor](screenshots/29-blanket-preview.webp)
 
-![Block icon beside Offers and live counter preview](screenshots/25-display-style.png)
+![Block icon beside Offers and live counter preview](screenshots/25-display-style.webp)
 
-![Rotate a pinned item with the circular arrow](screenshots/26-rotate.png)
+![Rotate a pinned item with the circular arrow](screenshots/26-rotate.webp)
 
 ## Staff
 
@@ -127,7 +127,7 @@ Shop owners control staffing, hopper settings, funding and collections. A contra
 
 ### Pay
 
-![Offering a clerk a daily wage and commission](screenshots/10-pay.png)
+![Offering a clerk a daily wage and commission](screenshots/10-pay.webp)
 
 Before hiring, click the daily amount and percentage to change them. Both start at zero. Inexhaustible shops only support unpaid roles.
 
@@ -154,21 +154,21 @@ The shop chunk must stay loaded. Remote customers trade against the same stock a
 
 Look at a shop and run `/coinage shop manage` as an operator. You can also open **Manage** at the shop. Choose the chart tab, **Market**, then **Join market** or **Leave market**. This works on another player's shop without taking ownership. Only operators can change approval. Remote shop shortcuts remain trading-only.
 
-![Operator market controls](screenshots/34-shop-market.png)
+![Operator market controls](screenshots/34-shop-market.webp)
 
 Enable **Shop market** in Fzzy Config. An operator can then open **Market → Manage prices** or run `/coinage market` anywhere. The list applies to every participating shop. Choose **Add item**, search by name or item ID, and select the item.
 
-![Market Manager](screenshots/36-market-manager.png)
+![Market Manager](screenshots/36-market-manager.webp)
 
 - **Fixed** sets one price per item. At 7 bronze each, four apples always cost 28 bronze.
 - **Dynamic** sets a minimum, base and maximum. At 3, 5 and 8 bronze per carrot, four carrots start at 20 bronze and stay between 12 and 32. You can enter expressions such as `2 * silver + 10`. Save stores the result in bronze.
 - **Limits only** keeps the owner's base and bounds the final price. Use two values in Fzzy Config for this option.
 
-![Setting a dynamic carrot price](screenshots/37-market-price.png)
+![Setting a dynamic carrot price](screenshots/37-market-price.webp)
 
 Owners can change the quantity. For fixed and dynamic rules, the server calculates the coin amount automatically and locks the price field. Leaving the market restores the shop's previous prices. A new offer created under a lock starts with the server base. Item payments stay unchanged. Eligible Easy NPC coin trades also use the rules.
 
-![A locked price in the owner's offer editor](screenshots/38-market-lock.png)
+![A locked price in the owner's offer editor](screenshots/38-market-lock.webp)
 
 ### Pack settings
 
