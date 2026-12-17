@@ -154,6 +154,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag = CompoundTag().apply {
         putBoolean("display_update", true)
+        putBoolean("marketApproved", marketApproved)
         putInt("presentation", presentation.packed())
         putInt("featured", presentation.featured.takeIf { number ->
             val offer = offers[number - 1]
@@ -239,13 +240,14 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     fun canManage(player: Player): Boolean = owner == player.uuid || isOperator(player)
 
-    internal fun isOperator(player: Player): Boolean = (player as? ServerPlayer)?.permissions()?.hasPermission(Permission.HasCommandLevel(PermissionLevel.byId(2))) == true
+    internal fun isOperator(player: Player): Boolean = player.isMarketOperator()
 
     internal fun approveMarket(player: ServerPlayer, enabled: Boolean): Boolean {
         if (!isOperator(player) || owner == null) return false
         if (marketApproved != enabled) {
             marketApproved = enabled
             setChanged()
+            updateDisplay()
         }
         return true
     }
@@ -266,8 +268,17 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         if (stack.isEmpty || stack.count > stack.maxStackSize) return false
         if (!payment.isEmpty && (payment.count > payment.maxStackSize || payment.count.toLong() != price)) return false
         val previous = offers[slot]
-        if (previous != null && previous.price == price && ItemStack.matches(previous.stack, stack) && ItemStack.matches(previous.payment, payment)) return true
-        offers[slot] = ShopOffer(slot, price, stack.copy(), payment.copy())
+        val config = CurrencyValues.configuration?.market
+        val managed = if (payment.isEmpty && marketApproved && config?.enabled == true)
+            config.rule(BuiltInRegistries.ITEM.getKey(stack.item).toString())?.bundle(stack.count) else null
+        // Preserve the independent price when editing an existing listed product.
+        val storedPrice = when {
+            managed == null -> price
+            previous != null && !previous.barter && previous.stack.item === stack.item -> previous.price
+            else -> managed
+        }
+        if (previous != null && previous.price == storedPrice && ItemStack.matches(previous.stack, stack) && ItemStack.matches(previous.payment, payment)) return true
+        offers[slot] = ShopOffer(slot, storedPrice, stack.copy(), payment.copy())
         cachedOffers = null
         setChanged()
         if (!presentation.hideEmpty) updateDisplay()
@@ -397,7 +408,8 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units, total, paid, offer.payment.copy()))
         if (activity.size > ShopActivity.LIMIT) activity.removeLast()
         setChanged()
-        if (market != null && owner != player.uuid) {
+        if (market != null && owner != player.uuid && CurrencyValues.configuration?.market
+                ?.rule(BuiltInRegistries.ITEM.getKey(offer.stack.item).toString())?.fixed != true) {
             market.record(BuiltInRegistries.ITEM.getKey(offer.stack.item).toString(), if (shopBlock.pawn) -units else units)
             ledger.setDirty()
         }
@@ -445,6 +457,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         super.loadAdditional(tag)
         presentation = if (shopBlock.pawn) ShopPresentation() else ShopPresentation.unpack(tag.getIntOr("presentation", 0), tag.getIntOr("featured", 0))
         if (tag.getBooleanOr("display_update", false)) {
+            marketApproved = tag.getBooleanOr("marketApproved", false)
             displayItems = tag.read("display", ShopOffer.LIST_CODEC).orElse(emptyList())
             return
         }
@@ -482,3 +495,5 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         private val LOGGER = LoggerFactory.getLogger("Coinage/Shops")
     }
 }
+
+internal fun Player.isMarketOperator(): Boolean = (this as? ServerPlayer)?.permissions()?.hasPermission(Permission.HasCommandLevel(PermissionLevel.byId(2))) == true

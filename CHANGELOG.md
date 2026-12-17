@@ -10,6 +10,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Operators can open Market Manager with `/coinage market` to set fixed or dynamic prices in Fzzy Config. Participating shops automatically lock coin prices and scale them by quantity.
+
 - Craft a Shop Contract with paper and an ink sac. Sign up to 16 at once and give them to shop owners.
 - Center the single platinum coin in inventory slots.
 - Spot low stock, sold-out offers and full registers by the gold triangle, crossed-out crate and coin register above nearby shops. Turn off **Shop icons** in client settings to hide the floating warnings. Offer rows now show availability as text only.

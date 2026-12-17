@@ -156,19 +156,32 @@ Look at a shop and run `/coinage shop manage` as an operator. You can also open 
 
 ![Operator market controls](screenshots/34-shop-market.png)
 
-In **Fzzy Config > Shop market**, enable the market and open **Price limits per item**. Use the item ID as the key and the minimum and maximum separated by two dots as the value. Both prices are whole bronze coins for one item. For example, enter `minecraft:apple` and `3..8`. An offer for four apples then costs 12 to 32 bronze. A bulk order of three such offers costs 36 to 96 bronze.
+Enable **Shop market** in Fzzy Config. An operator can then open **Market → Manage prices** or run `/coinage market` anywhere. The list applies to every participating shop. Choose **Add item**, search by name or item ID, and select the item.
 
-The same setting in the existing `[market]` section of `config/coinage/economy.toml` looks like this.
+![Market Manager](screenshots/36-market-manager.png)
+
+- **Fixed** sets one price per item. At 7 bronze each, four apples always cost 28 bronze.
+- **Dynamic** sets a minimum, base and maximum. At 3, 5 and 8 bronze per carrot, four carrots start at 20 bronze and stay between 12 and 32. You can enter expressions such as `2 * silver + 10`. Save stores the result in bronze.
+- **Limits only** keeps the owner's base and bounds the final price. Use two values in Fzzy Config for this option.
+
+![Setting a dynamic carrot price](screenshots/37-market-price.png)
+
+Owners can change the quantity. For fixed and dynamic rules, the server calculates the coin amount automatically and locks the price field. Leaving the market restores the shop's previous prices. A new offer created under a lock starts with the server base. Item payments stay unchanged. Eligible Easy NPC coin trades also use the rules.
+
+![A locked price in the owner's offer editor](screenshots/38-market-lock.png)
+
+### Pack settings
+
+Use **Shop market → Market Manager prices** or edit the matching section in `config/coinage/economy.toml`. Prices are positive whole numbers in bronze per item.
 
 ```toml
-priceLimits = { "minecraft:apple" = "3..8", "minecraft:iron_ingot" = "10..25" }
+[market.priceLimits]
+"minecraft:apple" = "7"
+"minecraft:carrot" = "3..5..8"
+"minecraft:bread" = "20..30"
 ```
 
-The server applies these limits after calculating supply and demand, even when prices reset. The limits take precedence over the usual 50–150% range. Equal endpoints lock a unit price. Use positive integers with the minimum first. Invalid entries and unlisted items use normal market pricing.
-
-Coin purchases and payouts at participating shops and eligible Easy NPC trades use these limits. Item trades always stay fixed. Hover over an offer to check how it is priced. A paused server market uses fixed prices and remembers which shops joined.
-
-![Dynamic coin prices and a fixed emerald trade](screenshots/35-dynamic-prices.png)
+Operators can also run `/coinage market set minecraft:carrot 3..5..8` or `/coinage market remove minecraft:carrot`. Removing the rule returns the item to ordinary supply and demand in participating shops. Pausing the market keeps enrollment and uses the shop's own prices.
 
 ## Operator controls
 

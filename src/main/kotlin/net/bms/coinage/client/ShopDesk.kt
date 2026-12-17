@@ -73,7 +73,10 @@ internal class ShopDesk(
             setTooltip(Tooltip.create(message))
         }
     }
-    private val marketToggle = button("gui.coinage.market", 38, 101, 100, 16) {
+    private val prices = button("gui.coinage.manage_prices", 89, 101, 79, 16) {
+        Minecraft.getInstance().connection?.sendCommand("coinage market")
+    }
+    private val marketToggle = button("gui.coinage.market", 8, 101, 78, 16) {
         act(if (panel.approved) ShopAction.MARKET_OFF else ShopAction.MARKET_ON)
     }
 
@@ -126,6 +129,7 @@ internal class ShopDesk(
         } else if (history) tab = ShopTab.HISTORY
         if (!panel.operator && tab == ShopTab.MARKET) tab = ShopTab.STOCK
         marketToggle.visible = ownerView && panel.operator && tab == ShopTab.MARKET
+        prices.visible = marketToggle.visible
         if (panel.operator && panel != lastPanel) {
             marketToggle.message = label(if (panel.approved) "market_remove" else "market_join")
         }

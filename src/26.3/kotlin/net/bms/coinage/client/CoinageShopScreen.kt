@@ -384,7 +384,11 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
                 graphics.fill(x + 2, gripY, left + 166, gripY + 1, GOLD_EDGE)
             }
             val page = if (previousOffers.visible) "${currentPage + 1} / $pageCount" else null
-            graphics.pricingLine(font, left, top + 98, desk.panel.approved && desk.panel.enabled, page)
+            val dynamic = desk.panel.approved && desk.panel.enabled && (0..2).any {
+                val item = menu.slots[it].item
+                !item.isEmpty && ShopEditorData.paymentName(item) == null && item.marketRule()?.fixed != true
+            }
+            graphics.pricingLine(font, left, top + 98, dynamic, page)
             if (!canManage && !previousOffers.visible) {
                 val hint = Component.translatable(if (pawn) "gui.coinage.sell_hint" else "gui.coinage.buy_hint")
                 val fitted = ShopTheme.fit(font, hint.string, 156)
@@ -397,7 +401,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.item(selected, left + 8, top + 35)
             graphics.text(font, ShopTheme.fit(font, selected.hoverName.string, 135), left + 29, top + 39, INK, false)
             val quote = menu.slots[42].item
-            val dynamic = desk.panel.approved && desk.panel.enabled && ShopEditorData.paymentName(quote) == null
+            val dynamic = desk.panel.approved && desk.panel.enabled && selected.marketRule()?.fixed != true && ShopEditorData.paymentName(quote) == null
             graphics.pricingLine(font, left, top + 21, dynamic)
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)

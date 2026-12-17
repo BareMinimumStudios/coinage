@@ -6,6 +6,22 @@ import org.junit.jupiter.api.Test
 
 class ShopMarketTest {
     @Test
+    fun `managed prices replace the owner base per unit and respect market pressure`() {
+        val market = ShopMarket()
+        fun quote(rule: String, formula: String = "100 + pressure") =
+            market.quote("minecraft:carrot", 999L, formula, 4, mapOf("minecraft:carrot" to rule))
+        assertEquals(20L, quote("3..5..8"))
+        market.record("minecraft:carrot", 50)
+        assertEquals(28L, quote("7"))
+        assertEquals(30L, quote("3..5..8"))
+        assertEquals(20L, quote("3..5..8", "bad"))
+        repeat(2) { market.record("minecraft:carrot", -50) }
+        assertEquals(28L, quote("7"))
+        assertEquals(12L, quote("3..5..8"))
+        assertEquals(20L, quote("5..5"))
+    }
+
+    @Test
     fun `item limits apply to each item in a bundle even at reset and on formula failure`() {
         val market = ShopMarket()
         val rules = mapOf("minecraft:apple" to "3..8")
@@ -25,7 +41,7 @@ class ShopMarketTest {
 
     @Test
     fun `invalid ranges are rejected and equal endpoints allow a fixed unit price`() {
-        for (bad in listOf("3", "-1..3", "7..2", "1..", "0..10", "1..2..3", "1..${Long.MAX_VALUE}")) {
+        for (bad in listOf("0", "-1..3", "7..2", "1..", "0..10", "3..2..8", "2..9..8", "1..${Long.MAX_VALUE}")) {
             assertEquals(null, ShopMarket.parseLimits(bad))
         }
         assertEquals(5L..5L, ShopMarket.parseLimits("5 .. 5"))

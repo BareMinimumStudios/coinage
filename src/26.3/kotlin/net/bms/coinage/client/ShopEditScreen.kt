@@ -1,5 +1,7 @@
 package net.bms.coinage.client
 
+import net.bms.coinage.CurrencyTooltip
+import net.bms.coinage.CurrencyValues
 import net.bms.coinage.ShopEditPayloads
 import net.bms.coinage.ShopEditorData
 import net.minecraft.ChatFormatting
@@ -42,6 +44,13 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
     private val currentItem get(): ItemStack = if (useExisting) selected ?: ItemStack.EMPTY
         else if (productSlot >= 0) shopMenu.slots[productSlot].item
         else shopMenu.carried.takeUnless { it.isEmpty } ?: client.player?.mainHandItem ?: ItemStack.EMPTY
+
+    private fun managedPrice(): Long? {
+        if (paymentMode != "coins" || currentItem.isEmpty) return null
+        val panel = ShopEditorData.panel(shopMenu.slots[53].item)
+        if (!panel.approved || !panel.enabled) return null
+        return currentItem.marketRule()?.bundle(amount.toIntOrNull()?.coerceIn(1, 100) ?: 1)
+    }
 
     private val panelLeft get() = (width - PANEL_WIDTH) / 2
     private val panelHeight get() = if (confirming) 85 else PANEL_HEIGHT
@@ -143,7 +152,8 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
             active = selected != null && pending == null
             setTooltip(Tooltip.create(message))
         }
-        setInitialFocus(price)
+        price.visible = managedPrice() == null
+        setInitialFocus(if (price.visible) price else quantity)
     }
 
     private fun control(label: Component, x: Int, y: Int, width: Int, primary: Boolean = false, action: () -> Unit): ShopTheme.Control =
@@ -248,7 +258,7 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         sentAt = System.nanoTime()
         status = Component.translatable("gui.coinage.saving_offer")
         ShopClient.send(ShopEditPayloads.Edit(shopMenu.containerId, request, offer,
-            if (removing) "" else if (paymentMode == "coins") price.value else "$paymentMode:" + price.value, useExisting, removing,
+            if (removing) "" else if (paymentMode == "coins") managedPrice()?.toString() ?: price.value else "$paymentMode:" + price.value, useExisting, removing,
             productSlot, paymentSlot, amount.toIntOrNull() ?: 0))
     }
 
@@ -270,7 +280,9 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         }
         if (picking != null || confirming) return
         val ready = pending == null && ShopClient.available() && savedNumber > 0
-        save.active = ready && !currentItem.isEmpty && price.value.isNotBlank() &&
+        price.visible = managedPrice() == null
+        price.active = price.visible
+        save.active = ready && !currentItem.isEmpty && (!price.visible || price.value.isNotBlank()) &&
             (amount.toIntOrNull() ?: 0) in 1..currentItem.maxStackSize
         delete.active = ready && selected != null
     }
@@ -325,12 +337,21 @@ internal class ShopEditScreen(private val parent: AbstractContainerScreen<*>) :
         graphics.text(font, Component.translatable(if (pawn) "gui.coinage.wanted_per_trade" else "gui.coinage.offer_template"), left + 12, top + 39, ShopTheme.INK, false)
         graphics.text(font, Component.translatable(if (pawn) "gui.coinage.payout_per_trade" else "gui.coinage.payment_per_trade"), left + 12, top + 74, ShopTheme.INK, false)
         field(graphics, left + 155, top + 51, 37, quantity.isFocused)
-        field(graphics, left + 134, top + 86, 79, price.isFocused)
+        val locked = managedPrice()
+        field(graphics, left + 134, top + 86, 79, locked == null && price.isFocused)
+        if (locked != null) {
+            graphics.symbol(ShopSymbol.LOCK, left + 143, top + 94, ShopTheme.GOLD)
+            val coins = CurrencyTooltip.inline(locked, CurrencyValues.current(), ChatFormatting.WHITE)
+            if (font.width(coins) <= 58) graphics.write(font, coins.visualOrderText, left + 152, top + 90, ShopTheme.INK)
+            else graphics.write(font, ShopTheme.fit(font, locked.toString(), 58), left + 152, top + 90, ShopTheme.GOLD)
+        }
         val hint = when {
             status.string.isNotEmpty() -> status
             currentItem.isEmpty -> Component.translatable("gui.coinage.choose_product")
             (amount.toIntOrNull() ?: 0) !in 1..currentItem.maxStackSize ->
                 Component.translatable("gui.coinage.invalid_quantity", currentItem.maxStackSize)
+            locked != null -> Component.translatable(if (currentItem.marketRule()?.fixed == true)
+                "gui.coinage.market_locked" else "gui.coinage.market_locked_base", locked)
             else -> Component.translatable("gui.coinage.selection_hint")
         }
         font.split(hint, 201).take(2).forEachIndexed { index, line ->

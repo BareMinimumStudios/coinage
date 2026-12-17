@@ -1,5 +1,6 @@
 package net.bms.coinage.client
 
+import net.bms.coinage.ShopAdministration
 import net.bms.coinage.ShopEditPayloads
 import net.bms.coinage.ShopEditorData
 import net.minecraft.client.Minecraft
@@ -16,7 +17,13 @@ internal object ShopClient {
     fun initialize(emiLoaded: Boolean) {
         reserveSearchBar = emiLoaded
         ShopEditPayloads.receive = { reply ->
-            (Minecraft.getInstance().screen as? ShopEditScreen)?.receive(reply)
+            val screen = Minecraft.getInstance().screen
+            when (reply.code) {
+                ShopAdministration.OPEN_MARKET -> Minecraft.getInstance().setScreen(MarketManagerScreen(screen as? CoinageShopScreen))
+                ShopAdministration.SAVED, ShopAdministration.INVALID ->
+                    (screen as? MarketManagerScreen)?.result(reply.code == ShopAdministration.SAVED)
+                else -> (screen as? ShopEditScreen)?.receive(reply)
+            }
         }
     }
 

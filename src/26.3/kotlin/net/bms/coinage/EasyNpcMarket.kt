@@ -72,6 +72,7 @@ object EasyNpcMarket {
         merchant.notifyTrade(trade?.original ?: offer)
         val config = CurrencyValues.configuration?.market
         if (player == null || session == null || trade == null || config?.enabled != true) return
+        if (config.rule(trade.item)?.fixed == true) return
         val ledger = market(player, config)
         ledger.shopMarket.record(trade.item, trade.units)
         ledger.setDirty()

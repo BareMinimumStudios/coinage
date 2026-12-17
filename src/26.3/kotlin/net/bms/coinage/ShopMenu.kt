@@ -98,8 +98,10 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
                     ShopEditorData.markPayment(item, offer.payment)
                     ShopTradeControls.barterPreview(item, offer, shop.shopBlock.pawn)
                 } else {
-                    val range = if (market != null) limits[BuiltInRegistries.ITEM.getKey(item.item).toString()]?.let(ShopMarket::parseLimits) else null
-                    ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes, shop.shopBlock.pawn, range)
+                    val rule = if (market != null) config?.rule(BuiltInRegistries.ITEM.getKey(item.item).toString()) else null
+                    val range = rule?.takeUnless { it.fixed }?.let { it.minimum..it.maximum }
+                    ShopTradeControls.preview(item, rule?.bundle(item.count) ?: offer.price, shownPrices[slot],
+                        if (rule?.fixed == true) null else resetMinutes, shop.shopBlock.pawn, range)
                 }
             }
             display.setItem(slot, item)

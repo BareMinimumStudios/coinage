@@ -66,12 +66,12 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         spaceBelow = hook && nearby && shop.level?.isEmptyBlock(shop.blockPos.below()) == true
         if (nearby && shop.hasSingleProduct && presentation.design.single) {
             val offer = shop.displayOffer(0)
-            val key = Label(if (crate) 0 else offer.stack.count, offer.price, ClientPurseState.rates)
+            val key = Label(if (crate) 0 else offer.stack.count, shop.displayBase(offer), ClientPurseState.rates)
             if (crate) quantity = amounts.getOrPut(offer.stack.count) { Component.literal("×${offer.stack.count}") }
             payment = offer.payment
             sign = if (offer.barter) key.caption(Component.literal("   " + payment.count)) else labels.getOrPut(key) {
                 if (labels.size >= 128) labels.clear()
-                key.caption(CurrencyTooltip.inline(offer.price, ClientPurseState.rates, ChatFormatting.WHITE))
+                key.caption(CurrencyTooltip.inline(key.price, ClientPurseState.rates, ChatFormatting.WHITE))
             }
         }
         facing = when (shop.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)) {

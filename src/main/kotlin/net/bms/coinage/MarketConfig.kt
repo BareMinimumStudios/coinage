@@ -16,9 +16,11 @@ class MarketConfig : ConfigSection() {
     @Translatable.Desc("Crunch expression returning a price percentage from pressure and spillover.")
     var pricePercent = "100 + pressure + spillover"
 
-    @Translatable.Name("Price limits per item")
-    @Translatable.Desc("Use item IDs and minimum..maximum in bronze per item. Example: minecraft:apple = 3..8. Coin offers only. Applies after pricing, including resets.")
+    @Translatable.Name("Market Manager prices")
+    @Translatable.Desc("Bronze per item. Use 5 for fixed, 3..5..8 for dynamic (min, base, max), or 3..8 to keep the owner’s base. Operators can also use /coinage market.")
     var priceLimits: Map<String, String> = emptyMap()
+
+    internal fun rule(item: String) = MarketRule.parse(priceLimits[item])
 
     @Translatable.Name("Public shop shortcuts")
     @Translatable.Desc("Anyone can open a loaded shop with /coinage shop open <name>. For example, set bakery to minecraft:overworld 20 64 8 (dimension X Y Z). Works with fixed prices too.")

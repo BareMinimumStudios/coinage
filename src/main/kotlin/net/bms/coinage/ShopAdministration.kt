@@ -5,7 +5,10 @@ import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
+import com.mojang.brigadier.arguments.StringArgumentType
 import java.util.function.Predicate
+import me.fzzyhmstrs.fzzy_config.api.ConfigApi
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.argument
 import net.minecraft.commands.Commands.literal
@@ -15,6 +18,17 @@ import net.minecraft.world.phys.HitResult
 
 internal object ShopAdministration {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>, operator: Predicate<CommandSourceStack>) {
+        dispatcher.register(literal("coinage").then(literal("market")
+            .requires { operator.test(it) && it.player?.isMarketOperator() != false }
+            .executes {
+                val player = it.source.playerOrException
+                ShopEditing.send(player, ShopEditPayloads.Result(0, 0, OPEN_MARKET))
+                1
+            }
+            .then(literal("set").then(argument("entry", StringArgumentType.greedyString())
+                .executes { updateMarket(it, false) }))
+            .then(literal("remove").then(argument("entry", StringArgumentType.greedyString())
+                .executes { updateMarket(it, true) }))))
         dispatcher.register(literal("coinage").then(literal("shop")
             .then(literal("manage").requires(operator).executes {
                 val player = it.source.playerOrException
@@ -31,6 +45,30 @@ internal object ShopAdministration {
                 .executes { market(it, null) }
                 .then(argument("enabled", BoolArgumentType.bool())
                     .executes { market(it, BoolArgumentType.getBool(it, "enabled")) }))))
+    }
+
+    const val OPEN_MARKET = 100
+    const val SAVED = 101
+    const val INVALID = 102
+
+    private fun updateMarket(context: CommandContext<CommandSourceStack>, remove: Boolean): Int {
+        val source = context.source
+        val config = CurrencyValues.configuration ?: return 0
+        val parts = StringArgumentType.getString(context, "entry").trim().split(' ', limit = 2)
+        val item = parts.first()
+        val value = parts.getOrNull(1)?.trim()
+        val valid = if (remove) value == null && item in config.market.priceLimits
+            else MarketRule.parse(value) != null && item != "minecraft:air" &&
+                BuiltInRegistries.ITEM.keySet().any { it.toString() == item }
+        if (valid) {
+            val rules = config.market.priceLimits
+            config.market.priceLimits = if (remove) rules - item else rules + (item to checkNotNull(value))
+            config.save()
+            ConfigApi.network().syncConfig(config, source.server)
+            source.sendSuccess({ Component.translatable("command.coinage.market.saved", item) }, true)
+        } else source.sendFailure(Component.translatable("command.coinage.market.invalid"))
+        source.player?.let { ShopEditing.send(it, ShopEditPayloads.Result(0, 0, if (valid) SAVED else INVALID)) }
+        return if (valid) 1 else 0
     }
 
     private fun target(source: CommandSourceStack): ShopEntity {
