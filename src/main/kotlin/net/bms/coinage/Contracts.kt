@@ -38,7 +38,6 @@ internal class Contracts(private val changed: () -> Unit) {
         changed()
         return ItemStack(CoinageItems.contract, count).apply {
             set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.contract_signed"))
-            set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
             val signer = Component.literal(signature.name).withStyle(ChatFormatting.GOLD)
             set(DataComponents.LORE, menuLore(listOf(
                 Component.translatable("gui.coinage.application", signer).withStyle(ChatFormatting.GRAY),

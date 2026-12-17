@@ -9,6 +9,9 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 
 class ContractItem(properties: Properties) : Item(Contracts.properties(properties)) {
+    // Smoker checks the glint override component to award Perfectly Smoked.
+    override fun isFoil(stack: ItemStack) = super.isFoil(stack) || ShopEditorData.signature(stack).isNotEmpty()
+
     override fun use(level: Level, player: Player, hand: InteractionHand): InteractionResultHolder<ItemStack> {
         if (player is ServerPlayer && !Contracts.sign(player, hand)) return InteractionResultHolder.fail(player.getItemInHand(hand))
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide)
