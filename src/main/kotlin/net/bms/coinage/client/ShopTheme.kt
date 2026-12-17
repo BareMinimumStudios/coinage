@@ -118,7 +118,12 @@ internal object ShopTheme {
                 primary -> HOVER
                 else -> finish.face
             }
-            bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
+            if (chosen && !icon.isEmpty) {
+                graphics.fill(x, y, x + width, y + height, GOLD_EDGE)
+                graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill)
+            } else {
+                bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
+            }
             tab?.let {
                 graphics.fill(x + width - 2, y + 1, x + width, y + height - 1, if (chosen) finish.body else finish.rail)
                 if (chosen) graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)
@@ -131,10 +136,6 @@ internal object ShopTheme {
                 return
             }
             if (!icon.isEmpty) {
-                if (chosen) {
-                    graphics.fill(x, y + 1, x + 2, y + height - 1, GOLD_EDGE)
-                    graphics.fill(x + width - 2, y + 2, x + width, y + height - 2, GOLD_EDGE)
-                }
                 if (showIconName) graphics.renderItem(icon, x + 3, y + (height - 16) / 2)
                 else graphics.model(icon, x + width / 2, y + height / 2, if (height < 18) .75f else 1f)
                 enabledIndicator?.let {

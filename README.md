@@ -11,19 +11,47 @@ By pokesmells and Bare Minimum Studios.
 - Buy and sell through player shops, pawn shops, and configurable merchant offers.
 - Enable shared supply-and-demand pricing and optional Easy NPC integration on your server.
 
-## Shop alerts
+## Run a shop
 
-A gold warning triangle means an offer has three or fewer trades left. A crate with a red cross marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings. Stock text and price previews remain available.
+A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
 
-## Screenshots
+<p align="center"><a href="docs/screenshots/01-player-shop.png"><img src="docs/screenshots/01-player-shop.png" width="49%" alt="Shop selling items"></a> <a href="docs/screenshots/03-bulk-order.png"><img src="docs/screenshots/03-bulk-order.png" width="49%" alt="Bulk order with the total in coins"></a></p>
 
-![Player shop showing coin prices and stock](docs/screenshots/01-player-shop.png)
+### Pick a display
 
-![Bulk order showing the item count and total payment](docs/screenshots/03-bulk-order.png)
+Sneak and use a shop in the air to choose a design before placing it. A counter holds multiple offers. For one product, choose a merchant crate, angled glass case, two-tier shelf, hanging hook, market blanket or window sill. Preview the display, turn it around and change the finish in **Manage → Display**. Cases, shelves and hooks have 11 wood finishes. Blankets come in 16 colors.
 
-![Easy NPC trade showing a shared market price and the gold scrollbar](docs/screenshots/06-easynpc-trading.png)
+<p align="center"><a href="docs/screenshots/33-merchant-crates.png"><img src="docs/screenshots/33-merchant-crates.png" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="docs/screenshots/32-chain-hook.png"><img src="docs/screenshots/32-chain-hook.png" width="49%" alt="Hanging shop hook on a chain"></a></p>
 
-[Browse the in-game gallery](docs/screenshots/).
+### Manage stock and hire staff
+
+- **Stock alerts** warn you when three or fewer trades remain or an offer runs out. Only the owner sees a full register warning. Hide floating icons in Fzzy Config under **Shop icons**.
+- **Contracts** let you hire a clerk, stockkeeper or manager. Have the applicant craft a contract with paper and an ink sac, sign it and give it to you. Hold it and open **Staff** to set a role, daily wage or commission.
+- **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
+
+<p align="center"><a href="docs/screenshots/20-pawn-payouts.png"><img src="docs/screenshots/20-pawn-payouts.png" width="49%" alt="Funding a pawn shop"></a> <a href="docs/screenshots/21-pawn-purchases.png"><img src="docs/screenshots/21-pawn-purchases.png" width="49%" alt="Collecting purchased goods from the register"></a></p>
+
+## Set prices across the server
+
+Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market** tab to enroll it. Open **Manage prices** or run `/coinage market` to search for an item and set its price across participating shops.
+
+<p align="center"><a href="docs/screenshots/36-market-manager.png"><img src="docs/screenshots/36-market-manager.png" width="49%" alt="Operator price list"></a> <a href="docs/screenshots/37-market-price.png"><img src="docs/screenshots/37-market-price.png" width="49%" alt="Minimum, base and maximum price for carrots"></a></p>
+
+- **Fixed** keeps the same price per item. Four apples at seven bronze each cost 28 bronze.
+- **Dynamic** follows supply and demand within your limits. With a minimum of three, a base of five and a maximum of eight bronze, four carrots start at 20 bronze and stay between 12 and 32.
+- **Limits only** lets owners set the base within server bounds. Pack makers can enter a range such as `3..8` in **Market Manager prices**.
+
+Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
+
+<p align="center"><a href="docs/screenshots/38-market-lock.png"><img src="docs/screenshots/38-market-lock.png" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="docs/screenshots/35-dynamic-prices.png"><img src="docs/screenshots/35-dynamic-prices.png" width="49%" alt="Coin and item offers in a participating shop"></a></p>
+
+## Trade with villagers and NPCs
+
+Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
+
+<p align="center"><a href="docs/screenshots/05-villager-purse.png"><img src="docs/screenshots/05-villager-purse.png" width="49%" alt="Purse open during a villager trade"></a> <a href="docs/screenshots/06-easynpc-trading.png"><img src="docs/screenshots/06-easynpc-trading.png" width="49%" alt="Easy NPC trading with coin prices"></a></p>
+
+[Shop guide and operator commands](docs/shop-management.md) · [Full screenshot gallery](docs/screenshots/)
 
 ## Upgrading from 0.1.x
 
@@ -102,7 +130,7 @@ remoteShops = { town_goods = "minecraft:overworld 20 64 8", town_buyer = "minecr
 
 Add an **Execute as player** command action in Easy NPC with `coinage shop open town_goods`. If your Easy NPC version uses a command allowlist, add `coinage` as a normal player command. The player can also run this command directly. List only public locations and keep their chunks loaded, for example with `/forceload add 20 8` in the shop's dimension. Remote menus allow trades and leave management at the physical shop. See [Easy NPC command actions](https://github.com/MarkusBordihn/BOs-Easy-NPC/wiki/Actions).
 
-Market pricing is opt-in. Only Coinage payments at operator-approved shops and pawn shops share a market per world, keyed by the traded item ID. Item payments stay fixed. Shops first claimed by an operator start approved. Existing shops and player shops start with fixed prices. Aim at a shop and use `/coinage shop inspect` to check it or `/coinage shop market true` to approve it. See [operator controls](docs/shop-management.md#operator-controls). Purchases raise its pressure and sales lower it. Oversupply of other goods adds a small positive spillover. The default Crunch expression uses `pressure` from −50 to 50 and `spillover` from 0 to 10. The result is clamped to 50–150 percent of each offer's base price. Use separate retail and buyback base prices to prevent profitable round trips.
+Market pricing is opt-in. Only Coinage payments at operator-approved shops and pawn shops share a market per world, keyed by the traded item ID. Item payments stay fixed. Shops first claimed by an operator start approved. Existing shops and player shops start with fixed prices. Aim at a shop and use `/coinage shop inspect` to check it or `/coinage shop market true` to approve it. See [operator controls](docs/shop-management.md#operator-controls). Purchases raise its pressure and sales lower it. Oversupply of other goods adds a small positive spillover. The default Crunch expression uses `pressure` from −50 to 50 and `spillover` from 0 to 10. Ordinary quotes range from 50% to 150% of the base. Server rules take precedence. Check buyback prices against retail prices before enabling a market. See [Market Manager settings](docs/shop-management.md#market-pricing).
 
 The market persists across restarts and resets to base prices every two hours of world time by default (144,000 ticks). Set `resetIntervalSeconds` under `[market]` to change the interval. The current reset deadline is kept, and the new setting takes effect when the following deadline is scheduled.
 

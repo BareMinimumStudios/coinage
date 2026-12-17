@@ -21,31 +21,47 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 - **Optional automatic collection.** Run `/coinage autocollect toggle` to send picked-up coins directly to your purse.
 - **Piggy banks and money bags.** Store spare change or carry a fixed amount in a bag. If the server drops purse money on death, compatible versions of You're in Grave Danger and GraveStone Mod can capture the dropped bag.
 
-## Shops and trading
+## Run a shop
 
-- **Player shops and pawn shops.** Regular shops sell goods from stock. Pawn shops buy goods at a multi-offer counter. Purchases go into a separate register so collecting them leaves the shop funded. Accept coins or a specific item per offer and collect item payments from a separate register. The header shows which way the trade goes, and each offer shows its price and availability. Use the wheel, gold scrollbar, or arrows to browse longer offer lists.
-- **Shop displays.** Show up to three products on a multi-offer counter. For a single offer in a regular shop, choose a crate, angled case, two-tier shelf, hanging hooks, blanket or window sill. Sneak and use the shop in the air to pick its design before placement. Cases, shelves and hooks have 11 wood finishes. Blankets have 16 colors and sills have two stone finishes. Look at the shop for quantities and base prices, then open it to check the live quote.
-- **Staff contracts.** Craft a Shop Contract with paper and an ink sac, then use it in hand to sign. Hand the contract to the owner to become a clerk, stockkeeper or manager. Offer a daily wage, commission or both. [See how pay works](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md).
-- **Order previews and trade history.** Buy or sell one offer, one stack, or as much as the shop and your inventory allow. See the item count and total payment before confirming. Owners can restock, edit offers, and review the last nine completed orders. Server operators can set up shops with unlimited stock or funds.
-- **Villagers and wandering traders.** Trade in the familiar layout with recessed slots and clear **You pay** and **You get** labels. Coin prices and payouts show their icons and counts, and eligible trades can draw directly from your purse.
-- **Shared supply and demand.** When enabled, Coinage payments affect prices across operator-approved shops. Item payments stay fixed. Prices return to their base values on a configurable timer, which defaults to two hours of game time at 20 TPS.
-- **Easy NPC integration.** Open a named Coinage shop from an NPC command, or trade through Easy NPC’s built-in screen. Eligible NPC offers show the shared market quote with the same coin icons and trade labels.
+A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
 
-Server owners can configure the economy through Fzzy Config and use datapacks to customize merchant offers and coin drops.
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.png" width="49%" alt="Shop selling items"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.png" width="49%" alt="Bulk order with the total in coins"></a></p>
 
-## Shop alerts
+### Pick a display
 
-A gold warning triangle means an offer has three or fewer trades left. A crate with a red cross marks an unavailable offer. Only the owner sees the full-register icon. Turn off **Shop icons** in Fzzy Config to hide floating warnings. Stock text and price previews remain available.
+Sneak and use a shop in the air to choose a design before placing it. A counter holds multiple offers. For one product, choose a merchant crate, angled glass case, two-tier shelf, hanging hook, market blanket or window sill. Preview the display, turn it around and change the finish in **Manage → Display**. Cases, shelves and hooks have 11 wood finishes. Blankets come in 16 colors.
 
-## Screenshots
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/33-merchant-crates.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/33-merchant-crates.png" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/32-chain-hook.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/32-chain-hook.png" width="49%" alt="Hanging shop hook on a chain"></a></p>
 
-![Player shop showing coin prices and stock](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.png)
+### Manage stock and hire staff
 
-![Bulk order showing the item count and total payment](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.png)
+- **Stock alerts** warn you when three or fewer trades remain or an offer runs out. Only the owner sees a full register warning. Hide floating icons in Fzzy Config under **Shop icons**.
+- **Contracts** let you hire a clerk, stockkeeper or manager. Have the applicant craft a contract with paper and an ink sac, sign it and give it to you. Hold it and open **Staff** to set a role, daily wage or commission.
+- **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
 
-![Easy NPC trade showing a shared market price and the gold scrollbar](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.png)
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.png" width="49%" alt="Funding a pawn shop"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.png" width="49%" alt="Collecting purchased goods from the register"></a></p>
 
-[Browse the in-game gallery](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots).
+## Set prices across the server
+
+Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market** tab to enroll it. Open **Manage prices** or run `/coinage market` to search for an item and set its price across participating shops.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/36-market-manager.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/36-market-manager.png" width="49%" alt="Operator price list"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/37-market-price.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/37-market-price.png" width="49%" alt="Minimum, base and maximum price for carrots"></a></p>
+
+- **Fixed** keeps the same price per item. Four apples at seven bronze each cost 28 bronze.
+- **Dynamic** follows supply and demand within your limits. With a minimum of three, a base of five and a maximum of eight bronze, four carrots start at 20 bronze and stay between 12 and 32.
+- **Limits only** lets owners set the base within server bounds. Pack makers can enter a range such as `3..8` in **Market Manager prices**.
+
+Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.png" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.png" width="49%" alt="Coin and item offers in a participating shop"></a></p>
+
+## Trade with villagers and NPCs
+
+Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/05-villager-purse.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/05-villager-purse.png" width="49%" alt="Purse open during a villager trade"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.png"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.png" width="49%" alt="Easy NPC trading with coin prices"></a></p>
+
+[Shop guide and operator commands](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md) · [Full screenshot gallery](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots)
 
 ## Upgrading from 0.1.x
 
