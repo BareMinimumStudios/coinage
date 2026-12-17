@@ -73,7 +73,7 @@ internal class ShopDesk(
             setTooltip(Tooltip.create(message))
         }
     }
-    private val marketToggle = button("gui.coinage.market", 32, 94, 112, 16) {
+    private val marketToggle = button("gui.coinage.market", 38, 101, 100, 16) {
         act(if (panel.approved) ShopAction.MARKET_OFF else ShopAction.MARKET_ON)
     }
 

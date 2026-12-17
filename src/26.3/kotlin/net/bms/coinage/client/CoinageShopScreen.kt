@@ -99,15 +99,15 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             it.javaClass.name.startsWith("com.nemonotfound.nemos.inventory.sorting.")
         }.forEach { it.visible = false }
         if (ShopClient.reserveSearchBar) topPos = minOf(topPos, (height - imageHeight - 22).coerceAtLeast(0))
-        one = button("gui.coinage.order_one_short", 8, 52, 52, 13) { click(38) }
-        stack = button("gui.coinage.order_stack_short", 62, 52, 52, 13) { click(39) }
-        maximum = button("gui.coinage.order_max_short", 116, 52, 52, 13) { click(40) }
+        one = button("gui.coinage.order_one_short", 8, 55, 52, 14) { click(38) }
+        stack = button("gui.coinage.order_stack_short", 62, 55, 52, 14) { click(39) }
+        maximum = button("gui.coinage.order_max_short", 116, 55, 52, 14) { click(40) }
         one.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_one")))
         stack.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_stack")))
         maximum.setTooltip(Tooltip.create(Component.translatable("gui.coinage.quantity_max")))
-        back = button("gui.back", 34, 79, 52, 14) { click(44) }
-        confirm = button("gui.coinage.confirm_purchase_short", 90, 79, 52, 14) { click(42) }
-        history = button("gui.coinage.recent_activity", 27, 108, 59, 16) { click(51) }
+        back = button("gui.back", 34, 91, 52, 15) { click(44) }
+        confirm = button("gui.coinage.confirm_purchase_short", 90, 91, 52, 15) { click(42) }
+        history = button("gui.coinage.recent_activity", 27, 109, 59, 15) { click(51) }
         val previousDesk = if (::desk.isInitialized) desk else null
         desk = ShopDesk(menu, ::click, {
             Minecraft.getInstance().gui.setScreen(ShopEditScreen(this))
@@ -239,11 +239,11 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         }
         previousOffers.visible = (browsing || (ownerView && desk.display)) && (!menu.slots[46].item.isEmpty || !menu.slots[52].item.isEmpty)
         nextOffers.visible = previousOffers.visible
-        previousOffers.setY(topPos + if (ownerView) 106 else 108)
-        nextOffers.setY(topPos + if (ownerView) 106 else 108)
+        previousOffers.setY(topPos + if (ownerView) 106 else 109)
+        nextOffers.setY(topPos + if (ownerView) 106 else 109)
         nextOffers.setX(leftPos + if (ownerView) 73 else 152)
-        previousOffers.setHeight(if (ownerView) 12 else 16)
-        nextOffers.setHeight(if (ownerView) 12 else 16)
+        previousOffers.setHeight(if (ownerView) 12 else 15)
+        nextOffers.setHeight(if (ownerView) 12 else 15)
         previousOffers.active = !menu.slots[46].item.isEmpty
         nextOffers.active = !menu.slots[52].item.isEmpty
         for (button in listOf(one, stack, maximum, confirm, back)) button.visible = open
@@ -272,9 +272,9 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             !desk.canRead -> 58
             else -> 90
         })
-        manage.setY(topPos + if (ownerView && desk.display) 112 else if (ownerView) 19 else 108)
+        manage.setY(topPos + if (ownerView && desk.display) 112 else if (ownerView) 19 else 109)
         manage.width = if (ownerView && desk.display) 39 else if (ownerView) 58 else 59
-        manage.setHeight(if (ownerView) 13 else 16)
+        manage.setHeight(if (ownerView) 13 else 15)
         manage.message = Component.translatable(if (ownerView) "gui.coinage.back_to_offers" else "gui.coinage.shop_manage")
         if (!ownerView || !desk.stock) ownerHelp = false
         menu.canTakeStock = desk.canRead
@@ -337,13 +337,6 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish, pawn) - 12
         graphics.text(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
         graphics.text(font, playerInventoryTitle, 8, 128, INK, false)
-        if (browsing || ordering) {
-            val dynamic = desk.panel.approved && desk.panel.enabled &&
-                (!ordering || ShopEditorData.paymentName(menu.slots[42].item) == null)
-            val key = if (dynamic) "gui.coinage.dynamic_coins" else "gui.coinage.pricing_fixed"
-            val pricing = ShopTheme.fit(font, Component.translatable(key).string, 156 - font.width(playerInventoryTitle))
-            graphics.text(font, pricing, 168 - font.width(pricing), 128, if (dynamic) GOLD else INK, false)
-        }
     }
 
     override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
@@ -375,12 +368,11 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         }
         if (paneOpen) {
             val insetTop = top + if (ordering) 32 else 36
-            val insetBottom = top + if (ordering) 96 else 108
+            val insetBottom = top + if (ordering) 112 else 108
             bevel(graphics, left + 5, insetTop, left + 171, insetBottom, finish.tray, WOOD_DARK, finish.grain)
         }
         if (browsing) {
             bevel(graphics, left + 6, top + 17, left + 170, top + 96, finish.tray, SLOT_SHADE, finish.grain)
-            val page = pageLabel
             if (offerScrollbar) {
                 val x = left + SCROLL_X
                 val y = top + SCROLL_TOP
@@ -391,12 +383,12 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
                 graphics.fill(x + 2, gripY - 1, left + 166, gripY, WOOD_DARK)
                 graphics.fill(x + 2, gripY, left + 166, gripY + 1, GOLD_EDGE)
             }
-            if (previousOffers.visible)
-                graphics.text(font, page, left + (imageWidth - font.width(page)) / 2, top + 96, MUTED, false)
+            val page = if (previousOffers.visible) "${currentPage + 1} / $pageCount" else null
+            graphics.pricingLine(font, left, top + 98, desk.panel.approved && desk.panel.enabled, page)
             if (!canManage && !previousOffers.visible) {
                 val hint = Component.translatable(if (pawn) "gui.coinage.sell_hint" else "gui.coinage.buy_hint")
                 val fitted = ShopTheme.fit(font, hint.string, 156)
-                graphics.text(font, fitted, left + (imageWidth - font.width(fitted)) / 2, top + 110, MUTED, false)
+                graphics.text(font, fitted, left + (imageWidth - font.width(fitted)) / 2, top + 113, MUTED, false)
             }
             if (menu.slots[0].item.isEmpty)
                 graphics.text(font, Component.translatable("gui.coinage.shop_no_offers"), left + 8, top + 28, MUTED, false)
@@ -405,6 +397,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.item(selected, left + 8, top + 35)
             graphics.text(font, ShopTheme.fit(font, selected.hoverName.string, 135), left + 29, top + 39, INK, false)
             val quote = menu.slots[42].item
+            val dynamic = desk.panel.approved && desk.panel.enabled && ShopEditorData.paymentName(quote) == null
+            graphics.pricingLine(font, left, top + 21, dynamic)
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)
             val notice = menu.slots[43].item.takeUnless(ItemStack::isEmpty)?.hoverName
@@ -425,10 +419,10 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
                 }
             }
             val color = if (notice == null) INK else if (notice.style.color == SUCCESS_STYLE) SUCCESS else ERROR
-            graphics.text(font, summary, left + 8, top + 68, color, false)
+            graphics.text(font, summary, left + 8, top + 76, color, false)
             if (barter) {
                 val edge = left + 165 - 14 - font.width(total.toString())
-                graphics.payment(font, ShopEditorData.paymentIcon(quote), total, edge, top + 68)
+                graphics.payment(font, ShopEditorData.paymentIcon(quote), total, edge, top + 76)
             }
         } else if (activityOpen) {
             if (earlier.visible && ownerView) {
@@ -487,7 +481,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.setTooltipForNextFrame(font, priceCoins(desk.balance), mouseX, mouseY)
             return
         }
-        if (ordering && menu.carried.isEmpty && mouseX - leftPos in 8..165 && mouseY - topPos in 66..78) {
+        if (ordering && menu.carried.isEmpty && mouseX - leftPos in 8..165 && mouseY - topPos in 73..86) {
             val order = menu.slots[42].item
             if (ShopEditorData.paymentName(order) != null) {
                 graphics.setTooltipForNextFrame(font, order, mouseX, mouseY)

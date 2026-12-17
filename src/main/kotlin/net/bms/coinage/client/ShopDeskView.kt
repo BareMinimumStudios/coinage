@@ -14,6 +14,20 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.network.chat.Component
 
+internal fun DeskCanvas.pricingLine(font: Font, left: Int, y: Int, dynamic: Boolean, page: String? = null) {
+    val key = if (dynamic) "dynamic_coins" else "pricing_fixed"
+    val color = if (dynamic) GOLD else INK
+    val end = if (page == null) 167 else 159 - font.width(page)
+    val text = ShopTheme.fit(font, Component.translatable("gui.coinage.$key").string, end - 25)
+    val width = 13 + font.width(text)
+    val x = if (page == null) (176 - width) / 2 else 9
+    if (x > 16) fill(left + 9, y + 3, left + x - 6, y + 4, BRASS)
+    if (x + width + 6 < end) fill(left + x + width + 6, y + 3, left + end, y + 4, BRASS)
+    symbol(if (dynamic) ShopSymbol.MARKET else ShopSymbol.LOCK, left + x + 4, y + 4, color)
+    write(font, text, left + x + 13, y, color)
+    if (page != null) write(font, page, left + 167 - font.width(page), y, MUTED)
+}
+
 internal fun ShopDesk.draw(
     graphics: DeskCanvas, font: Font, left: Int, top: Int, finish: ShopTheme.Finish,
     activityOpen: Boolean, page: Component?, priceCoins: (Long) -> Component
@@ -92,20 +106,28 @@ internal fun ShopDesk.draw(
             if (page != null) center(page.string, 48, 108, 46, MUTED)
         }
         tab == ShopTab.MARKET && panel.operator -> {
-            bevel(graphics, left + 9, top + 36, left + 167, top + 87, finish.tray, SLOT_SHADE, finish.grain)
-            val status = when {
-                !panel.approved -> "pricing_fixed"
-                !panel.enabled -> "market_paused"
-                else -> "pricing_dynamic"
+            bevel(graphics, left + 8, top + 36, left + 168, top + 94, finish.tray, SLOT_SHADE, finish.grain)
+            val active = panel.approved && panel.enabled
+            fun row(y: Int, key: String, value: String, color: Int) {
+                val title = label(key).string
+                graphics.write(font, title, left + 16, top + y, MUTED)
+                val shown = ShopTheme.fit(font, value, 138 - font.width(title))
+                graphics.write(font, shown, left + 160 - font.width(shown), top + y, color)
             }
-            center(label(status).string, 88, 42, 148, GOLD)
-            center(label("market_barter").string, 88, 56, 148, INK)
-            val hint = when {
-                !panel.enabled -> label("market_disabled")
-                !panel.approved -> label("market_available")
-                else -> Component.translatable("gui.coinage.market_reset_minutes", panel.resetMinutes)
+            val state = when {
+                active -> "market_dynamic"
+                panel.approved -> "market_paused"
+                else -> "market_fixed"
             }
-            center(hint.string, 88, 70, 148, MUTED)
+            row(43, "market_coins", label(state).string, if (active) GOLD else INK)
+            row(58, "market_barter", label("market_fixed").string, INK)
+            graphics.fill(left + 15, top + 71, left + 161, top + 72, finish.rail)
+            if (active) {
+                val time = Component.translatable("gui.coinage.market_minutes", panel.resetMinutes)
+                row(78, "market_reset", time.string, GOLD)
+            } else {
+                center(label(if (panel.enabled) "market_available" else "market_disabled").string, 88, 78, 142, MUTED)
+            }
         }
         settings -> {
             bevel(graphics, left + 9, top + 38, left + 167, top + 111, finish.tray, SLOT_SHADE, finish.grain)
