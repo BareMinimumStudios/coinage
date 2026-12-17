@@ -339,9 +339,9 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     internal fun quote(offer: ShopOffer, market: ShopMarket?): Long {
         if (!marketApproved || offer.barter) return offer.price
-        val expression = CurrencyValues.configuration?.market?.pricePercent ?: return offer.price
+        val config = CurrencyValues.configuration?.market ?: return offer.price
         val item = BuiltInRegistries.ITEM.getKey(offer.stack.item).toString()
-        return market?.quote(item, offer.price, expression) ?: offer.price
+        return market?.quote(item, offer.price, config.pricePercent, offer.stack.count, config.priceLimits) ?: offer.price
     }
 
     internal fun secondsUntilReset(player: ServerPlayer, market: ShopMarket): Long =

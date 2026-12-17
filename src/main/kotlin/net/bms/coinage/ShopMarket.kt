@@ -35,7 +35,15 @@ internal class ShopMarket {
         if (value == 0) pressure.remove(item) else pressure[item] = value
     }
 
-    fun quote(item: String, base: Long, expression: String): Long {
+    fun quote(item: String, base: Long, expression: String, count: Int = 1, limits: Map<String, String> = emptyMap()): Long {
+        val price = adjustedPrice(item, base, expression)
+        val range = limits[item]?.let(::parseLimits) ?: return price
+        if (count <= 0 || base <= 0) return price
+        fun total(unit: Long) = unit.coerceAtMost(Long.MAX_VALUE / count) * count
+        return price.coerceIn(total(range.first), total(range.last))
+    }
+
+    private fun adjustedPrice(item: String, base: Long, expression: String): Long {
         if (pressure.isEmpty() || base <= 0 || expression.length > 96) return base
         val itemPressure = pressure[item] ?: 0
         val otherSupplyPressure = totalSupplyPressure + itemPressure.coerceAtMost(0)
@@ -56,6 +64,12 @@ internal class ShopMarket {
     }
 
     companion object {
+        fun parseLimits(value: String): LongRange? {
+            val low = value.substringBefore("..").trim().toLongOrNull() ?: return null
+            val high = value.substringAfter("..", "").trim().toLongOrNull() ?: return null
+            return if (low in 1..high && high <= Long.MAX_VALUE / 100) low..high else null
+        }
+
         private val variables = Regex("""\b(pressure|spillover)\b""")
         private val arithmetic = Regex("[0-9+*()/ .-]{1,160}")
         private val FIFTY = BigInteger.valueOf(50)

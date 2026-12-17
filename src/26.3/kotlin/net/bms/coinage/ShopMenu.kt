@@ -1,6 +1,7 @@
 package net.bms.coinage
 
 import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.SimpleContainer
@@ -23,6 +24,9 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
     private val management = ShopManagement(shop, viewer, remoteName == null)
 
     fun canEdit(player: Player) = remoteName == null && shop.canEdit(player)
+    private var operator = false
+    private var marketEnabled = false
+    private var limits = emptyMap<String, String>()
     private var manager = false
     private var shownPage = -1
     private var shownRevision = -1L
@@ -68,9 +72,16 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
         val market = player?.let(shop::market)
         val resetMinutes = market?.let { (shop.secondsUntilReset(player, it) + 59) / 60 }
         val revision = market?.revision ?: -1
-        val expression = CurrencyValues.configuration?.market?.pricePercent
+        val config = CurrencyValues.configuration?.market
+        val expression = config?.pricePercent
+        val enabled = config?.enabled == true
+        val admin = remoteName == null && shop.isOperator(viewer)
         if (shownPage == page && shownRevision == shop.revision && marketRevision == revision &&
+            operator == admin && marketEnabled == enabled && limits == config?.priceLimits.orEmpty() &&
             marketExpression == expression && marketResetMinutes == resetMinutes) return
+        operator = admin
+        marketEnabled = enabled
+        limits = config?.priceLimits.orEmpty().toMap()
         marketResetMinutes = resetMinutes
         marketRevision = revision
         marketExpression = expression
@@ -86,7 +97,10 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
                 if (offer.barter) {
                     ShopEditorData.markPayment(item, offer.payment)
                     ShopTradeControls.barterPreview(item, offer, shop.shopBlock.pawn)
-                } else ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes, shop.shopBlock.pawn)
+                } else {
+                    val range = if (market != null) limits[BuiltInRegistries.ITEM.getKey(item.item).toString()]?.let(ShopMarket::parseLimits) else null
+                    ShopTradeControls.preview(item, offer.price, shownPrices[slot], resetMinutes, shop.shopBlock.pawn, range)
+                }
             }
             display.setItem(slot, item)
         }
@@ -122,13 +136,21 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
                 if (canManage(viewer)) add(Component.translatable("gui.coinage.shop_owner_instructions"))
             }))
             val manage = management.canStock(viewer)
-            val panel = management.panel(stockView)
+            val panel = management.panel(stockView, resetMinutes)
             ShopEditorData.markMenu(this, manage, shop.nextOfferNumber, shop.shopBlock.pawn, stockView && manage)
             ShopEditorData.markPanel(this, panel)
             if (stockView && panel.owner && !shop.register.isEmpty) ShopEditorData.markRegister(this)
             if (stockView && panel.owner) ShopEditorData.markOwnerControls(this, shop.automationEnabled, shop.storedCoins)
         })
         trades.render(management.canTake(viewer))
+    }
+
+    internal fun openManagement(player: ServerPlayer): Int {
+        if (!stillValid(player) || !shop.isOperator(player) || remoteName != null) return 0
+        stockView = true
+        shownRevision = -1
+        broadcastChanges()
+        return 1
     }
 
     fun rejectStaleClick(player: ServerPlayer) {

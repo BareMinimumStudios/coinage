@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack
 
 internal enum class ShopTab(val key: String) {
     STOCK("owner_stock"), OFFERS("edit_offers"), DISPLAY("display"), STAFF("staff"),
-    HISTORY("recent_activity"), SETTINGS("settings")
+    HISTORY("recent_activity"), SETTINGS("settings"), MARKET("market")
 }
 
 internal class ShopDesk(
@@ -73,6 +73,10 @@ internal class ShopDesk(
             setTooltip(Tooltip.create(message))
         }
     }
+    private val marketToggle = button("gui.coinage.market", 32, 94, 112, 16) {
+        act(if (panel.approved) ShopAction.MARKET_OFF else ShopAction.MARKET_ON)
+    }
+
     private val adjust = button("gui.coinage.adjust", 100, 112, 20, 14) {
         adjusting = !adjusting
     }.apply { setTooltip(Tooltip.create(label("pin_adjust"))) }
@@ -120,6 +124,11 @@ internal class ShopDesk(
             tab = ShopTab.STOCK
             confirmRemove = false
         } else if (history) tab = ShopTab.HISTORY
+        if (!panel.operator && tab == ShopTab.MARKET) tab = ShopTab.STOCK
+        marketToggle.visible = ownerView && panel.operator && tab == ShopTab.MARKET
+        if (panel.operator && panel != lastPanel) {
+            marketToggle.message = label(if (panel.approved) "market_remove" else "market_join")
+        }
         val editor = panel.owner || panel.role == ShopRole.MANAGER
         var y = tabs.getValue(ShopTab.STOCK).y
         for ((target, widget) in tabs) {
@@ -127,6 +136,7 @@ internal class ShopDesk(
                 ShopTab.HISTORY -> canRead
                 ShopTab.OFFERS -> editor && ShopClient.available()
                 ShopTab.DISPLAY -> editor && !pawn
+                ShopTab.MARKET -> panel.operator
                 ShopTab.SETTINGS -> panel.owner
                 else -> true
             }

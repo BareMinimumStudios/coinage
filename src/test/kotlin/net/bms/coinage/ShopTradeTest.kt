@@ -161,18 +161,18 @@ class ShopTradeTest {
         ShopTradeControls.preview(offer, 10, 12, 3, pawn = false)
         val retail = offer.get(DataComponents.LORE)!!.lines()
         assertEquals(Component.literal("").withStyle(ChatFormatting.GOLD).style.color, retail[0].style.color)
-        assertEquals(Component.literal("").withStyle(ChatFormatting.RED).style.color, retail[1].siblings.single().style.color)
-        assertEquals(Component.literal("").withStyle(ChatFormatting.AQUA).style.color, retail[2].style.color)
+        assertEquals(Component.literal("").withStyle(ChatFormatting.RED).style.color, retail[2].siblings.single().style.color)
+        assertEquals(Component.literal("").withStyle(ChatFormatting.AQUA).style.color, retail[3].style.color)
 
         val pawnOffer = ItemStack(Items.WHEAT)
         ShopTradeControls.preview(pawnOffer, 10, 12, null, pawn = true)
         val pawn = pawnOffer.get(DataComponents.LORE)!!.lines()
-        assertEquals(Component.literal("").withStyle(ChatFormatting.GREEN).style.color, pawn[1].siblings.single().style.color)
-        assertEquals(2, pawn.size)
+        assertEquals(Component.literal("").withStyle(ChatFormatting.GREEN).style.color, pawn[2].siblings.single().style.color)
+        assertEquals(3, pawn.size)
 
         val fixedOffer = ItemStack(Items.WHEAT)
         ShopTradeControls.preview(fixedOffer, 10, 10, null, pawn = false)
-        assertEquals(1, fixedOffer.get(DataComponents.LORE)!!.lines().size)
+        assertEquals(2, fixedOffer.get(DataComponents.LORE)!!.lines().size)
     }
 
     @Test

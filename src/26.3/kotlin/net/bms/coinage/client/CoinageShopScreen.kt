@@ -337,6 +337,13 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish, pawn) - 12
         graphics.text(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
         graphics.text(font, playerInventoryTitle, 8, 128, INK, false)
+        if (browsing || ordering) {
+            val dynamic = desk.panel.approved && desk.panel.enabled &&
+                (!ordering || ShopEditorData.paymentName(menu.slots[42].item) == null)
+            val key = if (dynamic) "gui.coinage.dynamic_coins" else "gui.coinage.pricing_fixed"
+            val pricing = ShopTheme.fit(font, Component.translatable(key).string, 156 - font.width(playerInventoryTitle))
+            graphics.text(font, pricing, 168 - font.width(pricing), 128, if (dynamic) GOLD else INK, false)
+        }
     }
 
     override fun extractBackground(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {

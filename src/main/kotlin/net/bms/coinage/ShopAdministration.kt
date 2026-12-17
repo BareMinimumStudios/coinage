@@ -16,6 +16,13 @@ import net.minecraft.world.phys.HitResult
 internal object ShopAdministration {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>, operator: Predicate<CommandSourceStack>) {
         dispatcher.register(literal("coinage").then(literal("shop")
+            .then(literal("manage").requires(operator).executes {
+                val player = it.source.playerOrException
+                val shop = target(it.source)
+                if (!player.isAlive || player.isSpectator) return@executes 0
+                player.openMenu(shop)
+                (player.containerMenu as? ShopMenu)?.openManagement(player) ?: 0
+            })
             .then(literal("inspect").requires(operator)
                 .executes { inspect(it, 1) }
                 .then(argument("page", IntegerArgumentType.integer(1))

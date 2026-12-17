@@ -160,18 +160,23 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             val key = if (pawn) "gui.coinage.receive_item" else "gui.coinage.payment_item"
             item.set(DataComponents.LORE, menuLore(
-                listOf(Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD)) +
+                listOf(Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD),
+                    Component.translatable("gui.coinage.pricing_fixed").withStyle(ChatFormatting.GRAY)) +
                     pouchRows(offer.payment, offer.price), lore
             ))
         }
 
-        fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean) {
+        fun preview(item: ItemStack, base: Long, current: Long, minutes: Long?, pawn: Boolean, range: LongRange? = null) {
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             item.set(DataComponents.LORE, menuLore(buildList {
                 val rates = CurrencyValues.current()
                 fun coins(value: Long) = CurrencyTooltip.inline(value, rates, ChatFormatting.WHITE)
                 val priceKey = if (pawn) "gui.coinage.price_paid" else "gui.coinage.price_cost"
                 add(Component.translatable(priceKey, coins(current), item.count).withStyle(ChatFormatting.GOLD))
+                add(Component.translatable(if (minutes == null) "gui.coinage.pricing_fixed" else "gui.coinage.pricing_dynamic")
+                    .withStyle(if (minutes == null) ChatFormatting.GRAY else ChatFormatting.AQUA))
+                if (range != null) add(Component.translatable("gui.coinage.market_limits", coins(range.first), coins(range.last))
+                    .withStyle(ChatFormatting.GRAY))
                 if (current != base) {
                     val rising = current > base
                     val key = if (rising) "gui.coinage.market_up" else "gui.coinage.market_down"

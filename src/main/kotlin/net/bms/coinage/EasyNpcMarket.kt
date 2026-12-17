@@ -21,6 +21,7 @@ object EasyNpcMarket {
         val originals = IdentityHashMap<MerchantOffer, Trade>()
         var revision = -1L
         var expression: String? = null
+        var limits = emptyMap<String, String>()
         var dirty = true
     }
 
@@ -48,7 +49,7 @@ object EasyNpcMarket {
     fun stale(player: ServerPlayer): Boolean {
         val session = sessions[player.containerMenu] ?: return false
         val config = CurrencyValues.configuration?.market
-        return session.dirty || session.expression != config?.pricePercent ||
+        return session.dirty || session.expression != config?.pricePercent || session.limits != config?.priceLimits.orEmpty() ||
             session.revision != (if (config?.enabled == true) market(player, config).shopMarket.revision else -1L)
     }
 
@@ -93,6 +94,7 @@ object EasyNpcMarket {
         session.dirty = false
         session.revision = market?.revision ?: -1
         session.expression = config?.pricePercent
+        session.limits = config?.priceLimits.orEmpty().toMap()
         for (offer in session.merchant.offers) {
             val payment = coinageValue(offer.costA)
             val payout = coinageValue(offer.result)
@@ -105,7 +107,7 @@ object EasyNpcMarket {
             val goods = if (buying) offer.result else offer.costA
             val item = BuiltInRegistries.ITEM.getKey(goods.item).toString()
             val base = if (buying) payment else payout
-            val price = market.quote(item, base, config?.pricePercent.orEmpty())
+            val price = market.quote(item, base, config?.pricePercent.orEmpty(), goods.count, session.limits)
             val currency = if (price == base) (if (buying) offer.costA else offer.result).copy() else TradePlatform.currency(price)
             val quoted = MerchantOffer(if (buying) TradePlatform.cost(currency) else offer.itemCostA,
                 offer.itemCostB, if (selling) currency else goods.copy(), offer.uses, offer.maxUses, offer.xp,

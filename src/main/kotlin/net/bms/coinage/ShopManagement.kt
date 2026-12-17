@@ -36,7 +36,7 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
     fun canTake(player: Player) = canStock(player) &&
         (shop.canManage(player) || staff.role(player.uuid) != ShopRole.CLERK)
 
-    fun panel(stockView: Boolean): ShopPanel {
+    fun panel(stockView: Boolean, minutes: Long? = null): ShopPanel {
         val owner = local && shop.canManage(viewer)
         if (owner && stockView) refreshPeople()
         val person = if (owner && stockView) people.getOrNull(candidate) else null
@@ -47,7 +47,9 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
             when (job?.signed) { true -> 2; false -> 1; null -> 0 },
             if (stockView && local) shop.blockPos.asLong() else 0L,
             if (person != null) people.size else 0,
-            job?.pay ?: own?.pay ?: pay, !shop.shopBlock.unlimited)
+            job?.pay ?: own?.pay ?: pay, !shop.shopBlock.unlimited,
+            owner && shop.isOperator(viewer), shop.marketApproved,
+            CurrencyValues.configuration?.market?.enabled == true, minutes ?: 0)
     }
 
     private fun select(delta: Int) {
@@ -59,6 +61,11 @@ internal class ShopManagement(private val shop: ShopEntity, private val viewer: 
     fun act(player: ServerPlayer, action: ShopAction, stockView: Boolean, offer: Int) {
         if (!local || player !== viewer) return
         when (action) {
+            ShopAction.MARKET_ON, ShopAction.MARKET_OFF -> {
+                if (stockView && !shop.approveMarket(player, action == ShopAction.MARKET_ON) && shop.isOperator(player)) {
+                    player.sendSystemMessage(Component.translatable("command.coinage.market.unclaimed"))
+                }
+            }
             ShopAction.SIGN, ShopAction.DECLINE -> {
                 if (staff[player.uuid]?.signed != false) return
                 if (action == ShopAction.SIGN) staff.sign(player.uuid) else staff.remove(player.uuid)

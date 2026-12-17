@@ -33,6 +33,7 @@ internal fun ShopDesk.draw(
                 else -> "desk_staff"
             }
             ShopTab.HISTORY -> if (pawn) "purchase_log" else "desk_history"
+            ShopTab.MARKET -> "market_status"
             else -> "desk_settings"
         })
         val shown = ShopTheme.fit(font, caption.string, if (stock) 76 else 90)
@@ -89,6 +90,22 @@ internal fun ShopDesk.draw(
                 center(label("single_counter").string, 130, 95, 74, MUTED)
             } else center(label("pin_label").string, 130, 76, 74, GOLD)
             if (page != null) center(page.string, 48, 108, 46, MUTED)
+        }
+        tab == ShopTab.MARKET && panel.operator -> {
+            bevel(graphics, left + 9, top + 36, left + 167, top + 87, finish.tray, SLOT_SHADE, finish.grain)
+            val status = when {
+                !panel.approved -> "pricing_fixed"
+                !panel.enabled -> "market_paused"
+                else -> "pricing_dynamic"
+            }
+            center(label(status).string, 88, 42, 148, GOLD)
+            center(label("market_barter").string, 88, 56, 148, INK)
+            val hint = when {
+                !panel.enabled -> label("market_disabled")
+                !panel.approved -> label("market_available")
+                else -> Component.translatable("gui.coinage.market_reset_minutes", panel.resetMinutes)
+            }
+            center(hint.string, 88, 70, 148, MUTED)
         }
         settings -> {
             bevel(graphics, left + 9, top + 38, left + 167, top + 111, finish.tray, SLOT_SHADE, finish.grain)

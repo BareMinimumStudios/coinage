@@ -53,7 +53,7 @@ internal data class ShopPresentation(
 }
 
 internal enum class ShopAction {
-    MOTION, COUNT, EMPTY, FEATURE, PREVIOUS, NEXT, ROLE, INVITE, REMOVE, SIGN, DECLINE, LEAVE, FEATURE_SECOND, FEATURE_THIRD, COPY, POSITION, ROTATE, DESIGN, FINISH, WAGE, COMMISSION
+    MOTION, COUNT, EMPTY, FEATURE, PREVIOUS, NEXT, ROLE, INVITE, REMOVE, SIGN, DECLINE, LEAVE, FEATURE_SECOND, FEATURE_THIRD, COPY, POSITION, ROTATE, DESIGN, FINISH, WAGE, COMMISSION, MARKET_ON, MARKET_OFF
 }
 
 internal enum class ShopRole { CLERK, STOCKKEEPER, MANAGER }
@@ -152,5 +152,9 @@ internal data class ShopPanel(
     val position: Long,
     val choices: Int,
     val pay: PayTerms,
-    val payroll: Boolean
+    val payroll: Boolean,
+    val operator: Boolean = false,
+    val approved: Boolean = false,
+    val enabled: Boolean = false,
+    val resetMinutes: Long = 0
 )

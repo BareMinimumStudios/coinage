@@ -150,12 +150,33 @@ Players can run **/coinage shop open bakery** from anywhere. For Easy NPC, selec
 
 The shop chunk must stay loaded. Remote customers trade against the same stock and register. Management still requires visiting the shop. Adding a shortcut leaves market approval unchanged and works even when dynamic pricing is off.
 
+## Market pricing
+
+Look at a shop and run `/coinage shop manage` as an operator. You can also open **Manage** at the shop. Choose the chart tab, **Market**, then **Join market** or **Leave market**. This works on another player's shop without taking ownership. Only operators can change approval. Remote shop shortcuts remain trading-only.
+
+![Operator market controls](screenshots/34-shop-market.png)
+
+In **Fzzy Config > Shop market**, enable the market and open **Price limits per item**. Use the item ID as the key and the minimum and maximum separated by two dots as the value. Both prices are whole bronze coins for one item. For example, enter `minecraft:apple` and `3..8`. An offer for four apples then costs 12 to 32 bronze. A bulk order of three such offers costs 36 to 96 bronze.
+
+The same setting in the existing `[market]` section of `config/coinage/economy.toml` looks like this.
+
+```toml
+priceLimits = { "minecraft:apple" = "3..8", "minecraft:iron_ingot" = "10..25" }
+```
+
+The server applies these limits after calculating supply and demand, even when prices reset. The limits take precedence over the usual 50–150% range. Equal endpoints lock a unit price. Use positive integers with the minimum first. Invalid entries and unlisted items use normal market pricing.
+
+Coin purchases and payouts at participating shops and eligible Easy NPC trades use these limits. Item trades always stay fixed. Hover over an offer to check how it is priced. A paused server market uses fixed prices and remembers which shops joined.
+
+![Dynamic coin prices and a fixed emerald trade](screenshots/35-dynamic-prices.png)
+
 ## Operator controls
 
 Look at a shop or pawn shop within six blocks. These commands require permission level 2.
 
 | Command | What it does |
 | --- | --- |
+| `/coinage shop manage` | Opens the management screen for the shop you are looking at. |
 | `/coinage shop inspect` | Privately lists the owner, coin balance in bronze, market status, offers, current prices and available units. Add a page number to see more offers. |
 | `/coinage shop market` | Checks whether the shop is approved and whether the server market is running. |
 | `/coinage shop market true` | Approves the shop for shared pricing. |

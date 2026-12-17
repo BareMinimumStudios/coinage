@@ -6,6 +6,32 @@ import org.junit.jupiter.api.Test
 
 class ShopMarketTest {
     @Test
+    fun `item limits apply to each item in a bundle even at reset and on formula failure`() {
+        val market = ShopMarket()
+        val rules = mapOf("minecraft:apple" to "3..8")
+        fun price(base: Long, formula: String = "100 + pressure") =
+            market.quote("minecraft:apple", base, formula, 4, rules)
+        assertEquals(12L, price(1))
+        market.record("minecraft:apple", 50)
+        assertEquals(32L, price(28))
+        assertEquals(32L, price(90, "bad"))
+        market.record("minecraft:apple", -50)
+        market.record("minecraft:apple", -50)
+        assertEquals(12L, price(16))
+        market.refresh(1, 60) {}
+        assertEquals(32L, price(100))
+        assertEquals(100L, market.quote("minecraft:bread", 100, "100", 4, rules))
+    }
+
+    @Test
+    fun `invalid ranges are rejected and equal endpoints allow a fixed unit price`() {
+        for (bad in listOf("3", "-1..3", "7..2", "1..", "0..10", "1..2..3", "1..${Long.MAX_VALUE}")) {
+            assertEquals(null, ShopMarket.parseLimits(bad))
+        }
+        assertEquals(5L..5L, ShopMarket.parseLimits("5 .. 5"))
+    }
+
+    @Test
     fun `supply reduces its own price and raises prices of other goods`() {
         val market = ShopMarket()
         market.refresh(0, 60) {}
