@@ -59,6 +59,10 @@ subprojects {
     }
     configurations.configureEach { exclude(group = "com.terraformersmc", module = "modmenu") }
     repositories.withType<MavenArtifactRepository>().configureEach {
+        // Skip Central for NeoForge while preserving ModDev's Minecraft metadata repository.
+        if (url.host in setOf("repo.maven.apache.org", "repo1.maven.org")) {
+            content { excludeGroupByRegex("net[.]neoforged([.].*)?") }
+        }
         // Loom generates remapped artifacts locally.
         if (url.scheme in setOf("http", "https")) {
             content { excludeGroupByRegex("remapped[.].*") }
