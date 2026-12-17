@@ -140,6 +140,16 @@ After signing, bring a plain book and choose **Staff → Copy** to keep a signed
 
 Choose **Revoke** and confirm to cancel an invitation or end a contract. An employee can choose **Leave job** from the same tab.
 
+## Open a shop by name
+
+In Fzzy Config, go to **Shop market > Public shop shortcuts** (remoteShops). Leave this empty if you want players to visit shops in person.
+
+Enter **bakery** as the name and **minecraft:overworld 20 64 8** as the value. Replace the dimension and X, Y, Z coordinates with the location of an existing shop block.
+
+Players can run **/coinage shop open bakery** from anywhere. For Easy NPC, select **Execute as player** and enter **coinage shop open bakery**. The name appears in command suggestions, so use this only for public shops. Players can skip the NPC and open the shop directly.
+
+The shop chunk must stay loaded. Remote customers trade against the same stock and register. Management still requires visiting the shop. Adding a shortcut leaves market approval unchanged and works even when dynamic pricing is off.
+
 ## Operator controls
 
 Look at a shop or pawn shop within six blocks. These commands require permission level 2.

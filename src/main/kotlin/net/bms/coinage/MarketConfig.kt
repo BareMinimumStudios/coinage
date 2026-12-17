@@ -16,6 +16,7 @@ class MarketConfig : ConfigSection() {
     @Translatable.Desc("Crunch expression returning a price percentage from pressure and spillover.")
     var pricePercent = "100 + pressure + spillover"
 
-    @Translatable.Desc("Public shop aliases mapped to dimension, X, Y, and Z separated by spaces.")
+    @Translatable.Name("Public shop shortcuts")
+    @Translatable.Desc("Anyone can open a loaded shop with /coinage shop open <name>. For example, set bakery to minecraft:overworld 20 64 8 (dimension X Y Z). Works with fixed prices too.")
     var remoteShops: Map<String, String> = emptyMap()
 }
