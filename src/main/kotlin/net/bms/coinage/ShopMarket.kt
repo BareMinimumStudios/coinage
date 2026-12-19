@@ -2,7 +2,6 @@ package net.bms.coinage
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
-import java.math.BigInteger
 import redempt.crunch.Crunch
 
 internal data class MarketRule(val minimum: Long, val base: Long?, val maximum: Long) {
@@ -83,18 +82,21 @@ internal class ShopMarket {
         }
         if (!percent.isFinite()) return base
         val multiplier = percent.coerceIn(50.0, 150.0).toInt()
-        return BigInteger.valueOf(base).multiply(BigInteger.valueOf(multiplier.toLong()))
-            .add(FIFTY).divide(HUNDRED).coerceIn(BigInteger.ONE, MAX_LONG).toLong()
+        return scalePrice(base, multiplier)
     }
 
     companion object {
-        fun parseLimits(value: String) = MarketRule.parse(value)?.let { it.minimum..it.maximum }
+        // Split before multiplying so even balances near Long.MAX_VALUE round safely.
+        internal fun scalePrice(base: Long, percent: Int): Long {
+            val hundreds = base / 100
+            val remainder = (base % 100 * percent + 50) / 100
+            if (hundreds > (Long.MAX_VALUE - remainder) / percent) return Long.MAX_VALUE
+            return (hundreds * percent + remainder).coerceAtLeast(1)
+        }
 
         private val variables = Regex("""\b(pressure|spillover)\b""")
         private val arithmetic = Regex("[0-9+*()/ .-]{1,160}")
-        private val FIFTY = BigInteger.valueOf(50)
-        private val HUNDRED = BigInteger.valueOf(100)
-        private val MAX_LONG = BigInteger.valueOf(Long.MAX_VALUE)
+
         val codec: Codec<ShopMarket> = RecordCodecBuilder.create { instance ->
             instance.group(
                 Codec.LONG.fieldOf("reset_at").forGetter<ShopMarket> { it.resetAt },

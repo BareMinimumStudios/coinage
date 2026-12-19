@@ -3,8 +3,21 @@ package net.bms.coinage
 import com.mojang.serialization.JsonOps
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.math.BigInteger
 
 class ShopMarketTest {
+    @Test
+    fun `percentage rounding matches exact arithmetic up to the balance cap`() {
+        val cap = BigInteger.valueOf(Long.MAX_VALUE)
+        for (percent in 50..150) {
+            val threshold = Long.MAX_VALUE / maxOf(100, percent) * 100
+            for (base in listOf(1L, 2L, 49L, 50L, 99L, 100L, 101L, threshold, threshold + 1, Long.MAX_VALUE)) {
+                val expected = (base.toBigInteger() * percent.toBigInteger() + 50.toBigInteger()) / 100.toBigInteger()
+                assertEquals(expected.min(cap).toLong(), ShopMarket.scalePrice(base, percent))
+            }
+        }
+    }
+
     @Test
     fun `managed prices replace the owner base per unit and respect market pressure`() {
         val market = ShopMarket()
@@ -42,9 +55,9 @@ class ShopMarketTest {
     @Test
     fun `invalid ranges are rejected and equal endpoints allow a fixed unit price`() {
         for (bad in listOf("0", "-1..3", "7..2", "1..", "0..10", "3..2..8", "2..9..8", "1..${Long.MAX_VALUE}")) {
-            assertEquals(null, ShopMarket.parseLimits(bad))
+            assertEquals(null, MarketRule.parse(bad))
         }
-        assertEquals(5L..5L, ShopMarket.parseLimits("5 .. 5"))
+        assertEquals(MarketRule(5, 5, 5), MarketRule.parse("5 .. 5"))
     }
 
     @Test
