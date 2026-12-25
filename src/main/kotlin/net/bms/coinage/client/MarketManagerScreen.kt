@@ -1,5 +1,6 @@
 package net.bms.coinage.client
 
+import kotlin.math.abs
 import net.bms.coinage.CoinAmount
 import net.bms.coinage.CurrencyTooltip
 import net.bms.coinage.CurrencyValues
@@ -35,6 +36,7 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
     private val left get() = (width - 248) / 2
     private val top get() = (height - 198) / 2
     private var selected: Entry? = null
+    private var sales: List<Long>? = null
     private var adding = false
     private var dynamic = true
     private var query = ""
@@ -66,6 +68,13 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
         rows.clear()
         val item = selected
         if (item != null) {
+            if (sales != null) {
+                button(Component.translatable("gui.back"), 166, 172, 70) {
+                    sales = null
+                    rebuildWidgets()
+                }
+                return
+            }
             editor(item)
             return
         }
@@ -131,6 +140,9 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
     }
 
     private fun editor(item: Entry) {
+        button(label("price_history"), 161, 24, 75) {
+            Minecraft.getInstance().connection?.sendCommand("coinage market history ${item.id}")
+        }
         fun mode(active: Boolean) {
             dynamic = active
             confirm = false
@@ -165,6 +177,12 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
             }
         }
         button(Component.translatable("gui.cancel"), 166, 172, 70) { list() }
+    }
+
+    fun history(id: String, values: List<Long>) {
+        if (selected?.id != id || pending) return
+        sales = values
+        rebuildWidgets()
     }
 
     private fun send(command: String) {
@@ -204,7 +222,7 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
         fun text(value: String, x: Int, y: Int, color: Int = ShopTheme.INK, room: Int = 224) =
             graphics.write(font, ShopTheme.fit(font, value, room), left + x, top + y, color)
         text(title.string, 12, 6, ShopTheme.GOLD)
-        val unit = label("market_unit").string
+        val unit = label(if (sales == null) "market_unit" else "history_bundle").string
         text(unit, 236 - font.width(unit), 6, ShopTheme.MUTED)
         val item = selected
         if (item == null) {
@@ -230,7 +248,20 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
             text(position, 63 - font.width(position) / 2, 177)
         } else {
             graphics.model(item.stack, left + 21, top + 32)
-            text(item.name, 36, 28, room = 199)
+            text(item.name, 36, 28, room = 120)
+            sales?.let { records ->
+                text(label("history_recent").string, 12, 49, ShopTheme.GOLD)
+                if (records.isEmpty()) text(label("history_empty").string, 12, 76, ShopTheme.MUTED)
+                records.chunked(2).forEachIndexed { index, (price, quantity) ->
+                    val y = 66 + index * 17
+                    val key = if (quantity > 0) "history_bought" else "history_sold"
+                    text(Component.translatable("gui.coinage.$key", abs(quantity)).string, 12, y, room = 86)
+                    val coins = CurrencyTooltip.inline(price, CurrencyValues.current(), ChatFormatting.WHITE)
+                    val shown = if (font.width(coins) > 130) Component.literal(price.toString()) else coins
+                    graphics.write(font, shown.visualOrderText, left + 236 - font.width(shown), top + y, ShopTheme.INK)
+                }
+                return
+            }
             for (i in 0..2) if (dynamic || i == 1) text(label(keys[i]).string, 12, 74 + 21 * i, room = 70)
             val key = when {
                 pending -> "saving_offer"

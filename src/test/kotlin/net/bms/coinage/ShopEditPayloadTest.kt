@@ -45,7 +45,7 @@ class ShopEditPayloadTest {
     fun `replies retain the request correlation and result code`() {
         val buffer = RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY)
         try {
-            val reply = ShopEditPayloads.Result(100, Int.MAX_VALUE, 3)
+            val reply = ShopEditPayloads.Result(100, Int.MAX_VALUE, 10, "Orchard & Co.", listOf(1L, 0L, Long.MAX_VALUE, 15L))
             ShopEditPayloads.RESULT_CODEC.encode(buffer, reply)
             assertEquals(reply, ShopEditPayloads.RESULT_CODEC.decode(buffer))
             assertEquals(0, buffer.readableBytes())

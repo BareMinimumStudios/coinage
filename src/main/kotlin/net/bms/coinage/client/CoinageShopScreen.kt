@@ -55,6 +55,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
     private var activityPage = 0
     private val ownerView get() = ShopEditorData.isStockView(menu.slots[53].item)
     private lateinit var manage: Button
+    private lateinit var tools: ShopTheme.Control
     private lateinit var hoppers: ShopTheme.Control
     private lateinit var collect: Button
     private lateinit var refund: Button
@@ -114,7 +115,10 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             ownerHelp = false
             click(47)
         }
-        hoppers = button("gui.coinage.owner_hoppers", 77, 61, 22, 22) { click(45) }.apply { icon = ItemStack(Items.HOPPER) }
+        tools = button("gui.coinage.shop_tools", 28, 41, 120, 16) {
+            Minecraft.getInstance().setScreen(ShopToolsScreen(this, pawn))
+        }
+        hoppers = button("gui.coinage.owner_hoppers", 77, 76, 22, 22) { click(45) }.apply { icon = ItemStack(Items.HOPPER) }
         refund = button("gui.coinage.withdraw_funds", 118, 110, 50, 14) { click(49, 1) }
         refund.setTooltip(Tooltip.create(Component.translatable("gui.coinage.withdraw_funds_hint")))
         collect = button("gui.coinage.owner_collect", 89, 93, 70, 12) { click(49) }
@@ -275,7 +279,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         if (!ownerView || !desk.stock) ownerHelp = false
         menu.canTakeStock = desk.canRead
         menu.stockOpen = ownerView && desk.stock && !activityOpen && !ownerHelp
-        hoppers.visible = ownerView && desk.settings
+        tools.visible = ownerView && desk.settings
+        hoppers.visible = tools.visible
         collect.visible = ownerView && desk.panel.owner && desk.stock
         help.visible = ownerView && desk.stock
         fundCoins.visible = collect.visible && pawn
@@ -329,7 +334,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
 
     override fun renderLabels(graphics: GuiGraphics, mouseX: Int, mouseY: Int) {
         if (contractOpen) return
-        val heading = if (ownerView) desk.title else title
+        val heading = if (ownerView) desk.title else menu.slots[53].item.get(DataComponents.CUSTOM_NAME) ?: title
         val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish, pawn) - 12
         graphics.drawString(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
         graphics.drawString(font, playerInventoryTitle, 8, 128, INK, false)

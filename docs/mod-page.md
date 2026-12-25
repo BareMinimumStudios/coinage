@@ -33,6 +33,10 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 
 <p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/33-merchant-crates.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/33-merchant-crates.webp" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/32-chain-hook.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/32-chain-hook.webp" width="49%" alt="Hanging shop hook on a chain"></a></p>
 
+### Name your shop and reuse offers
+
+Open **Settings → Shop tools** to name your shop, copy offers between counters and check earnings after staff pay. Pawn shops show spending instead. Item trades have their own count.
+
 ### Manage stock and hire staff
 
 - **Stock alerts** warn you when three or fewer trades remain or an offer runs out. Only the owner sees a full register warning. Hide floating icons in Fzzy Config under **Shop icons**.
@@ -51,7 +55,7 @@ Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market*
 - **Dynamic** follows supply and demand within your limits. With a minimum of three, a base of five and a maximum of eight bronze, four carrots start at 20 bronze and stay between 12 and 32.
 - **Limits only** lets owners set the base within server bounds. Pack makers can enter a range such as `3..8` in **Market Manager prices**.
 
-Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
+Choose **History** on an item in Market Manager to compare recent prices and bundle sizes. Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
 
 <p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.webp" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.webp" width="49%" alt="Coin and item offers in a participating shop"></a></p>
 

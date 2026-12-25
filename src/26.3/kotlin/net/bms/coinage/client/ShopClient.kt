@@ -16,10 +16,15 @@ internal object ShopClient {
 
     fun initialize(emiLoaded: Boolean) {
         reserveSearchBar = emiLoaded
-        ShopEditPayloads.receive = { reply ->
+        ShopEditPayloads.receive = receiveTools@{ reply ->
             val screen = Minecraft.getInstance().gui.screen()
+            if (screen is ShopToolsScreen) {
+                screen.receive(reply)
+                return@receiveTools
+            }
             when (reply.code) {
                 ShopAdministration.OPEN_MARKET -> Minecraft.getInstance().gui.setScreen(MarketManagerScreen(screen as? CoinageShopScreen))
+                ShopAdministration.HISTORY -> (screen as? MarketManagerScreen)?.history(reply.text, reply.values)
                 ShopAdministration.SAVED, ShopAdministration.INVALID ->
                     (screen as? MarketManagerScreen)?.result(reply.code == ShopAdministration.SAVED)
                 else -> (screen as? ShopEditScreen)?.receive(reply)

@@ -29,6 +29,19 @@ internal data class MarketRule(val minimum: Long, val base: Long?, val maximum: 
 }
 
 internal class ShopMarket {
+    private val history = linkedMapOf<String, List<Long>>()
+
+    fun history(item: String): List<Long> = history[item].orEmpty()
+
+    // Newest first. Each pair stores the bundle price and signed quantity (negative for buybacks).
+    fun sale(item: String, price: Long, quantity: Int, pressureUnits: Int) {
+        if (price <= 0 || quantity == 0) return
+        val previous = history.remove(item).orEmpty()
+        history[item] = listOf(price, quantity.toLong()) + previous.take(10)
+        if (history.size > 256) history.remove(history.keys.first())
+        if (pressureUnits != 0) record(item, pressureUnits)
+    }
+
     private val pressure = HashMap<String, Int>()
     private var totalSupplyPressure = 0L
     private var resetAt = 0L
@@ -101,10 +114,15 @@ internal class ShopMarket {
             instance.group(
                 Codec.LONG.fieldOf("reset_at").forGetter<ShopMarket> { it.resetAt },
                 Codec.unboundedMap(Codec.STRING, Codec.INT).fieldOf("pressure")
-                    .forGetter<ShopMarket> { it.pressure.toMap() }
-            ).apply(instance) { resetAt, pressure ->
+                    .forGetter<ShopMarket> { it.pressure.toMap() },
+                Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf(0, 12))
+                    .optionalFieldOf("history", emptyMap()).forGetter<ShopMarket> { it.history }
+            ).apply(instance) { resetAt, pressure, history ->
                 ShopMarket().apply {
                     this.resetAt = resetAt
+                    history.entries.toList().takeLast(256).forEach { (item, values) ->
+                        if (values.size % 2 == 0) this.history[item] = values
+                    }
                     pressure.forEach { (item, value) -> setPressure(item, value.coerceIn(-50, 50)) }
                 }
             }

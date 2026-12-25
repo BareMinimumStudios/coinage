@@ -15,7 +15,7 @@ object EasyNpcMarket {
     private const val NPC_MERCHANT = "de.markusbordihn.easynpc.data.trading.SafeMerchantData"
     private val sessions = WeakHashMap<MerchantMenu, Session>()
 
-    private data class Trade(val original: MerchantOffer, val item: String, val units: Int)
+    private data class Trade(val original: MerchantOffer, val item: String, val units: Int, val price: Long)
     private class Session(val merchant: Merchant, val container: MerchantContainer) {
         var prices = MerchantOffers()
         val originals = IdentityHashMap<MerchantOffer, Trade>()
@@ -72,9 +72,9 @@ object EasyNpcMarket {
         merchant.notifyTrade(trade?.original ?: offer)
         val config = CurrencyValues.configuration?.market
         if (player == null || session == null || trade == null || config?.enabled != true) return
-        if (config.rule(trade.item)?.fixed == true) return
+        val fixed = config.rule(trade.item)?.fixed == true
         val ledger = market(player, config)
-        ledger.shopMarket.record(trade.item, trade.units)
+        ledger.shopMarket.sale(trade.item, trade.price, trade.units, if (fixed) 0 else trade.units)
         ledger.setDirty()
         session.dirty = true
         offer.setToOutOfStock()
@@ -115,7 +115,7 @@ object EasyNpcMarket {
                 if (buying) 0f else offer.priceMultiplier, if (buying) 0 else offer.demand)
             if (selling) quoted.specialPriceDiff = offer.specialPriceDiff
             session.prices.add(quoted)
-            session.originals[quoted] = Trade(offer, item, if (buying) goods.count else -goods.count)
+            session.originals[quoted] = Trade(offer, item, if (buying) goods.count else -goods.count, price)
         }
         return session.originals.isNotEmpty()
     }

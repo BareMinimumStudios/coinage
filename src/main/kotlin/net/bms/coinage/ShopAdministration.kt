@@ -22,9 +22,18 @@ internal object ShopAdministration {
             .requires { operator.test(it) && it.player?.isMarketOperator() != false }
             .executes {
                 val player = it.source.playerOrException
+                if (!player.isMarketOperator()) return@executes 0
                 ShopEditing.send(player, ShopEditPayloads.Result(0, 0, OPEN_MARKET))
                 1
             }
+            .then(literal("history").then(argument("item", StringArgumentType.greedyString()).executes {
+                if (!it.source.playerOrException.isMarketOperator()) return@executes 0
+                val item = StringArgumentType.getString(it, "item")
+                if (item.length !in 1..128) return@executes 0
+                val history = PurseLedger.get(it.source.server).shopMarket.history(item)
+                ShopEditing.send(it.source.playerOrException, ShopEditPayloads.Result(0, 0, HISTORY, item, history))
+                1
+            }))
             .then(literal("set").then(argument("entry", StringArgumentType.greedyString())
                 .executes { updateMarket(it, false) }))
             .then(literal("remove").then(argument("entry", StringArgumentType.greedyString())
@@ -47,12 +56,15 @@ internal object ShopAdministration {
                     .executes { market(it, BoolArgumentType.getBool(it, "enabled")) }))))
     }
 
+    const val HISTORY = 103
     const val OPEN_MARKET = 100
     const val SAVED = 101
     const val INVALID = 102
 
     private fun updateMarket(context: CommandContext<CommandSourceStack>, remove: Boolean): Int {
         val source = context.source
+        // A redirected command can change the acting player after Brigadier checks the tree.
+        if (source.player?.isMarketOperator() == false) return 0
         val config = CurrencyValues.configuration ?: return 0
         val parts = StringArgumentType.getString(context, "entry").trim().split(' ', limit = 2)
         val item = parts.first()

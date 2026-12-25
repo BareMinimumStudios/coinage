@@ -7,6 +7,29 @@ import java.math.BigInteger
 
 class ShopMarketTest {
     @Test
+    fun `history retains the last six bundle prices and directions across resets and saves`() {
+        val market = ShopMarket()
+        repeat(8) { market.sale("apple", it + 1L, -4, -12) }
+        market.sale("apple", 20L, 2, 6)
+        market.refresh(100, 60) {}
+        val encoded = ShopMarket.codec.encodeStart(JsonOps.INSTANCE, market).result().orElseThrow()
+        val loaded = ShopMarket.codec.parse(JsonOps.INSTANCE, encoded).result().orElseThrow()
+        assertEquals(listOf(20L, 2L, 8L, -4L, 7L, -4L, 6L, -4L, 5L, -4L, 4L, -4L), loaded.history("apple"))
+        assertEquals(100L, loaded.quote("apple", 100, "100 + pressure"))
+    }
+
+    @Test
+    fun `fixed trades leave other prices untouched and the least recently traded item expires`() {
+        val market = ShopMarket()
+        repeat(256) { market.sale("item$it", 10, 1, 0) }
+        market.sale("item0", 5, -1, 0)
+        market.sale("new", 7, 1, 0)
+        assertEquals(0L, market.revision)
+        assertEquals(emptyList<Long>(), market.history("item1"))
+        assertEquals(listOf(5L, -1L, 10L, 1L), market.history("item0"))
+    }
+
+    @Test
     fun `percentage rounding matches exact arithmetic up to the balance cap`() {
         val cap = BigInteger.valueOf(Long.MAX_VALUE)
         for (percent in 50..150) {

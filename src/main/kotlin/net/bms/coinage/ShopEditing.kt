@@ -5,8 +5,54 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.ItemStack
 
 internal object ShopEditing {
+    private val clipboard = WeakHashMap<ServerPlayer, ShopOffer>()
     private val lastRequest = WeakHashMap<ServerPlayer, Long>()
     var send: (ServerPlayer, ShopEditPayloads.Result) -> Unit = { _, _ -> }
+
+    private fun tools(player: ServerPlayer, menu: ShopMenu, packet: ShopEditPayloads.Edit) {
+        val shop = menu.shop
+        val action = packet.expression
+        val code = when {
+            action == "summary" -> 0
+            action.startsWith("name:") -> {
+                val name = action.removePrefix("name:").trim()
+                if (name.length > 32 || name.any { it.isISOControl() || it == '§' }) 3
+                else {
+                    shop.rename(name)
+                    10
+                }
+            }
+            action == "copy" -> {
+                val offer = shop.template(packet.productSlot)
+                if (offer == null) 2 else {
+                    clipboard[player] = offer
+                    11
+                }
+            }
+            action == "paste" -> {
+                val offer = clipboard[player]
+                val slot = shop.nextOfferNumber - 1
+                when {
+                    offer == null -> 12
+                    slot < 0 || !shop.acceptsOffer(slot) -> 6
+                    shop.configure(player, slot, offer.price, offer.stack, offer.payment) -> 13
+                    else -> 2
+                }
+            }
+            else -> 3
+        }
+        if (code == 13) menu.broadcastChanges()
+        val entries = shop.recentActivity()
+        val totals = buildList {
+            add(entries.size.toLong())
+            add(entries.count { !it.payment.isEmpty }.toLong())
+            for (entry in entries) if (entry.payment.isEmpty) {
+                add(entry.price)
+                add(entry.payroll)
+            }
+        }
+        send(player, ShopEditPayloads.Result(menu.containerId, packet.requestId, code, shop.shopName, totals))
+    }
 
     fun edit(player: ServerPlayer, packet: ShopEditPayloads.Edit) {
         val now = System.nanoTime()
@@ -16,6 +62,10 @@ internal object ShopEditing {
             previous != null && now - previous < 250_000_000 -> 5
             menu == null || menu.containerId != packet.containerId || !menu.stillValid(player) -> 4
             !player.isAlive || !menu.canEdit(player) -> 1
+            packet.offerNumber == 0 && menu.canManage(player) -> {
+                tools(player, menu, packet)
+                return
+            }
             !packet.removing && packet.offerNumber > 0 && !menu.shop.acceptsOffer(packet.offerNumber - 1) -> 6
             packet.offerNumber < 1 || packet.expression.length > ShopEditPayloads.MAX_EXPRESSION -> 3
             else -> {

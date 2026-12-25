@@ -27,16 +27,22 @@ internal object ShopEditPayloads {
         }
     }
     val RESULT_CODEC = object : StreamCodec<RegistryFriendlyByteBuf, Result> {
-        override fun decode(buffer: RegistryFriendlyByteBuf) = Result(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt())
+        override fun decode(buffer: RegistryFriendlyByteBuf) = Result(buffer.readVarInt(), buffer.readVarInt(),
+            buffer.readVarInt(), buffer.readUtf(128), List(buffer.readVarInt().also { require(it in 0..20) }) { buffer.readLong() })
         override fun encode(buffer: RegistryFriendlyByteBuf, value: Result) {
             buffer.writeVarInt(value.containerId)
             buffer.writeVarInt(value.requestId)
             buffer.writeVarInt(value.code)
+            buffer.writeUtf(value.text, 128)
+            buffer.writeVarInt(value.values.size)
+            value.values.forEach { buffer.writeLong(it) }
         }
     }
     data class Edit(val containerId: Int, val requestId: Int, val offerNumber: Int,
         val expression: String, val useExisting: Boolean, val removing: Boolean = false,
         val productSlot: Int = -1, val paymentSlot: Int = -1, val quantity: Int = 1
     ) : CustomPacketPayload { override fun type() = EDIT }
-    data class Result(val containerId: Int, val requestId: Int, val code: Int) : CustomPacketPayload { override fun type() = RESULT }
+    data class Result(val containerId: Int, val requestId: Int, val code: Int,
+        val text: String = "", val values: List<Long> = emptyList()
+    ) : CustomPacketPayload { override fun type() = RESULT }
 }

@@ -131,6 +131,7 @@ internal class ShopMenu(id: Int, playerInventory: Inventory, internal val shop: 
         } else ItemStack.EMPTY)
         display.setItem(53, ItemStack(Items.PAPER).apply {
             set(DataComponents.ITEM_NAME, Component.translatable("gui.coinage.shop_help"))
+            set(DataComponents.CUSTOM_NAME, shop.displayName)
             set(DataComponents.LORE, menuLore(buildList {
                 add(Component.translatable("gui.coinage.trade_instructions"))
                 add(Component.translatable(if (shop.shopBlock.pawn) "gui.coinage.pawn_payment_instructions"

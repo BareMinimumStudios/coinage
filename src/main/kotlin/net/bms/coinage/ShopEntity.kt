@@ -402,16 +402,31 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units, total, paid, offer.payment.copy()))
         if (activity.size > ShopActivity.LIMIT) activity.removeLast()
         setChanged()
-        if (market != null && owner != player.uuid && CurrencyValues.configuration?.market
-                ?.rule(BuiltInRegistries.ITEM.getKey(offer.stack.item).toString())?.fixed != true) {
-            market.record(BuiltInRegistries.ITEM.getKey(offer.stack.item).toString(), if (shopBlock.pawn) -units else units)
+        if (market != null && owner != player.uuid) {
+            val item = BuiltInRegistries.ITEM.getKey(offer.stack.item).toString()
+            val fixed = CurrencyValues.configuration?.market?.rule(item)?.fixed == true
+            val direction = if (shopBlock.pawn) -1 else 1
+            market.sale(item, price, direction * offer.stack.count, if (fixed) 0 else direction * units)
             ledger.setDirty()
         }
         player.containerMenu.broadcastChanges()
         return null
     }
 
+    internal var shopName = ""
+        private set
+
+    internal fun rename(name: String) {
+        shopName = name
+        setChanged()
+    }
+
+    internal fun template(number: Int) = offers[number]?.let {
+        it.copy(stack = it.stack.copy(), payment = it.payment.copy())
+    }
+
     override fun getDisplayName(): Component =
+        shopName.takeIf { it.isNotBlank() }?.let { Component.literal(it) } ?:
         components().get(DataComponents.CUSTOM_NAME) ?:
             Component.translatable(if (shopBlock.pawn) "container.coinage.pawn_shop" else "container.coinage.shop")
 
@@ -422,6 +437,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         super.saveAdditional(tag, registries)
         owner?.let { tag.putUUID("owner", it) }
         tag.putLong("coins", storedCoins)
+        tag.putString("shopName", shopName)
         tag.putBoolean("marketApproved", marketApproved)
         tag.putBoolean("automation", automationEnabled)
         tag.putInt("presentation", presentation.packed())
@@ -460,6 +476,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         owner = if (tag.hasUUID("owner")) tag.getUUID("owner") else null
         storedCoins = tag.getLong("coins").coerceAtLeast(0)
         visibleOffers = null
+        shopName = tag.getString("shopName").take(32)
         staff.load(tag.getString("staff"))
         marketApproved = owner != null && tag.getBoolean("marketApproved")
         automationEnabled = tag.getBoolean("automation")

@@ -2,6 +2,18 @@
 
 Choose **Manage** to open the side tabs. Hover over an icon to see its name. Choose **Offers** to return to the customer view.
 
+## Name a shop and copy offers
+
+Open **Manage → Settings → Shop tools** as the owner or an operator. Enter a name of up to 32 characters and select **Save**. Clear the field and save to restore the default title. The name appears above the customer offers. It doesn't change the command used to open a shop remotely.
+
+Select a product icon to copy that offer. Open **Shop tools** at the destination and select **Paste as new**. This adds a listing in the first free slot. You can also duplicate a listing at the same counter. The clipboard lasts until you disconnect.
+
+- Only the product, quantity and payment terms travel with an offer. Stock, register contents, staff and sales stay where they are.
+- A single-product display must be empty. The destination shop’s market rules apply.
+- The summary covers up to nine recent orders. Shops show sales minus staff pay. Pawn shops show purchases plus staff pay. Item trades are counted separately.
+
+![Shop name, offer copying and recent earnings](screenshots/39-shop-tools.webp)
+
 ## Shop alerts
 
 Look toward a shop from within 12 blocks. The icon turns to face you. It can take a couple of seconds to appear.
@@ -169,6 +181,14 @@ Enable **Shop market** in Fzzy Config. An operator can then open **Market → Ma
 Owners can change the quantity. For fixed and dynamic rules, the server calculates the coin amount automatically and locks the price field. Leaving the market restores the shop's previous prices. A new offer created under a lock starts with the server base. Item payments stay unchanged. Eligible Easy NPC coin trades also use the rules.
 
 ![A locked price in the owner's offer editor](screenshots/38-market-lock.webp)
+
+### Price history
+
+In **Market Manager**, select an item and choose **History**. The latest six market orders show what a customer bought or sold and the price of one bundle. For example, buying two bundles of four carrots for 40 bronze records four carrots at 20 bronze per bundle.
+
+The world keeps the 256 most recently traded item types through price resets and restarts. Eligible Easy NPC trades count too. Owner self-trades, barter and independent shops stay out of this history.
+
+![Carrot trade in Market Manager](screenshots/40-price-history.webp)
 
 ### Pack settings
 

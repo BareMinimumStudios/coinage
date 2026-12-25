@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Name shops, copy offers and review earnings or spending for the last nine orders under Shop tools.
+- Check the six latest market trades per item, including eligible Easy NPC trades.
+
 - Operators can open Market Manager with `/coinage market` to set fixed or dynamic prices in Fzzy Config. Participating shops automatically lock coin prices and scale them by quantity.
 
 - Craft a Shop Contract with paper and an ink sac. Sign up to 16 at once and give them to shop owners.
