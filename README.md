@@ -63,7 +63,7 @@ Back up the world and update the server and clients together. In a pawn shop, op
 
 ## Install
 
-See the [2.0.0 changelog](CHANGELOG.md) for the latest shop and trading changes.
+See the [2.1.0 changelog](CHANGELOG.md) for the latest shop and trading changes.
 
 Pick the Coinage JAR for your exact Minecraft version and loader. Install Coinage and its dependencies on the server and on each modded client.
 
