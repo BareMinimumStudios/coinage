@@ -1,16 +1,20 @@
 ![Coinage banner](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/coinage-banner.webp)
 
+<div align="center" style="display: block; width: 100%; text-align: center;">
+<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/coinage-poke097"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
+<a style="display: inline-block; float: none;" href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/source.webp" width="108" height="30" alt="Source"></a>
+<a style="display: inline-block; float: none;" href="https://discord.gg/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/community.webp" width="144" height="30" alt="Community"></a>
+</div>
+
 <p align="center" style="text-align: center;">
-  <a href="https://modrinth.com/mod/coinage-poke097"><img src="https://img.shields.io/badge/Modrinth-79501D?style=for-the-badge&amp;logo=modrinth&amp;logoColor=FFE6A1" alt="Modrinth" height="28"></a>
-  <a href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="https://img.shields.io/badge/CurseForge-79501D?style=for-the-badge&amp;logo=curseforge&amp;logoColor=FFE6A1" alt="CurseForge" height="28"></a>
   <a href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="28"></a>
   <a href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="28"></a>
   <a href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="28"></a>
 </p>
 
 **Minecraft 1.21.1 and 26.3 · Fabric and NeoForge · Client and server**
-
-[Documentation](https://github.com/BareMinimumStudios/coinage#readme) · [Source code](https://github.com/BareMinimumStudios/coinage) · [Discord](https://discord.gg/pcRw79hwey) · [Ko-fi](https://ko-fi.com/pokesmells)
 
 Coinage gives your world a physical currency and places to spend it. Pick up coins from loot or eligible mobs, carry them in your purse, and trade with merchants or other players.
 
@@ -33,7 +37,17 @@ A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts t
 
 Sneak and use a shop in the air to choose a design before placing it. A counter holds multiple offers. For one product, choose a merchant crate, angled glass case, two-tier shelf, hanging hook, market blanket or window sill. Preview the display, turn it around and change the finish in **Manage → Display**. Cases, shelves and hooks have 11 wood finishes. Blankets come in 16 colors.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/33-merchant-crates.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/33-merchant-crates.webp" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/32-chain-hook.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/32-chain-hook.webp" width="49%" alt="Hanging shop hook on a chain"></a></p>
+**Shelves and hooks** · Stack books on two tiers or hang a single product from a chain. Each display has its own price. The yellow warning marks low stock.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/43-books-and-hooks.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/43-books-and-hooks.webp" width="100%" alt="Books, clocks and amethyst on two-tier shelves with hanging hooks between them"></a></p>
+
+**Blankets and window sills** · Lay out a flower market with dyed blankets and low displays.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp" width="100%" alt="A flower stall with blossoms on market blankets and window sills"></a></p>
+
+**Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp" width="100%" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right"></a></p>
 
 ### Name your shop and reuse offers
 
@@ -95,6 +109,8 @@ See the [release notes](https://github.com/BareMinimumStudios/coinage/blob/main/
 ## Credits
 
 Created by pokesmells and Bare Minimum Studios under the [Bare Minimum License v1.1](https://github.com/BareMinimumStudios/coinage/blob/main/LICENSE). See the [upstream attribution](https://github.com/BareMinimumStudios/coinage/blob/main/NOTICE.md) for material adapted from Numismatic Overhaul.
+
+[Support pokesmells on Ko-fi](https://ko-fi.com/pokesmells)
 
 ## Sponsor
 

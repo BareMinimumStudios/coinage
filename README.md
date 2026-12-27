@@ -2,6 +2,20 @@
 
 ![Coinage banner](docs/branding/coinage-banner.webp)
 
+<div align="center" style="display: block; width: 100%; text-align: center;">
+<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/coinage-poke097"><img src="docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
+<a style="display: inline-block; float: none;" href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
+<a style="display: inline-block; float: none;" href="docs/shop-management.md"><img src="docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage"><img src="docs/branding/source.webp" width="108" height="30" alt="Source"></a>
+<a style="display: inline-block; float: none;" href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
+</div>
+
+<p align="center" style="text-align: center;">
+  <a href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="28"></a>
+  <a href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="28"></a>
+  <a href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="28"></a>
+</p>
+
 Coinage adds physical coins, a personal purse, piggy banks, player shops, pawn shops, and currency trades for villagers and wandering traders.
 
 By pokesmells and Bare Minimum Studios.
@@ -23,7 +37,17 @@ A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts t
 
 Sneak and use a shop in the air to choose a design before placing it. A counter holds multiple offers. For one product, choose a merchant crate, angled glass case, two-tier shelf, hanging hook, market blanket or window sill. Preview the display, turn it around and change the finish in **Manage → Display**. Cases, shelves and hooks have 11 wood finishes. Blankets come in 16 colors.
 
-<p align="center"><a href="docs/screenshots/33-merchant-crates.webp"><img src="docs/screenshots/33-merchant-crates.webp" width="49%" alt="Merchant crates with quantity and price tags"></a> <a href="docs/screenshots/32-chain-hook.webp"><img src="docs/screenshots/32-chain-hook.webp" width="49%" alt="Hanging shop hook on a chain"></a></p>
+**Shelves and hooks** · Stack books on two tiers or hang a single product from a chain. Each display has its own price. The yellow warning marks low stock.
+
+<p align="center"><a href="docs/screenshots/43-books-and-hooks.webp"><img src="docs/screenshots/43-books-and-hooks.webp" width="100%" alt="Books, clocks and amethyst on two-tier shelves with hanging hooks between them"></a></p>
+
+**Blankets and window sills** · Lay out a flower market with dyed blankets and low displays.
+
+<p align="center"><a href="docs/screenshots/44-flower-market.webp"><img src="docs/screenshots/44-flower-market.webp" width="100%" alt="A flower stall with blossoms on market blankets and window sills"></a></p>
+
+**Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock.
+
+<p align="center"><a href="docs/screenshots/45-trading-counters.webp"><img src="docs/screenshots/45-trading-counters.webp" width="100%" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right"></a></p>
 
 ### Name your shop and reuse offers
 
