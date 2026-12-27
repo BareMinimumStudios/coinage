@@ -139,7 +139,16 @@ Shop owners control staffing, hopper settings, funding and collections. A contra
 
 ### Pay
 
-![Offering a clerk a daily wage and commission](screenshots/10-pay.webp)
+![Choosing a role and pay, then hiring a manager](screenshots/42-contract.webp)
+
+| Pay setting | Choices |
+| --- | --- |
+| Daily wage in bronze | Off, 5, 10, 25, 50, 100, 250 or 500 |
+| Commission per coin order | Off, 1%, 2%, 5%, 10%, 15% or 20% |
+
+Select each control to cycle through the choices. For example, a clerk on 25 bronze a day plus 5% earns 35 bronze on the first eligible two-silver order of the day at default rates. Another identical order that day pays 10 bronze. Orders by the owner or staff don’t trigger pay.
+
+![Clerk with a daily wage of 25 bronze and 5% commission](screenshots/10-pay.webp)
 
 Before hiring, click the daily amount and percentage to change them. Both start at zero. Inexhaustible shops only support unpaid roles.
 

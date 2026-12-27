@@ -23,6 +23,8 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 
 ## Run a shop
 
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp" width="100%" alt="A walk past priced merchant crates and a glass display case at the orchard stall"></a></p>
+
 A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
 
 <p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp" width="49%" alt="Shop selling items"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp" width="49%" alt="Bulk order with the total in coins"></a></p>
@@ -37,13 +39,25 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 
 Open **Settings → Shop tools** to name your shop, copy offers between counters and check earnings after staff pay. Pawn shops show spending instead. Item trades have their own count.
 
-### Manage stock and hire staff
+Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. In the example below, two silver in sales minus 30 bronze in staff pay leaves one silver and 70 bronze. Market Manager keeps the last six trades for each item.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp" width="49%" alt="Shop tools showing sales, payroll and net earnings"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp" width="49%" alt="Market history for a four-carrot order"></a></p>
+
+### Manage stock and payments
 
 - **Stock alerts** warn you when three or fewer trades remain or an offer runs out. Only the owner sees a full register warning. Hide floating icons in Fzzy Config under **Shop icons**.
-- **Contracts** let you hire a clerk, stockkeeper or manager. Have the applicant craft a contract with paper and an ink sac, sign it and give it to you. Hold it and open **Staff** to set a role, daily wage or commission.
 - **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
 
 <p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.webp" width="49%" alt="Funding a pawn shop"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.webp" width="49%" alt="Collecting purchased goods from the register"></a></p>
+
+### Hire staff with a signed contract
+
+Craft a **Shop Contract** with paper and an ink sac. Use it to sign the stack, then give one to the owner. Contracts with the same signature stack to 16. The owner holds one in their main hand, opens **Manage → Staff**, chooses a role and pay, then selects **Hire**.
+
+- **Clerks** can restock. **Stockkeepers** can also take stock and check recent trades. **Managers** can edit offers and displays too.
+- Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.
+
+<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp" width="100%" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract"></a></p>
 
 ## Set prices across the server
 

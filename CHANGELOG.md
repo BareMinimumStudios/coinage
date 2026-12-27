@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Corrected the offer copy hint in Shop tools. A book is only needed to copy a staff contract.
 - Refresh remaining stock after fixed-price Easy NPC trades.
 - Check the acting player’s operator permissions when a redirected command changes market prices.
 

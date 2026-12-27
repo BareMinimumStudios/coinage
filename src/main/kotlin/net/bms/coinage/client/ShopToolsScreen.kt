@@ -19,7 +19,7 @@ internal class ShopToolsScreen(private val shop: CoinageShopScreen, private val 
     private lateinit var nameBox: EditBox
     private var pending = 0
     private var sent = 0L
-    private var message = "copy_hint"
+    private var message = "offer_copy_hint"
     private var loaded = false
     private var totals = emptyList<Long>()
     private var gross = BigInteger.ZERO
@@ -68,7 +68,7 @@ internal class ShopToolsScreen(private val shop: CoinageShopScreen, private val 
         if (reply.containerId != shop.menu.containerId || reply.requestId != pending) return
         pending = 0
         message = when (reply.code) {
-            0 -> "copy_hint"
+            0 -> "offer_copy_hint"
             5 -> "tools_wait"
             6 -> "tools_single"
             10 -> "name_saved"
