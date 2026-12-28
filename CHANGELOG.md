@@ -6,18 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-28
+
+### Added
+
+- Adjust how far away shop items appear, choose their display quality, and turn item animations on or off in client settings.
+
+### Changed
+
+- Shops reuse item models and price labels and draw fewer duplicate items at a distance.
+- Clients no longer allocate stock and register inventories just to display a shop.
+- Servers avoid resending unchanged shop warnings when players briefly leave and reenter icon range.
+
 ## [2.1.0] - 2026-12-27
 
 ### Added
 
-- Adjust shop display distance, quality and item animations in the client settings.
 - Name shops, copy offers between shops and review earnings or spending for the last nine orders under **Settings → Shop tools**.
 - See the six most recent trades for an item in **Market Manager → History**, including eligible Easy NPC trades.
 
 ### Changed
 
-- Reuse item models and price labels and simplify distant displays.
-- Create shop inventories on demand and avoid resending unchanged warnings when players move in and out of view.
 - Reduced allocations when calculating market prices while preserving rounding and balance limits.
 
 ### Fixed
@@ -106,7 +115,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Open Coinage shops through Easy NPC or apply market prices to eligible Easy NPC trades.
 - Configure the economy through Fzzy Config and customize merchant offers and loot through datapacks.
 
-[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/BareMinimumStudios/coinage/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.3...v2.0.0
 [0.1.3]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.2...v0.1.3
