@@ -16,12 +16,16 @@ internal class ShopAlerts {
         val level = player.level() as? ServerLevel ?: return
         val center = player.blockPosition()
         val chunks = level.chunkSource
-        sent.keys.removeIf { shop ->
+        sent.entries.removeIf { (shop, last) ->
             when {
                 shop.isRemoved || shop.level !== level -> true
                 shop.blockPos.closerThan(center, RANGE.toDouble()) -> false
+                last == ShopAlert.NONE -> true
+                // The renderer hides icons at RANGE. Keep an unchanged warning across short
+                // trips out of view, but clear it if the stock or viewer permission changes.
+                shop.blockPos.closerThan(center, RETAIN_RANGE.toDouble()) && shop.alertFor(player) == last -> false
                 else -> {
-                    if (sent[shop] != ShopAlert.NONE) send(player, shop, ShopAlert.NONE)
+                    send(player, shop, ShopAlert.NONE)
                     true
                 }
             }
@@ -50,5 +54,6 @@ internal class ShopAlerts {
 
     companion object {
         const val RANGE = 12
+        private const val RETAIN_RANGE = RANGE + 8
     }
 }

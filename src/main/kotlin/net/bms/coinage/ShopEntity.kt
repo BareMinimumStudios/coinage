@@ -45,8 +45,9 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     internal var revision = 0L
         private set
     internal val pageCount: Int get() = maxOf(1, ((offers.size.toLong() + ShopTrade.OFFERS_PER_PAGE - 1) / ShopTrade.OFFERS_PER_PAGE).toInt())
-    val stock = ShopStock(this)
-    internal val register = ShopStock(this)
+    // Display-only clients never need the two 27-slot inventories.
+    val stock by lazy { ShopStock(this) }
+    internal val register by lazy { ShopStock(this) }
     val automationInventory get() = if (shopBlock.pawn) register else stock
 
     private var displayItems: List<ShopOffer> = emptyList()

@@ -16,7 +16,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
-- Reuse item models and price labels, simplify distant displays and skip redundant shop warning resets.
+- Reuse item models and price labels and simplify distant displays.
+- Create shop inventories on demand and avoid resending unchanged warnings when players move in and out of view.
 - Reduced allocations when calculating market prices while preserving rounding and balance limits.
 
 ### Fixed
