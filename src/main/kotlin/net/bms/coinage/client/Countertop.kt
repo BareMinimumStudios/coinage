@@ -51,12 +51,15 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         if (hook) pose.translate(.45, 0.0, 0.0)
     }
 
+    private var reduced = false
+
     fun update(shop: ShopEntity, partialTick: Float, distanceSquared: Double = 0.0) {
-        count = when {
-            distanceSquared > 48 * 48 -> 0
-            distanceSquared > 24 * 24 -> minOf(shop.displayCount, 1)
-            else -> shop.displayCount
-        }
+        val config = PurseClient.config
+        val range = config.shopDisplayDistance.get()
+        val preview = distanceSquared == 0.0
+        val quality = config.shopDisplayQuality
+        reduced = quality.reduced(distanceSquared) && !preview
+        count = quality.productCount(shop.displayCount, distanceSquared, range)
         nearby = distanceSquared < 12 * 12
         presentation = shop.presentation
         payment = ItemStack.EMPTY
@@ -66,12 +69,14 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         spaceBelow = hook && nearby && shop.level?.isEmptyBlock(shop.blockPos.below()) == true
         if (nearby && shop.hasSingleProduct && presentation.design.single) {
             val offer = shop.displayOffer(0)
-            val key = Label(if (crate) 0 else offer.stack.count, shop.displayBase(offer), ClientPurseState.rates)
+            val key = Label(if (crate) 0 else offer.stack.count, shop.displayBase(offer),
+                ClientPurseState.rates, offer.payment.count)
             if (crate) quantity = amounts.getOrPut(offer.stack.count) { Component.literal("×${offer.stack.count}") }
             payment = offer.payment
-            sign = if (offer.barter) key.caption(Component.literal("   " + payment.count)) else labels.getOrPut(key) {
+            sign = labels.getOrPut(key) {
                 if (labels.size >= 128) labels.clear()
-                key.caption(CurrencyTooltip.inline(key.price, ClientPurseState.rates, ChatFormatting.WHITE))
+                if (offer.barter) key.caption(Component.literal("   " + payment.count))
+                else key.caption(CurrencyTooltip.inline(key.price, ClientPurseState.rates, ChatFormatting.WHITE))
             }
         }
         facing = when (shop.blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
@@ -80,9 +85,15 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             Direction.WEST -> -90f
             else -> 0f
         }
-        val time = ((shop.level?.gameTime ?: 0L) % 144L) + partialTick
-        rotation = if (mode == DisplayMode.TURN) time * 2.5f else 0f
-        lift = if (mat || mode == DisplayMode.FLOAT) .065 + .045 * sin(time * Math.PI / 36) else 0.0
+        val floating = mat || mode == DisplayMode.FLOAT
+        rotation = 0f
+        lift = if (floating) .065 else 0.0
+        if (!floating && mode != DisplayMode.TURN) return
+        if (!preview && (!config.animateShopItems || distanceSquared >= 20 * 20)) return
+        val tick = (shop.level?.gameTime ?: 0L) % 144L
+        val time = if (nearby) tick + partialTick else (tick - tick % 2).toFloat()
+        if (mode == DisplayMode.TURN) rotation = time * 2.5f
+        if (floating) lift += .045 * sin(time * Math.PI / 36)
     }
 
     // Coordinates are relative to the center of the block, facing the customer.
@@ -223,7 +234,10 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
                 pose.translate(0.0, -1.0 / 16, -4.0 / 16)
                 pose.turnShop(Axis.XP, 45f)
                 val center = bounds.center
-                for (item in if (solid) blocks else goods) {
+                val pile = if (solid) blocks else goods
+                val copies = if (reduced) minOf(6, pile.size) else pile.size
+                for (index in 0 until copies) {
+                    val item = pile[index]
                     pose.pushPose()
                     item.apply(pose, bounds, solid)
                     pose.translate(-center.x, -center.y, -center.z)
@@ -248,7 +262,8 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             }
             presentation.design == ShopDesign.SILL -> {
                 val size = fit * if (solid) .22f else .31f
-                for (side in -1..1) {
+                val radius = if (reduced) 0 else 1
+                for (side in -radius..radius) {
                     pose.pushPose()
                     val y = .163 + size * bounds.ysize / 2
                     pose.translate(side * .27, y, .09 * side * side)
@@ -263,7 +278,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
             else -> {
                 // Leave the backboard clear even at the widest point of each rotated layer.
                 val center = bounds.center
-                val layers = if (solid) 1 else 3
+                val layers = if (solid || reduced) 1 else 3
                 var height = 0.0
                 for (layer in 0 until layers) {
                     val angle = (layer + 1) * 55f
@@ -375,7 +390,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         }
     }
 
-    private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates) {
+    private data class Label(val quantity: Int, val price: Long, val rates: ExchangeRates, val paymentCount: Int) {
         fun caption(amount: Component): Component {
             if (quantity == 0) return amount
             return Component.empty().append(Component.literal("×$quantity ").withStyle(ChatFormatting.YELLOW)).append(amount)

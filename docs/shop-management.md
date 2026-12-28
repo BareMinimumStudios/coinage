@@ -28,6 +28,16 @@ Turn off **Shop icons** in the client settings to hide these warnings. The text 
 
 ![Owner view showing a full register, a sold-out offer and low stock from left to right](screenshots/30-shop-alerts.webp)
 
+## Display performance
+
+Open **Fzzy Config → Coinage → Client**. Each player can adjust how the market looks without changing stock, offers or prices.
+
+- **Shop display distance** controls how far away you can see merchandise. The default is 32 blocks. Choose 12 to 48. The shop blocks themselves stay visible.
+- **Shop display quality** starts on **Balanced**. Piles stay full within eight blocks and use fewer copies farther away. **Fast** uses smaller piles even up close. **Full** keeps all the nearby copies. For the previous product distances, use **Full** and 48 blocks.
+- **Animate merchandise** turns floating and rotation on or off. With motion enabled, it slows to ten updates per second from 12 blocks away and stops at 20. The editor keeps the detailed preview.
+
+In a crowded market, try **Fast** and 16 blocks first. Price tags and stock warnings keep their usual 12-block range.
+
 ## Make an offer
 
 Open **Manage → Edit offers** in a regular shop or **Manage → Wanted items** in a pawn shop. On a counter, click a product icon to switch offers on the current page. The gold border marks the selected offer. Click the **+** beside the icons to start a new offer.

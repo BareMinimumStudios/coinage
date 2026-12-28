@@ -138,10 +138,21 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     private fun refreshAvailability() {
         if (!presentation.hideEmpty || level !is ServerLevel) return
-        val visible = orderedOffers().filter { availability(it, it.price) != 0 }
         val previous = visibleOffers
-        if (previous != null && visible.size == previous.size && visible.indices.all { visible[it] === previous[it] }) return
-        visibleOffers = visible
+        // Allocate only when the visible products or their order change.
+        var changed = if (previous == null) ArrayList<ShopOffer>() else null
+        var matched = 0
+        for (offer in orderedOffers()) {
+            if (availability(offer, offer.price) == 0) continue
+            if (changed == null && previous?.getOrNull(matched) === offer) {
+                matched++
+                continue
+            }
+            if (changed == null) changed = ArrayList(previous.orEmpty().subList(0, matched))
+            changed.add(offer)
+        }
+        if (changed == null && previous?.size == matched) return
+        visibleOffers = changed ?: previous.orEmpty().take(matched)
         updateDisplay()
     }
 

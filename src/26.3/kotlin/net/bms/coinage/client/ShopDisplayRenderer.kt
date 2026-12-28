@@ -26,8 +26,10 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
     class State : BlockEntityRenderState() {
         val counter = Countertop()
         var warning: Component? = null
-        val payment = ItemStackRenderState()
-        val items = Array(3) { ItemStackRenderState() }
+        // Most displays use one product and no barter icon.
+        private val models = arrayOfNulls<ItemStackRenderState>(4)
+        fun item(index: Int) = models[index] ?: ItemStackRenderState().also { models[index] = it }
+        val payment get() = item(3)
         val bounds = Array(3) { Countertop.fallback }
         val scales = FloatArray(3)
         val angles = FloatArray(3)
@@ -53,16 +55,18 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
     fun extractProducts(shop: ShopEntity, state: State) {
         val level = shop.level
         for (index in 0 until state.counter.count) {
+            val item = state.item(index)
             val stack = shop.displayItem(index)
-            models.updateForTopItem(state.items[index], stack, ItemDisplayContext.GROUND, level, null, index)
-            val bounds = Countertop.usable(state.items[index].modelBoundingBox)
+            models.updateForTopItem(item, stack, ItemDisplayContext.GROUND, level, null, index)
+            val bounds = Countertop.usable(item.modelBoundingBox)
             state.bounds[index] = bounds
             val solid = bounds.zsize > .25 * maxOf(bounds.xsize, bounds.ysize)
             state.solids[index] = solid
             val context = state.counter.context(solid)
             if (context != ItemDisplayContext.GROUND) {
-                models.updateForTopItem(state.items[index], stack, context, level, null, index)
-                state.bounds[index] = Countertop.usable(state.items[index].modelBoundingBox)
+                models.updateForTopItem(item, stack, context, level, null, index)
+                state.bounds[index] = Countertop.usable(item.modelBoundingBox)
+                continue
             }
             state.angles[index] = state.counter.tilt(stack, solid)
             state.scales[index] = state.counter.fit(index, bounds, state.angles[index])
@@ -74,7 +78,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
         for (index in 0 until counter.count) {
             val tilt = state.angles[index]
             if (counter.showcase(pose, state.solids[index], state.bounds[index]) {
-                state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
+                state.item(index).submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
             }) continue
             val scale = state.scales[index]
             pose.pushPose()
@@ -88,7 +92,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
             pose.rotateDegrees(Axis.XP, tilt)
             val center = state.bounds[index].center
             pose.translate(-center.x, -center.y, -center.z)
-            state.items[index].submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
+            state.item(index).submit(pose, nodes, state.lightCoords, OverlayTexture.NO_OVERLAY, 0)
             pose.popPose()
         }
     }

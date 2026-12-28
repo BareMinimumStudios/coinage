@@ -10,11 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Adjust shop display distance, quality and item animations in the client settings.
 - Name shops, copy offers between shops and review earnings or spending for the last nine orders under **Settings → Shop tools**.
 - See the six most recent trades for an item in **Market Manager → History**, including eligible Easy NPC trades.
 
 ### Changed
 
+- Reuse item models and price labels, simplify distant displays and skip redundant shop warning resets.
 - Reduced allocations when calculating market prices while preserving rounding and balance limits.
 
 ### Fixed

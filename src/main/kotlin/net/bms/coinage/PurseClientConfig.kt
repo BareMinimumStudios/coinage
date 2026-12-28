@@ -42,6 +42,15 @@ internal class PurseClientConfig : Config(ResourceLocation.fromNamespaceAndPath(
     @Translatable.Name("Shop icons")
     @Translatable.Desc("Show floating warnings above nearby shops. Only the owner sees a full register.")
     var showShopIcons = true
+    @Translatable.Name("Shop display distance")
+    @Translatable.Desc("Show merchandise within this many blocks. Shop blocks stay visible.")
+    var shopDisplayDistance = ValidatedInt(32, 12..48)
+    @Translatable.Name("Shop display quality")
+    @Translatable.Desc("Full keeps dense piles up close. Balanced reduces copies beyond eight blocks. Fast uses fewer copies everywhere.")
+    var shopDisplayQuality = ShopDisplayQuality.BALANCED
+    @Translatable.Name("Animate merchandise")
+    @Translatable.Desc("Let merchandise turn and float. This does not affect the display editor.")
+    var animateShopItems = true
     @Translatable.Name("Inventory purse button")
     var inventoryButton = true
     var purseOffsets = PurseButtonOffsets()

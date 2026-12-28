@@ -72,7 +72,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
             val cache = if (context == ItemDisplayContext.GROUND) extents else showcaseExtents
             val bounds = cache.getOrPut(model) { measure(model, context) }
             if (counter.showcase(pose, model.isGui3d, bounds) {
-                items.renderStatic(stack, context, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
+                items.render(stack, context, false, pose, buffers, brightness, OverlayTexture.NO_OVERLAY, model)
             }) continue
             val tilt = counter.tilt(stack, model.isGui3d)
             val scale = counter.fit(index, bounds, tilt)
@@ -87,7 +87,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
             pose.mulPose(Axis.XP.rotationDegrees(tilt))
             val center = bounds.center
             pose.translate(-center.x, -center.y, -center.z)
-            items.renderStatic(stack, ItemDisplayContext.GROUND, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, index)
+            items.render(stack, ItemDisplayContext.GROUND, false, pose, buffers, brightness, OverlayTexture.NO_OVERLAY, model)
             pose.popPose()
         }
     }
@@ -137,7 +137,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
                 val model = items.getModel(counter.payment, level, null, 0)
                 val bounds = showcaseExtents.getOrPut(model) { measure(model, ItemDisplayContext.GUI) }
                 counter.placePayment(pose, width, font.width(counter.payment.count.toString()), bounds)
-                items.renderStatic(counter.payment, ItemDisplayContext.GUI, brightness, OverlayTexture.NO_OVERLAY, pose, buffers, level, 0)
+                items.render(counter.payment, ItemDisplayContext.GUI, false, pose, buffers, brightness, OverlayTexture.NO_OVERLAY, model)
                 pose.popPose()
             }
             font.drawInBatch(sign, -width / 2f, -4f, -1, false, pose.last().pose(), buffers,

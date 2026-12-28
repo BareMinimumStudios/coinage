@@ -21,7 +21,7 @@ internal class ShopAlerts {
                 shop.isRemoved || shop.level !== level -> true
                 shop.blockPos.closerThan(center, RANGE.toDouble()) -> false
                 else -> {
-                    send(player, shop, ShopAlert.NONE)
+                    if (sent[shop] != ShopAlert.NONE) send(player, shop, ShopAlert.NONE)
                     true
                 }
             }
