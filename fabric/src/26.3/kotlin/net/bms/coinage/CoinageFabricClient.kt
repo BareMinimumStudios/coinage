@@ -17,6 +17,7 @@ import net.minecraft.resources.Identifier
 import net.minecraft.client.KeyMapping
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 
 object CoinageFabricClient : ClientModInitializer {
@@ -63,6 +64,12 @@ object CoinageFabricClient : ClientModInitializer {
             ScreenKeyboardEvents.allowKeyRelease(screen).register { _, event ->
                 PurseClient.onScreenKeyReleased(event)
                 true
+            }
+            ScreenEvents.afterExtract(screen).register { active, graphics, x, y, tick ->
+                PursePopupClient.active(active)?.render(graphics, x, y, tick)
+            }
+            ScreenMouseEvents.allowMouseClick(screen).register { active, event ->
+                !PursePopupClient.click(active, event.x(), event.y(), event.button())
             }
             val buttons = PurseClient.inventoryButtons(screen)
             val shopButtons = PurseAmountClient.buttons(screen)

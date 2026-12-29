@@ -109,7 +109,7 @@ internal fun ShopDesk.draw(
             bevel(graphics, left + 8, top + 36, left + 168, top + 94, finish.tray, SLOT_SHADE, finish.grain)
             val active = panel.approved && panel.enabled
             fun row(y: Int, key: String, value: String, color: Int) {
-                val title = label(key).string
+                val title = ShopTheme.fit(font, label(key).string, 80)
                 graphics.write(font, title, left + 16, top + y, MUTED)
                 val shown = ShopTheme.fit(font, value, 138 - font.width(title))
                 graphics.write(font, shown, left + 160 - font.width(shown), top + y, color)

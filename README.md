@@ -56,7 +56,7 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 <a href="docs/screenshots/44-flower-market.webp"><img src="docs/screenshots/44-flower-market.webp" loading="lazy" decoding="async" alt="A flower stall with blossoms on market blankets and window sills" width="736"></a>
 </p>
 
-**Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock.
+**Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock. Hover over an offer for its price and stock. Hold **Shift** to see how the price is set.
 
 <p align="center">
 <a href="docs/screenshots/45-trading-counters.webp"><img src="docs/screenshots/45-trading-counters.webp" loading="lazy" decoding="async" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right" width="736"></a>
@@ -126,7 +126,7 @@ Back up the world and update the server and clients together. In a pawn shop, op
 
 ## Install
 
-See the [2.1.2 changelog](CHANGELOG.md#212---2026-12-29) for the latest purse and trading fixes.
+See the [2.1.3 changelog](CHANGELOG.md#213---2026-12-29) for the latest shop and tooltip changes.
 
 Pick the Coinage JAR for your exact Minecraft version and loader. Install Coinage and its dependencies on the server and on each modded client.
 

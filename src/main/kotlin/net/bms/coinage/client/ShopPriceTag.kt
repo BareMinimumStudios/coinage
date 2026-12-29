@@ -42,7 +42,8 @@ internal object ShopPriceTag {
         val bottom = y + 14 + count * 14
         graphics.fill(left, y, left + width, bottom, 0xE62C1F19.toInt())
         graphics.fill(left, y, left + width, y + 1, ShopTheme.GOLD_EDGE)
-        graphics.write(font, header.visualOrderText, left + 5, y + 4, ShopTheme.GOLD)
+        graphics.fill(left, y + 1, left + width, y + 14, ShopTheme.HEADER)
+        graphics.write(font, ShopTheme.fit(font, header.string, width - 10), left + 5, y + 4, ShopTheme.GOLD)
         for (i in 0 until count) {
             val offer = shop.displayOffer(i)
             val stack = offer.stack

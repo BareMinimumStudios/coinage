@@ -33,12 +33,12 @@ internal class PurseAmountScreen(private val parent: AbstractContainerScreen<*>)
             value = savedAmount
             setResponder { savedAmount = it }
         }
-        coins = addRenderableWidget(Button.builder(Component.translatable("gui.coinage.withdraw_coins")) { submit(false) }
-            .bounds(left + 12, top + 106, 84, 20).build())
-        bag = addRenderableWidget(Button.builder(Component.translatable("gui.coinage.withdraw_bag")) { submit(true) }
-            .bounds(left + 102, top + 106, 84, 20).build())
-        addRenderableWidget(Button.builder(Component.translatable("gui.cancel")) { onClose() }
-            .bounds(left + 192, top + 106, 84, 20).build())
+        fun control(key: String, x: Int, action: () -> Unit) = addRenderableWidget(
+            ShopTheme.Control(font, left + x, top + 106, 84, 18, Component.translatable(key),
+                x == 12, { ShopTheme.Finish.WALNUT }, action))
+        coins = control("gui.coinage.withdraw_coins", 12) { submit(false) }
+        bag = control("gui.coinage.withdraw_bag", 102) { submit(true) }
+        control("gui.cancel", 192) { onClose() }
         setInitialFocus(amount)
     }
 
@@ -90,15 +90,15 @@ internal class PurseAmountScreen(private val parent: AbstractContainerScreen<*>)
         val left = (width - 288) / 2
         val top = (height - 176) / 2
         graphics.fill(0, 0, width, height, 0x99000000.toInt())
-        graphics.fill(left, top, left + 288, top + 176, 0xF21A1A1A.toInt())
-        graphics.fill(left, top, left + 288, top + 2, 0xFFF2F2F2.toInt())
-        graphics.text(font, title, left + 12, top + 12, 0xFFF2F2F2.toInt())
+        ShopTheme.frame(graphics, left, top, 288, 176, ShopTheme.Finish.WALNUT)
+        ShopTheme.shopRails(graphics, left, top, 288, 176, ShopTheme.Finish.WALNUT)
+        graphics.text(font, title, left + 12, top + 6, ShopTheme.GOLD, false)
         graphics.text(font, Component.translatable("gui.coinage.purse_balance", ClientPurseState.balance),
-            left + 12, top + 30, 0xFFF2F2F2.toInt())
-        graphics.text(font, Component.translatable("gui.coinage.purse_amount"), left + 12, top + 50, 0xFFF2F2F2.toInt())
-        graphics.text(font, Component.translatable("gui.coinage.purse_expression_hint"), left + 12, top + 88, 0xFFB8B8B8.toInt())
+            left + 12, top + 30, ShopTheme.INK, false)
+        graphics.text(font, Component.translatable("gui.coinage.purse_amount"), left + 12, top + 50, ShopTheme.INK, false)
+        graphics.text(font, Component.translatable("gui.coinage.purse_expression_hint"), left + 12, top + 88, ShopTheme.MUTED, false)
         font.split(status, 264).take(3).forEachIndexed { index, line ->
-            graphics.text(font, line, left + 12, top + 136 + index * 10, 0xFFF2F2F2.toInt())
+            graphics.text(font, line, left + 12, top + 136 + index * 10, ShopTheme.INK, false)
         }
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }

@@ -43,6 +43,7 @@ internal object PurseClient {
     }
 
     fun reset() {
+        PursePopupClient.close()
         purseKeyHeld = false
         ClientPurseState.reset()
         previousBalance = null
@@ -89,8 +90,16 @@ internal object PurseClient {
     }
 
     fun onScreenKeyPressed(screen: Screen, keyCode: Int, scanCode: Int): Boolean {
-        if (!key.matches(keyCode, scanCode)) return false
-        if (screen !is AbstractContainerScreen<*> && screen !is PursePopupScreen) return false
+        if (screen !is AbstractContainerScreen<*>) return false
+        if (!key.matches(keyCode, scanCode)) {
+            val popup = PursePopupClient.active(screen) ?: return false
+            if (Minecraft.getInstance().options.keyInventory.matches(keyCode, scanCode)) {
+                PursePopupClient.close()
+                return false
+            }
+            popup.key(keyCode)
+            return true
+        }
         // Creative focuses its search box independently of the screen's focus chain.
         if (screen is CreativeModeInventoryScreen && screen.children().any { it is EditBox && it.visible && it.isFocused }) return false
         var focused = screen.focused

@@ -28,6 +28,7 @@
   "client": [
     "ShopPreviewMixin",
     "ContainerScreenAccessor",
+    "PurseHoverMixin",
     "MerchantScreenThemeMixin",
     "MerchantOfferButtonThemeMixin",
     "CreativeScreenAccessor"

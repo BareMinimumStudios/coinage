@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-29
+
+### Changed
+
+- Shop offers show stock and price together. Hold Shift over an offer to see its pricing rules and any market changes.
+- Bulk orders separate quantity from payment and highlight the selected amount. Sold-out rows have a darker background.
+- Shop controls and the purse amount editor share the walnut frame, gold highlights and higher-contrast text.
+
+### Fixed
+
+- Opening the purse keeps your inventory or shop on screen so recipe viewers can keep drawing their panels.
+- Restored shop offer and trade history tooltips on Minecraft 1.21.1.
+
 ## [2.1.2] - 2026-12-29
 
 ### Fixed
@@ -122,7 +135,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Open Coinage shops through Easy NPC or apply market prices to eligible Easy NPC trades.
 - Configure the economy through Fzzy Config and customize merchant offers and loot through datapacks.
 
-[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.3...HEAD
+[2.1.3]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/BareMinimumStudios/coinage/compare/v2.0.0...v2.1.0

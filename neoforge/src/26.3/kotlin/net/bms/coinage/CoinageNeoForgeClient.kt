@@ -54,6 +54,12 @@ class CoinageNeoForgeClient(modBus: IEventBus) {
         NeoForge.EVENT_BUS.addListener { event: ScreenEvent.KeyReleased.Pre ->
             PurseClient.onScreenKeyReleased(event.keyEvent)
         }
+        NeoForge.EVENT_BUS.addListener { event: ScreenEvent.Render.Post ->
+            PursePopupClient.active(event.screen)?.render(event.guiGraphics, event.mouseX, event.mouseY, event.partialTick)
+        }
+        NeoForge.EVENT_BUS.addListener { event: ScreenEvent.MouseButtonPressed.Pre ->
+            if (PursePopupClient.click(event.screen, event.mouseX, event.mouseY, event.button)) event.isCanceled = true
+        }
         NeoForge.EVENT_BUS.addListener { event: ScreenEvent.Init.Post ->
             PurseClient.inventoryButtons(event.screen).forEach(event::addListener)
             PurseAmountClient.buttons(event.screen).forEach(event::addListener)

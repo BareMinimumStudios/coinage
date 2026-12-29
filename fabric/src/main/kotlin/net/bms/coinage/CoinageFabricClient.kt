@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 
 object CoinageFabricClient : ClientModInitializer {
@@ -63,6 +64,12 @@ object CoinageFabricClient : ClientModInitializer {
             ScreenKeyboardEvents.allowKeyRelease(screen).register { _, code, scanCode, _ ->
                 PurseClient.onScreenKeyReleased(code, scanCode)
                 true
+            }
+            ScreenEvents.afterRender(screen).register { active, graphics, x, y, tick ->
+                PursePopupClient.active(active)?.render(graphics, x, y, tick)
+            }
+            ScreenMouseEvents.allowMouseClick(screen).register { active, x, y, button ->
+                !PursePopupClient.click(active, x, y, button)
             }
             val buttons = PurseClient.inventoryButtons(screen)
             val shopButtons = PurseAmountClient.buttons(screen)

@@ -11,21 +11,21 @@ internal object ShopTheme {
     const val BACKGROUND = 0xFF51392B.toInt()
     const val HEADER = 0xFF3C291F.toInt()
     const val PANEL = 0xFF432F25.toInt()
-    const val SLOT = 0xFF38271F.toInt()
+    const val SLOT = 0xFF322219.toInt()
     const val SLOT_SHADE = 0xFF251812.toInt()
     const val SLOT_EDGE = 0xFF2D1D16.toInt()
     const val WOOD_LIGHT = 0xFF8D6549.toInt()
     const val WOOD_DARK = 0xFF2B1B14.toInt()
     const val BUTTON = 0xFF644635.toInt()
     const val BRASS = 0xFFA97942.toInt()
-    const val BORDER = 0xFF6E5040.toInt()
-    const val HOVER = 0xFF513A2E.toInt()
+    const val BORDER = 0xFF85634B.toInt()
+    const val HOVER = 0xFF755039.toInt()
     const val GOLD_EDGE = 0xFFD7A257.toInt()
     const val ERROR = 0xFFFF8A80.toInt()
     const val SUCCESS = 0xFF9CDA96.toInt()
     const val INK = 0xFFFFF0DD.toInt()
     const val GOLD = 0xFFFFD494.toInt()
-    const val MUTED = 0xFFD0B6A5.toInt()
+    const val MUTED = 0xFFE1C7AF.toInt()
 
     enum class Finish(
         val rail: Int, val grain: Int, val tray: Int, val face: Int,
@@ -36,8 +36,10 @@ internal object ShopTheme {
     }
 
     fun fit(font: Font, text: String, width: Int): String {
+        if (width <= 0) return ""
         if (font.width(text) <= width) return text
         val ellipsis = "…"
+        if (width < font.width(ellipsis)) return ""
         return font.plainSubstrByWidth(text, (width - font.width(ellipsis)).coerceAtLeast(0)) + ellipsis
     }
 
@@ -112,13 +114,12 @@ internal object ShopTheme {
                 else -> BORDER
             }
             val fill = when {
-                !active -> finish.body
+                !active -> finish.tray
                 highlighted -> HOVER
                 chosen -> finish.rail
-                primary -> HOVER
-                else -> finish.face
+                else -> BUTTON
             }
-            if (chosen && !icon.isEmpty) {
+            if (tab == null && (chosen || highlighted)) {
                 graphics.fill(x, y, x + width, y + height, GOLD_EDGE)
                 graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill)
             } else {
@@ -131,7 +132,7 @@ internal object ShopTheme {
                 return
             }
             symbol?.let {
-                val tint = if (!active) MUTED else if (it == ShopSymbol.TRASH) 0xFFFF8585.toInt() else GOLD
+                val tint = if (!active) MUTED else if (it == ShopSymbol.TRASH) ERROR else GOLD
                 graphics.symbol(it, x + width / 2, y + height / 2, tint)
                 return
             }
@@ -143,14 +144,14 @@ internal object ShopTheme {
                     val bottom = y + height - 2
                     graphics.fill(right - 6, bottom - 6, right, bottom, WOOD_DARK)
                     graphics.fill(right - 5, bottom - 5, right - 1, bottom - 1,
-                        if (it) 0xFF99DF77.toInt() else 0xFFEA7869.toInt())
+                        if (it) SUCCESS else ERROR)
                 }
-                if (showIconName) graphics.text(font, fit(font, message.string, width - 26), x + 22, y + 6, INK, false)
+                if (showIconName) graphics.text(font, fit(font, message.string, width - 26), x + 22, y + (height - font.lineHeight + 2) / 2, INK, false)
                 return
             }
             val shown = if (font.width(message) <= width - 4) message
                 else Component.literal(fit(font, message.string, width - 4))
-            val color = if (!active) MUTED else if (primary) GOLD else INK
+            val color = if (!active) MUTED else if (primary || highlighted) GOLD else INK
             graphics.text(font, shown, x + (width - font.width(shown)) / 2, y + (height - font.lineHeight + 2) / 2, color, false)
         }
     }

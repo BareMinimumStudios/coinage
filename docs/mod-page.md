@@ -56,7 +56,7 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp" loading="lazy" decoding="async" alt="A flower stall with blossoms on market blankets and window sills" style="width: min(100%, 736px); height: auto;"></a>
 </p>
 
-**Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock.
+**Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock. Hover over an offer for its price and stock. Hold **Shift** to see how the price is set.
 
 <p align="center" style="text-align: center;">
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp" loading="lazy" decoding="async" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right" style="width: min(100%, 736px); height: auto;"></a>

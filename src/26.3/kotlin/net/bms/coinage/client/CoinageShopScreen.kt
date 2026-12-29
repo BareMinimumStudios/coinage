@@ -44,9 +44,9 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         inventoryLabelY = imageHeight - 94
     }
 
-    private lateinit var one: Button
-    private lateinit var stack: Button
-    private lateinit var maximum: Button
+    private lateinit var one: ShopTheme.Control
+    private lateinit var stack: ShopTheme.Control
+    private lateinit var maximum: ShopTheme.Control
     private lateinit var confirm: Button
     private lateinit var back: Button
     private lateinit var history: Button
@@ -153,11 +153,6 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         refreshButtons()
     }
 
-    private fun quantityLabel(key: String, selected: Boolean): Component {
-        val label = Component.translatable(key)
-        return if (selected) Component.translatable("gui.coinage.selected_quantity", label).withStyle(ChatFormatting.GOLD) else label
-    }
-
     private fun button(key: String, x: Int, y: Int, w: Int, h: Int, action: () -> Unit): ShopTheme.Control =
         addRenderableWidget(ShopTheme.Control(font, leftPos + x, topPos + y, w, h, Component.translatable(key),
             key == "gui.coinage.confirm_purchase_short", { finish }, action))
@@ -253,9 +248,9 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         for (button in listOf(one, stack, maximum, confirm, back)) button.visible = open
         val order = menu.slots[42].item
         val selectedSlot = ShopEditorData.previewQuantitySlot(order)
-        one.message = quantityLabel("gui.coinage.order_one_short", selectedSlot == 38)
-        stack.message = quantityLabel("gui.coinage.order_stack_short", selectedSlot == 39)
-        maximum.message = quantityLabel("gui.coinage.order_max_short", selectedSlot == 40)
+        one.chosen = selectedSlot == 38
+        stack.chosen = selectedSlot == 39
+        maximum.chosen = selectedSlot == 40
         confirm.active = open && !order.isEmpty
         confirm.setTooltip(if (!confirm.active) null else {
             val total = ShopEditorData.previewTotal(order)
@@ -300,7 +295,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             hoppers.message = Component.translatable("gui.coinage.owner_hoppers",
                 Component.translatable(if (hoppersOn) "options.on" else "options.off"))
             hoppers.enabledIndicator = hoppersOn
-            hoppers.setTooltip(Tooltip.create(hoppers.message.copy().append("\n").append(menu.slots[45].item.hoverName)))
+            hoppers.setTooltip(ShopTips.hint(hoppers.message, menu.slots[45].item.hoverName))
             val coins = ShopEditorData.storedCoins(data)
             refund.active = coins > 0L
             collect.active = (!pawn && coins > 0L) || ShopEditorData.hasPayments(data)
@@ -340,7 +335,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         if (contractOpen) return
         val heading = if (ownerView) desk.title else menu.slots[53].item.get(DataComponents.CUSTOM_NAME) ?: title
         val headingWidth = ShopTheme.directionBadge(graphics, font, 149, 4, finish, pawn) - 12
-        graphics.text(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, INK, false)
+        graphics.text(font, ShopTheme.fit(font, heading.string, headingWidth), 8, 6, GOLD, false)
         graphics.text(font, playerInventoryTitle, 8, 128, INK, false)
     }
 
@@ -412,23 +407,22 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             val total = ShopEditorData.previewTotal(quote)
             val notice = menu.slots[43].item.takeUnless(ItemStack::isEmpty)?.hoverName
             val barter = notice == null && !quote.isEmpty && ShopEditorData.paymentName(quote) != null
+            val price = if (notice == null && !quote.isEmpty && !barter) priceCoins(total) else null
             val summary = when {
-                notice != null -> Component.literal(notice.string)
+                notice != null -> Component.literal(ShopTheme.fit(font, notice.string, 154))
                 quote.isEmpty -> Component.translatable("gui.coinage.order_choose_quantity")
                 else -> {
-                    val coins = paymentLabel(quote, total)
                     val count = Component.translatable(if (units == 1) "gui.coinage.single_item" else "gui.coinage.order_item_count", units)
-                    val combined = Component.empty().append(count).append("  ").append(coins)
-                    when {
-                        barter -> count
-                        font.width(combined) <= 157 -> combined
-                        font.width(coins) <= 157 -> coins
-                        else -> Component.translatable("gui.coinage.offer_price_tooltip")
-                    }
+                    val reserved = if (price != null) font.width(price) else 14 + font.width(total.toString())
+                    if (reserved > 150) Component.translatable("gui.coinage.offer_price_tooltip")
+                    else Component.literal(ShopTheme.fit(font, count.string, 150 - reserved))
                 }
             }
             val color = if (notice == null) INK else if (notice.style.color == SUCCESS_STYLE) SUCCESS else ERROR
-            graphics.text(font, summary, left + 8, top + 76, color, false)
+            bevel(graphics, left + 8, top + 72, left + 168, top + 87, finish.slot, SLOT_SHADE, finish.grain)
+            graphics.text(font, summary, left + 11, top + 76, color, false)
+            if (price != null && font.width(price) <= 150)
+                graphics.text(font, price, left + 165 - font.width(price), top + 76, GOLD, false)
             if (barter) {
                 val edge = left + 165 - 14 - font.width(total.toString())
                 graphics.payment(font, ShopEditorData.paymentIcon(quote), total, edge, top + 76)
@@ -484,6 +478,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         ?.let { menu.slots[36 + it].item }
 
     override fun extractTooltip(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
+        if (PursePopupClient.active(this) != null) return
         super.extractTooltip(graphics, mouseX, mouseY)
         if (ownerView && desk.stock && desk.panel.owner && mouseY - topPos in 93..106 &&
             mouseX - leftPos in 8..(if (pawn) 109 else 168)) {
@@ -492,7 +487,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         }
         if (ordering && menu.carried.isEmpty && mouseX - leftPos in 8..165 && mouseY - topPos in 73..86) {
             val order = menu.slots[42].item
-            if (ShopEditorData.paymentName(order) != null) {
+            if (!order.isEmpty && (ShopEditorData.paymentName(order) != null || font.width(priceCoins(ShopEditorData.previewTotal(order))) > 150)) {
                 graphics.setTooltipForNextFrame(font, order, mouseX, mouseY)
                 return
             }
@@ -500,7 +495,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         if (browsing && menu.carried.isEmpty) {
             val offer = offerRows.firstOrNull { row ->
                 row.visible && mouseX in row.x until (row.x + row.width) && mouseY in row.y until (row.y + row.height)
-            }?.offer
+            }?.preview()
             if (offer != null) graphics.setTooltipForNextFrame(font, offer, mouseX, mouseY)
         }
         if (!activityOpen || !menu.carried.isEmpty || mouseX !in (leftPos + 7)..(leftPos + 168)) return
@@ -521,6 +516,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         private var narrated = ItemStack.EMPTY
         private var paymentItem = ItemStack.EMPTY
         val offer get() = menu.slots[index].item
+        private val tips = ShopTips()
+        fun preview() = tips.offer(offer, availability(offer), ShopEditorData.availableUnits(offer) == 0)
 
         fun refresh() {
             width = if (offerScrollbar) 150 else 160
@@ -562,7 +559,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             if (stack.isEmpty) return
             val highlight = isHoveredOrFocused
             val available = ShopEditorData.availableUnits(stack)
-            bevel(graphics, x, y, x + width, y + height, if (highlight) HOVER else finish.face,
+            bevel(graphics, x, y, x + width, y + height, if (highlight) HOVER else if (available == 0) finish.tray else finish.face,
                 if (highlight) GOLD_EDGE else finish.grain, WOOD_DARK)
             bevel(graphics, x + 3, y + 3, x + 21, y + 21, finish.slot, SLOT_SHADE, finish.grain)
             graphics.item(stack, x + 4, y + 4)
@@ -570,7 +567,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             val value = ShopEditorData.offerPrice(stack)
             val nameWidth = width - 40 - priceColumn
             val status = availability(stack).string
-            graphics.text(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 4,
+            graphics.text(font, ShopTheme.fit(font, name.string, nameWidth), x + 24, y + 3,
                 if (available == 0) MUTED else INK, false)
             val edge = x + width - 7 - priceWidth
             val divider = x + width - 12 - priceColumn
@@ -578,7 +575,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.fill(divider, y + 5, divider + 1, y + height - 5, finish.grain)
             if (paymentItem.isEmpty) graphics.text(font, amount, edge, priceY, GOLD, false)
             else graphics.payment(font, paymentItem, value, edge, priceY)
-            graphics.text(font, ShopTheme.fit(font, status, nameWidth), x + 24, y + 15,
+            graphics.text(font, ShopTheme.fit(font, status, nameWidth), x + 24, y + 14,
                 if (available == 0) ERROR else MUTED, false)
         }
     }

@@ -10,7 +10,6 @@ import net.minecraft.ChatFormatting
 import net.bms.coinage.MarketRule
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.EditBox
-import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
@@ -127,7 +126,7 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
                 row.icon = entry.stack
                 row.showIconName = true
                 row.message = entry.stack.hoverName
-                row.setTooltip(Tooltip.create(Component.literal(entry.id)))
+                row.setTooltip(ShopTips.hint(entry.stack.hoverName, Component.literal(entry.id)))
             }
         }
     }
@@ -221,8 +220,8 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
         ShopTheme.shopRails(graphics, left, top, 248, 198, finish)
         fun text(value: String, x: Int, y: Int, color: Int = ShopTheme.INK, room: Int = 224) =
             graphics.write(font, ShopTheme.fit(font, value, room), left + x, top + y, color)
-        text(title.string, 12, 6, ShopTheme.GOLD)
-        val unit = label(if (sales == null) "market_unit" else "history_bundle").string
+        val unit = ShopTheme.fit(font, label(if (sales == null) "market_unit" else "history_bundle").string, 98)
+        text(title.string, 12, 6, ShopTheme.GOLD, 216 - font.width(unit))
         text(unit, 236 - font.width(unit), 6, ShopTheme.MUTED)
         val item = selected
         if (item == null) {
@@ -237,7 +236,12 @@ internal class MarketManagerScreen(parent: CoinageShopScreen?) : MarketCanvas(pa
                     rule.base == null -> "market_limits_only"
                     else -> "market_dynamic"
                 }
-                text(label(key).string, 159, y + 1, ShopTheme.GOLD, 78)
+                val color = when {
+                    rule == null -> ShopTheme.MUTED
+                    rule.fixed -> ShopTheme.GOLD
+                    else -> ShopTheme.SUCCESS
+                }
+                text(label(key).string, 159, if (rule == null) y + 6 else y + 1, color, 78)
                 if (rule?.base != null) {
                     val coins = CurrencyTooltip.inline(rule.base, CurrencyValues.current(), ChatFormatting.WHITE)
                     if (font.width(coins) <= 78) graphics.write(font, coins.visualOrderText, left + 159, top + y + 11, ShopTheme.INK)

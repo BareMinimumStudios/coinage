@@ -98,10 +98,10 @@ internal class ShopDesk(
     private val next = control(ShopAction.NEXT, 146, 39, 16)
     private val role = control(ShopAction.ROLE, 46, 55, 84)
     private val wage = control(ShopAction.WAGE, 21, 87, 66).apply {
-        setTooltip(Tooltip.create(label("wage_hint")))
+        setTooltip(ShopTips.hint(label("daily_wage"), label("wage_hint")))
     }
     private val commission = control(ShopAction.COMMISSION, 89, 87, 66).apply {
-        setTooltip(Tooltip.create(label("commission_hint")))
+        setTooltip(ShopTips.hint(label("commission"), label("commission_hint")))
     }
     private val invite = control(ShopAction.INVITE, 45, 104, 86)
     private val revoke = button("gui.coinage.revoke", 45, 104, 86, 14) {
@@ -209,7 +209,7 @@ internal class ShopDesk(
         role.visible = staff && panel.owner && panel.choices > 0 && panel.status == 0
         if (panel.owner && changed) {
             role.message = label("role_" + panel.job.name.lowercase())
-            role.setTooltip(Tooltip.create(label("rights_" + panel.job.name.lowercase())))
+            role.setTooltip(ShopTips.hint(role.message, label("rights_" + panel.job.name.lowercase())))
         }
         invite.visible = role.visible
         wage.visible = role.visible && panel.payroll

@@ -132,9 +132,9 @@ def verify(loader):
         }
         required.update("net/bms/coinage/" + name + ".class" for name in (
             "PurseWithdrawal", "PurseWithdrawPayloads", "PurseSelection", "client/PurseAmountClient", "client/PurseAmountScreen",
-            "client/PursePopupClient", "client/PursePopupScreen", "client/PurseDraw", "CurrencyTooltip",
+            "client/PursePopupClient", "client/PurseOverlay", "client/ShopTips", "client/PurseDraw", "CurrencyTooltip",
             "client/ShopDisplayRenderer",
-            "mixin/ContainerScreenAccessor", "mixin/CreativeScreenAccessor",
+            "mixin/ContainerScreenAccessor", "mixin/CreativeScreenAccessor", "mixin/PurseHoverMixin",
             "ShopStock", "TradeCatalog", "TradeDefinition", "TradePlatform", "TradeSpecializations", "MerchantCommands",
             "PurseSync", "PursePayloads", "PurseClientConfig", "ClientPurseState", "client/PurseClient",
             "CoinageFabric" if loader == "fabric" else "CoinageNeoForge",

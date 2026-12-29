@@ -23,6 +23,21 @@ internal object PursePopupClient {
     var selectionAvailable: () -> Boolean = { false }
     var quick: (PurseWithdrawPayloads.Quick) -> Unit = {}
     var quickAvailable: () -> Boolean = { false }
+    private var overlay: PurseOverlay? = null
+
+    fun active(screen: Screen?) = overlay?.takeIf { it.parent === screen }
+
+    fun close() {
+        overlay = null
+        attached?.let { (parent, button) -> button.visible = isButtonVisible(parent) }
+    }
+
+    fun click(screen: Screen, x: Double, y: Double, button: Int): Boolean {
+        val popup = active(screen) ?: return false
+        popup.click(x, y, button)
+        return true
+    }
+
     private var attached: Pair<AbstractContainerScreen<*>, Button>? = null
     private var tooltipRevision = -1L
 
@@ -50,11 +65,11 @@ internal object PursePopupClient {
         val client = Minecraft.getInstance()
         val player = client.player ?: return false
         if (!ClientPurseState.ready || !player.isAlive) return false
-        if (screen is PursePopupScreen) { screen.onClose(); return true }
+        if (active(screen) != null) { close(); return true }
         // Creative replaces InventoryScreen during init. Use the screen that actually opened.
         if (screen == null) client.setScreen(InventoryScreen(player))
         val parent = client.screen as? AbstractContainerScreen<*> ?: return false
-        if (!supportsPurse(parent)) return false
+        if (!supportsPurse(parent) || pendingContract(parent)) return false
         if (screen != null && (parent !== screen || !isButtonVisible(parent))) return false
         if (parent.menu !== player.containerMenu || !parent.menu.carried.isEmpty) return false
         if (parent is CreativeModeInventoryScreen && !isButtonVisible(parent)) {
@@ -62,44 +77,57 @@ internal object PursePopupClient {
                 ?: return false
             (parent as CreativeScreenAccessor).`coinage$selectTab`(inventory)
         }
-        client.setScreen(PursePopupScreen(parent))
-        tick()
+        overlay = PurseOverlay(parent)
+        attached?.second?.visible = false
         return true
     }
 
     fun buttons(screen: Screen): List<Button> {
         if (screen !is AbstractContainerScreen<*> || !supportsPurse(screen) || !PurseClient.config.inventoryButton) return emptyList()
-        if (screen is CoinageShopScreen && ShopEditorData.panel(screen.menu.slots[53].item).pending) return emptyList()
+        if (pendingContract(screen)) return emptyList()
         val (x, y) = anchor(screen)
         val button = PurseSpriteButton(x, y, 11, 13, Component.translatable("container.coinage.purse"), 62, 0, inset = usesInsetIcon(screen)) {
             if (PurseDraw.shiftDown() && quickAvailable()) {
                 quick(PurseWithdrawPayloads.Quick(screen.menu.containerId, PurseAmountClient.nextRequest(), 0))
             } else open(screen)
         }
-        button.visible = isButtonVisible(screen)
+        button.visible = active(screen) == null && isButtonVisible(screen)
         // Creative inventory can replace InventoryScreen during its initialization.
         val current = Minecraft.getInstance().screen
-        if (current === screen || (current as? PursePopupScreen)?.parent === screen) {
+        if (current === screen) {
             attached = screen to button
             tooltipRevision = -1
         }
         return listOf(button)
     }
 
+    private fun pendingContract(screen: AbstractContainerScreen<*>) =
+        screen is CoinageShopScreen && ShopEditorData.panel(screen.menu.slots[53].item).pending
+
     private fun isButtonVisible(screen: AbstractContainerScreen<*>): Boolean =
         screen !is CreativeModeInventoryScreen || CreativeScreenAccessor.`coinage$getTab`().type == CreativeModeTab.Type.INVENTORY
 
     fun tick() {
-        val (screen, button) = attached ?: return
         val current = Minecraft.getInstance().screen
-        if (current !== screen && (current as? PursePopupScreen)?.parent !== screen) {
+        overlay?.let { popup ->
+            val player = Minecraft.getInstance().player
+            if (popup.parent !== current || player?.isAlive != true || player.containerMenu !== popup.parent.menu ||
+                !isButtonVisible(popup.parent)) close()
+            else popup.tick()
+        }
+        val (screen, button) = attached ?: return
+        if (current !== screen) {
             attached = null
+            return
+        }
+        if (overlay != null) {
+            button.visible = false
             return
         }
         val (x, y) = anchor(screen)
         button.x = x
         button.y = y
-        button.visible = current === screen && isButtonVisible(screen)
+        button.visible = isButtonVisible(screen)
         button.active = ClientPurseState.ready
         if (tooltipRevision != ClientPurseState.revision) {
             tooltipRevision = ClientPurseState.revision
