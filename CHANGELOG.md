@@ -23,6 +23,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- A replacement shop no longer inherits floating stock or register alerts from the previous shop.
+- Rapid quantity changes refresh the order preview even on slower connections. Confirming still requires a current price.
+- Barter orders keep their fixed pricing label after a trade completes or fails.
+- The balance display makes room for Minecraft notifications. Scrolling with the purse open leaves the shop page in place.
 - Opening the purse hides underlying shop button tooltips and keeps your inventory or shop on screen so recipe viewers can keep drawing their panels.
 - Restored shop offer and trade history tooltips on Minecraft 1.21.1.
 

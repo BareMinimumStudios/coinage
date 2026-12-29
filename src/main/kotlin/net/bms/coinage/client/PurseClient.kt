@@ -10,6 +10,7 @@ import net.bms.coinage.CoinageItems
 import net.bms.coinage.PurseClientConfig
 import net.bms.coinage.PurseNotifications
 import net.bms.coinage.PursePayloads
+import net.bms.coinage.mixin.ToastSlotsAccessor
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -137,6 +138,7 @@ internal object PurseClient {
         if (!ClientPurseState.ready || client.options.hideGui || client.screen != null) return
         if (config.showShopPrices) ShopPriceTag.draw(client, graphics)
         if (!config.showHud || entries.isEmpty()) return
-        graphics.balanceHud(client.font, entries, changedAt, config)
+        val toastSlots = (client.toasts as ToastSlotsAccessor).`coinage$getOccupiedSlots`().length()
+        graphics.balanceHud(client.font, entries, changedAt, config, toastSlots)
     }
 }

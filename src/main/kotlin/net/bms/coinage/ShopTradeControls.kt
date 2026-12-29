@@ -124,7 +124,10 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             return
         }
         val offer = selected ?: return
-        display.setItem(36, offer.stack.copy())
+        // The selection outlives the quote after a purchase or a rejected quantity.
+        display.setItem(36, offer.stack.copy().apply {
+            if (offer.barter) ShopEditorData.markPayment(this, offer.payment)
+        })
         // The stepper reflects the last requested bundle count, including rejected orders.
         display.setItem(37, ItemStack(Items.PAPER, requested))
         display.setItem(38, control(ItemStack(Items.PAPER), "gui.coinage.quantity_one"))

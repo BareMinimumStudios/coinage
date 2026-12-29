@@ -173,6 +173,7 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, horizontal: Double, vertical: Double): Boolean {
+        if (PursePopupClient.active(this) != null) return true
         if (vertical != 0.0 && (activityOpen || (ownerView && desk.display)) &&
             mouseX >= leftPos + 8 && mouseX < leftPos + 168 &&
             mouseY >= topPos + 35 && mouseY < topPos + 124) {
@@ -420,7 +421,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             graphics.write(font, ShopTheme.fit(font, selected.hoverName.string, 127 - countWidth), left + 29, top + 39, INK)
             if (countWidth > 0) graphics.write(font, ShopTheme.fit(font, countText, countWidth), left + 161 - countWidth, top + 39, GOLD)
             val quote = menu.slots[42].item
-            val dynamic = desk.panel.approved && desk.panel.enabled && selected.marketRule()?.fixed != true && ShopEditorData.paymentName(quote) == null
+            val dynamic = desk.panel.approved && desk.panel.enabled && selected.marketRule()?.fixed != true &&
+                ShopEditorData.paymentName(selected) == null
             graphics.pricingLine(font, left, top + 21, dynamic)
             val units = ShopEditorData.previewUnits(quote)
             val total = ShopEditorData.previewTotal(quote)

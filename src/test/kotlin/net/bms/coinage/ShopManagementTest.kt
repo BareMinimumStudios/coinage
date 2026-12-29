@@ -19,6 +19,15 @@ class ShopManagementTest {
     }
 
     @Test
+    fun onlyQuantityPreviewsCanRunAheadOfTheLastServerUpdate() {
+        for (slot in -1..90) {
+            assertEquals(slot in 37..41, ShopClickGuard.isQuantityPreview(slot, SHOP_ACTION_BUTTON))
+            assertFalse(ShopClickGuard.isQuantityPreview(slot, SHOP_ACTION_BUTTON + 1))
+            assertFalse(ShopClickGuard.isQuantityPreview(slot, 0))
+        }
+    }
+
+    @Test
     fun oversizedModelsFitDuringRotationOnEveryDisplay() {
         val models = listOf(
             AABB(-2.0, -2.0, -.25, 2.0, 2.0, .25),
