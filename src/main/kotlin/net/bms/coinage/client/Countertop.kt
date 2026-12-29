@@ -8,20 +8,21 @@ import kotlin.math.hypot
 import kotlin.math.sin
 import net.bms.coinage.ClientPurseState
 import net.bms.coinage.CurrencyTooltip
-import net.bms.coinage.ExchangeRates
-import net.bms.coinage.ShopDesign
 import net.bms.coinage.DisplayMode
+import net.bms.coinage.ExchangeRates
+import net.bms.coinage.ShopAlerts
+import net.bms.coinage.ShopDesign
 import net.bms.coinage.ShopEntity
 import net.bms.coinage.ShopPresentation
 import net.minecraft.ChatFormatting
 import net.minecraft.core.Direction
-import net.minecraft.network.chat.Component
 import net.minecraft.core.component.DataComponents
-import net.minecraft.world.phys.AABB
+import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.phys.AABB
 import org.joml.Matrix3f
 
 internal class Countertop(private var presentation: ShopPresentation = ShopPresentation()) {
@@ -40,6 +41,20 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         private set
     var payment = ItemStack.EMPTY
         private set
+    var signAlpha = 255
+        private set
+    var warningAlpha = 255
+        private set
+
+    // Fade only in the last quarter of the visible range. Never pass tiny alpha values
+    // to the font renderer, which can interpret them as fully opaque.
+    private fun opacity(distanceSquared: Double, range: Int): Int {
+        val limit = range * range
+        if (distanceSquared >= limit) return 0
+        if (distanceSquared < limit * .5625 || PurseClient.config.reducedMotion) return 255
+        return ((1 - distanceSquared / limit) * (255 / .4375)).toInt().coerceIn(5, 255)
+    }
+
     var sign: Component? = null
         private set
 
@@ -60,7 +75,9 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         val quality = config.shopDisplayQuality
         reduced = quality.reduced(distanceSquared) && !preview
         count = quality.productCount(shop.displayCount, distanceSquared, range)
-        nearby = distanceSquared < 12 * 12
+        warningAlpha = opacity(distanceSquared, ShopAlerts.RANGE)
+        signAlpha = opacity(distanceSquared, minOf(12, range))
+        nearby = signAlpha > 0
         presentation = shop.presentation
         payment = ItemStack.EMPTY
         sign = null
@@ -89,7 +106,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
         rotation = 0f
         lift = if (floating) .065 else 0.0
         if (!floating && mode != DisplayMode.TURN) return
-        if (!preview && (!config.animateShopItems || distanceSquared >= 20 * 20)) return
+        if (config.reducedMotion || !preview && (!config.animateShopItems || distanceSquared >= 20 * 20)) return
         val tick = (shop.level?.gameTime ?: 0L) % 144L
         val time = if (nearby) tick + partialTick else (tick - tick % 2).toFloat()
         if (mode == DisplayMode.TURN) rotation = time * 2.5f
@@ -125,7 +142,7 @@ internal class Countertop(private var presentation: ShopPresentation = ShopPrese
 
     // The three spaces before the payment count reserve twelve font pixels.
     fun placePayment(pose: PoseStack, width: Int, digits: Int, bounds: AABB) {
-        val size = (10.0 / maxOf(1.0, bounds.xsize, bounds.ysize, bounds.zsize)).toFloat()
+        val size = (10.0 * signAlpha / 255 / maxOf(1.0, bounds.xsize, bounds.ysize, bounds.zsize)).toFloat()
         pose.translate(width / 2.0 - digits - 6, 0.0, .35)
         pose.scale(size, -size, size * .04f)
         val center = bounds.center

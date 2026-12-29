@@ -33,7 +33,7 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp" loading="lazy" decoding="async" alt="A walk past priced merchant crates and a glass display case at the orchard stall" style="width: min(100%, 736px); height: auto;"></a>
 </p>
 
-A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
+A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the item count and total before you trade.
 
 <p align="center" style="text-align: center;">
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" style="width: min(100%, 360px); height: auto;"></a>
@@ -85,7 +85,7 @@ Select a product, then choose **Paste as new** at the destination. This copies t
 
 ### Hire staff with a signed contract
 
-Craft a **Shop Contract** with paper and an ink sac. Use it to sign the stack, then give one to the owner. Contracts with the same signature stack to 16. The owner holds one in their main hand, opens **Manage → Staff**, chooses a role and pay, then selects **Hire**.
+Craft a **Shop Contract** with paper and an ink sac. Use it to review the stack, choose **Sign** or **Sign all**, then give one to the owner. Contracts with the same signature stack to 16. The owner holds one in their main hand, opens **Manage → Staff**, chooses a role and pay, then selects **Hire**.
 
 - **Clerks** can restock. **Stockkeepers** can also take stock and check recent trades. **Managers** can edit offers and displays too.
 - Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.

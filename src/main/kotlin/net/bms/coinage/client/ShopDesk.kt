@@ -70,7 +70,7 @@ internal class ShopDesk(
             }
         }.apply {
             this.tab = target
-            setTooltip(Tooltip.create(message))
+            setTooltip(Tooltip.create(message.copy().withColor(0xFFD494)))
         }
     }
     private val prices = button("gui.coinage.manage_prices", 89, 101, 79, 16) {
@@ -148,7 +148,7 @@ internal class ShopDesk(
                 val name = label(tabKey(target))
                 if (widget.message != name) {
                     widget.message = name
-                    widget.setTooltip(Tooltip.create(name))
+                    widget.setTooltip(Tooltip.create(name.copy().withColor(0xFFD494)))
                 }
                 widget.setY(y)
                 y += 21

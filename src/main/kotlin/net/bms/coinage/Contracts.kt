@@ -84,12 +84,32 @@ internal class Contracts(private val changed: () -> Unit) {
                 Component.translatable("tooltip.coinage.contract_stack").withStyle(ChatFormatting.GRAY)
             )))
 
-        fun sign(player: ServerPlayer, hand: InteractionHand): Boolean {
+        const val REVIEW = 104
+
+        fun review(player: ServerPlayer, hand: InteractionHand): Boolean {
+            val count = player.getItemInHand(hand).count
+            if (!canSign(player, hand, count)) return false
+            // A freshly crafted or handed-over stack must reach the client before the review.
+            player.inventoryMenu.broadcastChanges()
+            ShopEditing.send(player, ShopEditPayloads.Result(0, 0, REVIEW, hand.name, listOf(count.toLong())))
+            return true
+        }
+
+        private fun canSign(player: ServerPlayer, hand: InteractionHand, count: Int): Boolean {
             val stack = player.getItemInHand(hand)
-            if (stack.count !in 1..16 || stack.has(DataComponents.CUSTOM_DATA)) return false
+            return player.isAlive && !player.isSpectator && player.containerMenu === player.inventoryMenu &&
+                stack.item === CoinageItems.contract && count in 1..16 && stack.count == count &&
+                !stack.has(DataComponents.CUSTOM_DATA)
+        }
+
+        fun sign(player: ServerPlayer, hand: InteractionHand, count: Int): Boolean {
+            if (!canSign(player, hand, count)) {
+                player.sendSystemMessage(Component.translatable("gui.coinage.sign_changed"))
+                return false
+            }
             val server: MinecraftServer? = player.level().server
             val registry = PurseLedger.get(server ?: return false).contracts
-            player.setItemInHand(hand, registry.issue(player.uuid, player.name.string, stack.count))
+            player.setItemInHand(hand, registry.issue(player.uuid, player.name.string, count))
             player.sendSystemMessage(Component.translatable("gui.coinage.hand_contract"))
             return true
         }

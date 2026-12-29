@@ -3,21 +3,29 @@ package net.bms.coinage
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.arguments.IntegerArgumentType
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
-import com.mojang.brigadier.arguments.StringArgumentType
 import java.util.function.Predicate
 import me.fzzyhmstrs.fzzy_config.api.ConfigApi
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.argument
 import net.minecraft.commands.Commands.literal
+import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 
 internal object ShopAdministration {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>, operator: Predicate<CommandSourceStack>) {
+        dispatcher.register(literal("coinage").then(literal("contract").then(literal("sign")
+            .then(argument("offhand", BoolArgumentType.bool())
+                .then(argument("count", IntegerArgumentType.integer(1, 16)).executes {
+                    val hand = if (BoolArgumentType.getBool(it, "offhand")) InteractionHand.OFF_HAND else InteractionHand.MAIN_HAND
+                    val count = IntegerArgumentType.getInteger(it, "count")
+                    if (Contracts.sign(it.source.playerOrException, hand, count)) 1 else 0
+                })))))
         dispatcher.register(literal("coinage").then(literal("market")
             .requires { operator.test(it) && it.player?.isMarketOperator() != false }
             .executes {

@@ -200,13 +200,16 @@ internal fun ShopDesk.contract(graphics: DeskCanvas, font: Font, left: Int, top:
     graphics.write(font, ShopTheme.fit(font, panel.pay.description().string, 126), left + 24, top + 140, ink)
     text(if (panel.pay.wage > 0 || panel.pay.percent > 0) "pay_condition" else "duration", 24, 152, 126, muted)
     text(if (panel.pay.wage > 0 || panel.pay.percent > 0) "pay_funds" else "sign_hint", 24, 168, 126, muted)
-    val sealX = left + 143
-    val sealY = top + 24
+    graphics.waxSeal(left + 143, top + 24)
+}
+
+internal fun DeskCanvas.waxSeal(sealX: Int, sealY: Int) {
+    val light = 0xFFFFEAB8.toInt()
     for (i in -8..8) {
         val radius = kotlin.math.sqrt((72 - i * i).toDouble()).toInt()
-        graphics.fill(sealX - radius, sealY + i, sealX + radius + 1, sealY + i + 1, 0xFF842719.toInt())
+        fill(sealX - radius, sealY + i, sealX + radius + 1, sealY + i + 1, 0xFF842719.toInt())
     }
-    bevel(graphics, sealX - 5, sealY - 5, sealX + 6, sealY + 6, 0xFFB84629.toInt(), 0xFFFF8D5A.toInt(), 0xFF5E1E17.toInt())
-    graphics.fill(sealX - 2, sealY - 3, sealX + 3, sealY + 4, GOLD_EDGE)
-    graphics.fill(sealX - 1, sealY - 2, sealX + 1, sealY + 2, light)
+    bevel(this, sealX - 5, sealY - 5, sealX + 6, sealY + 6, 0xFFB84629.toInt(), 0xFFFF8D5A.toInt(), 0xFF5E1E17.toInt())
+    fill(sealX - 2, sealY - 3, sealX + 3, sealY + 4, GOLD_EDGE)
+    fill(sealX - 1, sealY - 2, sealX + 1, sealY + 2, light)
 }

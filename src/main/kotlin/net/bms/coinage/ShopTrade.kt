@@ -35,6 +35,9 @@ internal object ShopTrade {
         }
     }
 
+    fun step(batches: Int, delta: Int): Int =
+        (batches.coerceIn(1, MAX_BATCHES) + delta.coerceIn(-1, 1)).coerceIn(1, MAX_BATCHES)
+
     fun total(unitPrice: Long, batches: Int): Long? =
         if (unitPrice > 0 && batches in 1..MAX_BATCHES && unitPrice <= Long.MAX_VALUE / batches) unitPrice * batches else null
 

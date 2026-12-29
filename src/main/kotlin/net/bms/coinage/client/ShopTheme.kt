@@ -23,9 +23,9 @@ internal object ShopTheme {
     const val GOLD_EDGE = 0xFFD7A257.toInt()
     const val ERROR = 0xFFFF8A80.toInt()
     const val SUCCESS = 0xFF9CDA96.toInt()
-    const val INK = 0xFFFFF0DD.toInt()
+    val INK get() = if (PurseClient.config.highContrast) -1 else 0xFFFFF0DD.toInt()
     const val GOLD = 0xFFFFD494.toInt()
-    const val MUTED = 0xFFE1C7AF.toInt()
+    val MUTED get() = if (PurseClient.config.highContrast) 0xFFFFEED7.toInt() else 0xFFE1C7AF.toInt()
 
     enum class Finish(
         val rail: Int, val grain: Int, val tray: Int, val face: Int,
@@ -96,7 +96,14 @@ internal object ShopTheme {
         private val font: Font, x: Int, y: Int, width: Int, height: Int, label: Component,
         private val primary: Boolean, private val finish: () -> Finish, action: () -> Unit
     ) :
-        Button(x, y, width, height, label, { action() }, DEFAULT_NARRATION) {
+        Button(x, y, width, height, label, { (it as Control).press(action) }, DEFAULT_NARRATION) {
+        private var pressedUntil = 0L
+
+        private fun press(action: () -> Unit) {
+            if (!PurseClient.config.reducedMotion) pressedUntil = System.nanoTime() + 110_000_000L
+            action()
+        }
+
         var showIconName = false
         var icon = ItemStack.EMPTY
         var tab: ShopTab? = null
@@ -106,6 +113,7 @@ internal object ShopTheme {
 
         override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
             val finish = finish()
+            val pressed = active && pressedUntil != 0L && System.nanoTime() < pressedUntil
             val highlighted = active && isHoveredOrFocused
             val primary = chosen || (this.primary && active)
             val edge = when {
@@ -114,16 +122,19 @@ internal object ShopTheme {
                 else -> BORDER
             }
             val fill = when {
+                pressed -> SLOT
                 !active -> finish.tray
                 highlighted -> HOVER
                 chosen -> finish.rail
                 else -> BUTTON
             }
-            if (tab == null && (chosen || highlighted)) {
+            if (pressed) {
+                bevel(graphics, x, y, x + width, y + height, fill, WOOD_DARK, GOLD_EDGE)
+            } else if (tab == null && chosen) {
                 graphics.fill(x, y, x + width, y + height, GOLD_EDGE)
                 graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, fill)
             } else {
-                bevel(graphics, x, y, x + width, y + height, fill, edge, WOOD_DARK)
+                bevel(graphics, x, y, x + width, y + height, fill, edge, if (highlighted) BRASS else WOOD_DARK)
             }
             tab?.let {
                 graphics.fill(x + width - 2, y + 1, x + width, y + height - 1, if (chosen) finish.body else finish.rail)

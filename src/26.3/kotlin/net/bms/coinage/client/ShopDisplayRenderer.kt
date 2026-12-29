@@ -106,7 +106,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
             counter.offsetAlert(pose)
             pose.scale(.021f, -.021f, .021f)
             nodes.submitText(pose, -Minecraft.getInstance().font.width(icon) / 2f, -4f, icon.visualOrderText,
-                true, Font.DisplayMode.NORMAL, 0xF000F0, -1, 0, 0)
+                true, Font.DisplayMode.NORMAL, 0xF000F0, (counter.warningAlpha shl 24) or 0xFFFFFF, 0, 0)
             pose.popPose()
         }
         submitProducts(state, pose, nodes)
@@ -120,7 +120,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
             pose.translate(0.0, .172, 0.0)
             pose.scale(.018f, -.018f, .018f)
             nodes.submitText(pose, -font.width(quantity) / 2f, -4f, quantity.visualOrderText, false,
-                Font.DisplayMode.NORMAL, state.lightCoords, 0xFFFFD35C.toInt(), 0, 0)
+                Font.DisplayMode.NORMAL, state.lightCoords, (counter.signAlpha shl 24) or 0xFFD35C, 0, 0)
             pose.popPose()
         }
         repeat(if (counter.shelf || counter.hook) 2 else 1) { row ->
@@ -135,7 +135,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
                 pose.popPose()
             }
             nodes.submitText(pose, -width / 2f, -4f, sign.visualOrderText, false, Font.DisplayMode.NORMAL,
-                state.lightCoords, -1, 0, 0)
+                state.lightCoords, (counter.signAlpha shl 24) or 0xFFFFFF, 0, 0)
             pose.popPose()
         }
         pose.popPose()

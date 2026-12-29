@@ -63,7 +63,7 @@ Choose a filled **Money Bag** as the payment item to require a matching physical
 
 ![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.webp)
 
-When selling to a pawn shop, choose **1 offer**, **1 stack**, or **Max**. Check the quantity on the left and the payout on the right before selecting **Sell**.
+When selling to a pawn shop, choose **Once**, **Stack** or **Max**. Use **−** and **+** to change the order by one offer at a time, up to 64 offers. If the shop buys four apples at a time, pressing **+** once takes the order from four apples to eight. Check the payout before selecting **Sell**.
 
 ![Selling two apples for two emeralds](screenshots/22-pawn-bulk.webp)
 
@@ -135,7 +135,7 @@ Click the finish name to cycle through 11 woods on cases, shelves and hooks. Bla
 ## Staff
 
 1. Craft **one paper and one ink sac** together. Picking up paper unlocks the recipe. You can also find **Shop Contract** in the Coinage Creative tab.
-2. Use the contract in hand to sign the whole stack. Signed contracts shimmer and show the signer in gold. Contracts signed by the same player stack up to 16. Split off one and hand it to the owner.
+2. Use the contract in hand. Check your name and the stack size, then choose **Sign** or **Sign all**. Cancel to leave the stack blank. Signed contracts shimmer and show the signer in gold. Contracts signed by the same player stack up to 16. Split off one and hand it to the owner.
 3. The owner holds it in their main hand and opens **Manage → Staff**.
 4. Choose the role, agree on any pay and select **Hire**. Each successful hire consumes one signed contract. Only give contracts to owners you want to work for.
 

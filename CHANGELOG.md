@@ -8,15 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [2.1.3] - 2026-12-29
 
+### Added
+
+- Use the minus and plus buttons to adjust an order one offer at a time. Market arrows compare the current price with the base price.
+- Review the signer and stack size on a parchment screen before signing shop contracts.
+- Client settings for high contrast, reduced motion, compact balance and shop previews, automatic balance fading and trade sounds.
+
 ### Changed
 
+- Shop warnings and prices fade near the edge of their display range. Shop tabs use matching pixel icons and completed trades show a green confirmation.
 - Shop offers show stock and price together. Hold Shift over an offer to see its pricing rules and any market changes.
 - Bulk orders separate quantity from payment and highlight the selected amount. Sold-out rows have a darker background.
 - Shop controls and the purse amount editor share the walnut frame, gold highlights and higher-contrast text.
 
 ### Fixed
 
-- Opening the purse keeps your inventory or shop on screen so recipe viewers can keep drawing their panels.
+- Opening the purse hides underlying shop button tooltips and keeps your inventory or shop on screen so recipe viewers can keep drawing their panels.
 - Restored shop offer and trade history tooltips on Minecraft 1.21.1.
 
 ## [2.1.2] - 2026-12-29

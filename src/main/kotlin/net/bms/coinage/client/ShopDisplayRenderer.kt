@@ -99,7 +99,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
         pose.mulPose(client.gameRenderer.mainCamera.rotation())
         counter.offsetAlert(pose)
         pose.scale(.021f, -.021f, .021f)
-        client.font.drawInBatch(icon, -client.font.width(icon) / 2f, -4f, -1, true,
+        client.font.drawInBatch(icon, -client.font.width(icon) / 2f, -4f, (counter.warningAlpha shl 24) or 0xFFFFFF, true,
             pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, 0xF000F0)
         pose.popPose()
     }
@@ -124,7 +124,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
             pose.pushPose()
             pose.translate(0.0, .172, 0.0)
             pose.scale(.018f, -.018f, .018f)
-            font.drawInBatch(quantity, -font.width(quantity) / 2f, -4f, 0xFFFFD35C.toInt(), false,
+            font.drawInBatch(quantity, -font.width(quantity) / 2f, -4f, (counter.signAlpha shl 24) or 0xFFD35C, false,
                 pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, brightness)
             pose.popPose()
         }
@@ -140,7 +140,7 @@ internal class ShopDisplayRenderer(context: BlockEntityRendererProvider.Context?
                 items.render(counter.payment, ItemDisplayContext.GUI, false, pose, buffers, brightness, OverlayTexture.NO_OVERLAY, model)
                 pose.popPose()
             }
-            font.drawInBatch(sign, -width / 2f, -4f, -1, false, pose.last().pose(), buffers,
+            font.drawInBatch(sign, -width / 2f, -4f, (counter.signAlpha shl 24) or 0xFFFFFF, false, pose.last().pose(), buffers,
                 Font.DisplayMode.NORMAL, 0, brightness)
             pose.popPose()
         }

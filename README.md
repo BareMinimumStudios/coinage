@@ -33,7 +33,7 @@ By pokesmells and Bare Minimum Studios.
 <a href="docs/screenshots/41-orchard-market.webp"><img src="docs/screenshots/41-orchard-market.webp" loading="lazy" decoding="async" alt="A walk past priced merchant crates and a glass display case at the orchard stall" width="736"></a>
 </p>
 
-A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
+A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the item count and total before you trade.
 
 <p align="center">
 <a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" width="360"></a>
@@ -85,7 +85,7 @@ Select a product, then choose **Paste as new** at the destination. This copies t
 
 ### Hire staff with a signed contract
 
-Craft a **Shop Contract** with paper and an ink sac. Use it to sign the stack, then give one to the owner. Contracts with the same signature stack to 16. The owner holds one in their main hand, opens **Manage → Staff**, chooses a role and pay, then selects **Hire**.
+Craft a **Shop Contract** with paper and an ink sac. Use it to review the stack, choose **Sign** or **Sign all**, then give one to the owner. Contracts with the same signature stack to 16. The owner holds one in their main hand, opens **Manage → Staff**, chooses a role and pay, then selects **Hire**.
 
 - **Clerks** can restock. **Stockkeepers** can also take stock and check recent trades. **Managers** can edit offers and displays too.
 - Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.
@@ -171,7 +171,7 @@ Run `/coinage autocollect toggle` to change your preference, or use `/coinage au
 
 ## Shops and server settings
 
-Regular shops **sell items** to players. Pawn shops **buy items** from players. Each offer can use coins or a specific item. Owners collect item payments from a separate register. The shop header shows the trade direction, and each offer lists its price and has a stock or buying-capacity indicator. Use the wheel over the list, drag the gold scrollbar, or use the page arrows to browse longer lists. Hover over an offer to see what it costs or pays. If the price has changed, you’ll see the usual price alongside it. Select an offer and choose **1 offer**, **1 stack**, or **Max** to preview the item count and total payment before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
+Regular shops **sell items** to players. Pawn shops **buy items** from players. Each offer can use coins or a specific item. Owners collect item payments from a separate register. The shop header shows the trade direction, and each offer lists its price and has a stock or buying-capacity indicator. Use the wheel over the list, drag the gold scrollbar, or use the page arrows to browse longer lists. Hover over an offer to see what it costs or pays. Arrows show whether a market price is above or below its base price. Hold **Shift** to compare. Select an offer and choose **Once**, **Stack** or **Max** to preview the item count and total payment before choosing **Buy** or **Sell**. If a trade cannot go through, the order panel shows the reason.
 
 Look at a shop to see quantities and base prices. Open it to check the current price. For instance, a stack marked **4 × Apple** beside two silver coins costs two silver for all four apples. Turn off **Show shop prices** in client settings to hide the preview.
 
@@ -179,7 +179,7 @@ Sneak and use a regular shop in the air to cycle through designs before placemen
 
 Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. Pawn shops always use a multi-offer counter. Set up **Wanted items** and supply **Payouts**. Every purchase goes to the register, including goods bought with coins. **Collect** takes purchases and **Refund** returns the coin balance. **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Sales** or **Purchases** shows the shop’s last nine completed orders with item counts and coin totals.
 
-Server settings use Fzzy Config under `config/coinage/`. Client settings include purse button visibility, HUD position, and balance notifications. Open **Purse button position** in Coinage's client settings to move the button in your inventory, Creative inventory tab and pawn shops.
+Server settings use Fzzy Config under `config/coinage/`. Client settings include higher contrast, reduced motion, compact balance and shop previews, a trade sound toggle and an option to fade the balance after five seconds. Open **Purse button position** in Coinage's client settings to move the button in your inventory, Creative inventory tab and pawn shops.
 
 Use the same Coinage version on clients and servers.
 

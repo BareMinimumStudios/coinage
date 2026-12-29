@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items
 internal class ShopTradeControls(private val shop: ShopEntity, private val display: SimpleContainer) {
     private var selected: ShopOffer? = null
     private var quote: Quote? = null
+    private var requested = 1
     private var activityOpen = false
     private var notice: Component? = null
 
@@ -19,6 +20,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
     fun select(offer: ShopOffer, price: Long) {
         activityOpen = false
         notice = null
+        requested = 1
         selected = offer
         quote = Quote(1, price, 38)
     }
@@ -47,7 +49,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             } else showFailure(reason)
             return
         }
-        if (slot !in 38..40) return
+        if (slot !in 37..41) return
         if (!shop.hasOffer(offer)) {
             quote = null
             showFailure(ShopTrade.Failure.OFFER_CHANGED)
@@ -55,19 +57,21 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         }
         val current = shop.quote(offer, shop.market(player))
         val batches = when (slot) {
+            37 -> ShopTrade.step(requested, -1)
             38 -> 1
             39 -> offer.stack.maxStackSize / offer.stack.count
-            else -> shop.maxBatches(player, offer, current)
+            40 -> shop.maxBatches(player, offer, current)
+            else -> ShopTrade.step(requested, 1)
         }
-        val result = shop.evaluate(player, offer, current, maxOf(1, batches))
+        requested = batches.coerceIn(1, ShopTrade.MAX_BATCHES)
+        val result = shop.evaluate(player, offer, current, requested)
         if (result is ShopTrade.Rejected) {
             quote = null
             showFailure(result.reason)
             return
         }
-        if (batches == 0) return
         notice = null
-        quote = Quote(batches, current, slot)
+        quote = Quote(requested, current, slot)
     }
 
     fun rejectStaleOrder(player: ServerPlayer): Boolean {
@@ -121,6 +125,8 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
         }
         val offer = selected ?: return
         display.setItem(36, offer.stack.copy())
+        // The stepper reflects the last requested bundle count, including rejected orders.
+        display.setItem(37, ItemStack(Items.PAPER, requested))
         display.setItem(38, control(ItemStack(Items.PAPER), "gui.coinage.quantity_one"))
         display.setItem(39, control(ItemStack(Items.CHEST), "gui.coinage.quantity_stack"))
         display.setItem(40, control(ItemStack(Items.HOPPER), "gui.coinage.quantity_max"))
@@ -160,7 +166,7 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
             val lore = item.get(DataComponents.LORE)?.lines().orEmpty()
             val key = if (pawn) "gui.coinage.receive_item" else "gui.coinage.payment_item"
             item.set(DataComponents.LORE, menuLore(
-                listOf(Component.translatable(key, offer.amount()).withStyle(ChatFormatting.GOLD),
+                listOf(Component.translatable(key, offer.amount()).withColor(if (pawn) 0xB7DFAB else 0xFFAB9B),
                     Component.translatable("gui.coinage.pricing_fixed").withStyle(ChatFormatting.GRAY)) +
                     pouchRows(offer.payment, offer.price), lore
             ))
@@ -172,7 +178,8 @@ internal class ShopTradeControls(private val shop: ShopEntity, private val displ
                 val rates = CurrencyValues.current()
                 fun coins(value: Long) = CurrencyTooltip.inline(value, rates, ChatFormatting.WHITE)
                 val priceKey = if (pawn) "gui.coinage.price_paid" else "gui.coinage.price_cost"
-                add(Component.translatable(priceKey, coins(current), item.count).withStyle(ChatFormatting.GOLD))
+                val amount = CurrencyTooltip.inline(current, rates, if (pawn) ChatFormatting.GREEN else ChatFormatting.RED)
+                add(Component.translatable(priceKey, amount, item.count).withStyle(ChatFormatting.GOLD))
                 add(Component.translatable(if (minutes == null) "gui.coinage.pricing_fixed" else "gui.coinage.pricing_dynamic")
                     .withStyle(if (minutes == null) ChatFormatting.GRAY else ChatFormatting.AQUA))
                 if (range != null) add(Component.translatable("gui.coinage.market_limits", coins(range.first), coins(range.last))

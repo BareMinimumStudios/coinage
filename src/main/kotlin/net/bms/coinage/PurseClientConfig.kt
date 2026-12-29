@@ -34,6 +34,17 @@ internal class PurseButtonOffsets : ConfigSection() {
 internal class PurseClientConfig : Config(ResourceLocation.fromNamespaceAndPath(MOD_ID, "client")) {
     @Translatable.Name("Show purse HUD")
     var showHud = true
+    @Translatable.Name("Compact HUD and shop previews")
+    var compactHud = false
+    @Translatable.Name("Fade balance after five seconds")
+    var fadeHud = false
+    @Translatable.Name("High contrast shop text")
+    var highContrast = false
+    @Translatable.Name("Reduce motion")
+    @Translatable.Desc("Keep merchandise still and skip animated transitions.")
+    var reducedMotion = false
+    @Translatable.Name("Trade confirmation sound")
+    var tradeSound = true
     var showShopPrices = true
     @Translatable.Name("Shop icons")
     @Translatable.Desc("Show floating warnings above nearby shops. Only the owner sees a full register.")

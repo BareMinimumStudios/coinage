@@ -9,6 +9,7 @@ internal abstract class MarketCanvas(private val parent: CoinageShopScreen?, tit
     protected abstract fun drawPanel(graphics: DeskCanvas)
 
     override fun extractRenderState(graphics: DeskCanvas, mouseX: Int, mouseY: Int, partialTick: Float) {
+        graphics.fill(0, 0, width, height, 0x880F0905.toInt())
         drawPanel(graphics)
         super.extractRenderState(graphics, mouseX, mouseY, partialTick)
     }

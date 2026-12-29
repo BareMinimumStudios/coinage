@@ -72,6 +72,19 @@ def verify(loader):
     with ZipFile(jar) as archive:
         entries = archive.namelist()
         names = set(entries)
+        # Incremental resource copies can retain deleted sprites from an older build.
+        gui = "assets/coinage/textures/gui/"
+        roots = (Path("src"), Path(loader, "src"))
+        expected = {
+            file.relative_to(resources).as_posix()
+            for root in roots for version in ("main", target)
+            for resources in (root / version / "resources",)
+            for file in (resources / gui).rglob("*.png")
+        }
+        packaged = {name for name in names if name.startswith(gui) and name.endswith(".png")}
+        if packaged != expected:
+            raise SystemExit(f"{loader} GUI textures differ from source. Clean and rebuild: {sorted(packaged ^ expected)}")
+
         if len(entries) != len(names):
             raise SystemExit(f"{loader} contains duplicate archive entries")
         required = {
@@ -133,7 +146,7 @@ def verify(loader):
         required.update("net/bms/coinage/" + name + ".class" for name in (
             "PurseWithdrawal", "PurseWithdrawPayloads", "PurseSelection", "client/PurseAmountClient", "client/PurseAmountScreen",
             "client/PursePopupClient", "client/PurseOverlay", "client/ShopTips", "client/PurseDraw", "CurrencyTooltip",
-            "client/ShopDisplayRenderer",
+            "client/ShopDisplayRenderer", "client/SignContractScreen", "client/BalanceHudKt",
             "mixin/ContainerScreenAccessor", "mixin/CreativeScreenAccessor", "mixin/PurseHoverMixin",
             "ShopStock", "TradeCatalog", "TradeDefinition", "TradePlatform", "TradeSpecializations", "MerchantCommands",
             "PurseSync", "PursePayloads", "PurseClientConfig", "ClientPurseState", "client/PurseClient",

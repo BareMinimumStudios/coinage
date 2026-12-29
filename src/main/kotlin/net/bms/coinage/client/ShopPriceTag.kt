@@ -36,10 +36,12 @@ internal object ShopPriceTag {
         val key = if (shop.shopBlock.pawn) "gui.coinage.buying_base" else "gui.coinage.selling_base"
         val header = Component.translatable(key)
         val x = graphics.guiWidth() / 2
-        val y = (graphics.guiHeight() / 2 - 27 - count * 14).coerceAtLeast(4)
-        val width = minOf(154, graphics.guiWidth() - 12)
+        val compact = PurseClient.config.compactHud
+        val rowHeight = if (compact) 12 else 14
+        val y = (graphics.guiHeight() / 2 - 27 - count * rowHeight).coerceAtLeast(4)
+        val width = minOf(if (compact) 134 else 154, graphics.guiWidth() - 12)
         val left = x - width / 2
-        val bottom = y + 14 + count * 14
+        val bottom = y + 14 + count * rowHeight
         graphics.fill(left, y, left + width, bottom, 0xE62C1F19.toInt())
         graphics.fill(left, y, left + width, y + 1, ShopTheme.GOLD_EDGE)
         graphics.fill(left, y + 1, left + width, y + 14, ShopTheme.HEADER)
@@ -48,7 +50,7 @@ internal object ShopPriceTag {
             val offer = shop.displayOffer(i)
             val stack = offer.stack
             val price = if (offer.barter) Component.literal(offer.price.toString()) else priceTag(i, shop.displayBase(offer))
-            val row = y + 16 + i * 14
+            val row = y + 16 + i * rowHeight
             val tag = if (font.width(price) <= width - 54) price else Component.literal("…")
             val end = left + width - font.width(tag) - 5 - if (offer.barter) 14 else 0
             graphics.model(stack, left + 10, row + 4, .75f)

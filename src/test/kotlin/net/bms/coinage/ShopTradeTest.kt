@@ -1,5 +1,6 @@
 package net.bms.coinage
 
+import net.bms.coinage.client.ShopTips
 import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -13,6 +14,28 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
 class ShopTradeTest {
+    @Test
+    fun `step buttons adjust whole offers within the trade limits`() {
+        assertEquals(1, ShopTrade.step(1, -1))
+        assertEquals(2, ShopTrade.step(1, 1))
+        assertEquals(8, 4 * ShopTrade.step(3, -1))
+        assertEquals(500L, ShopTrade.total(250L, ShopTrade.step(1, 1)))
+        assertEquals(ShopTrade.MAX_BATCHES, ShopTrade.step(ShopTrade.MAX_BATCHES, 1))
+    }
+
+    @Test
+    fun `only changing market prices show an arrow`() {
+        fun direction(current: Long, minutes: Long?): Int {
+            val item = ItemStack(Items.APPLE)
+            ShopTradeControls.preview(item, 10, current, minutes, pawn = false)
+            return ShopTips.movement(item)
+        }
+        assertEquals(1, direction(12, 10))
+        assertEquals(-1, direction(8, 10))
+        assertEquals(0, direction(10, 10))
+        assertEquals(0, direction(12, null))
+    }
+
     @Test
     fun registerWarningChecksTheEntirePaymentAndItsComponents() {
         val till = SimpleContainer(2)

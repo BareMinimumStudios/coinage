@@ -35,6 +35,7 @@ internal object PurseClient {
     private val numbers = NumberFormat.getIntegerInstance(Locale.ROOT)
     private var purseKeyHeld = false
     private var revision = -1L
+    private var changedAt = 0L
     private var previousBalance: Long? = null
     private var entries = emptyList<Pair<ItemStack, String>>()
 
@@ -67,6 +68,7 @@ internal object PurseClient {
         if (!ClientPurseState.ready || revision == ClientPurseState.revision) return
         val balance = ClientPurseState.balance
         val old = previousBalance
+        if (old != balance) changedAt = System.nanoTime()
         if (old != null && old != balance && config.notifications != PurseNotifications.OFF) {
             val difference = balance - old
             val message = Component.translatable(if (difference > 0) "gui.coinage.gained" else "gui.coinage.lost",
@@ -136,21 +138,6 @@ internal object PurseClient {
         if (!ClientPurseState.ready || client.gui.hud.isHidden || client.gui.screen() != null) return
         if (config.showShopPrices) ShopPriceTag.draw(client, graphics)
         if (!config.showHud || entries.isEmpty()) return
-        val font = client.font
-        val panelWidth = entries.sumOf { 22 + font.width(it.second) } + 8
-        val panelHeight = 24
-        val x = 4 + ((graphics.guiWidth() - panelWidth - 8).coerceAtLeast(0) * config.hudX.get() / 100)
-        val y = 4 + ((graphics.guiHeight() - panelHeight - 8).coerceAtLeast(0) * config.hudY.get() / 100)
-        ShopTheme.bevel(graphics, x, y, x + panelWidth, y + panelHeight,
-            ShopTheme.HEADER, ShopTheme.WOOD_LIGHT, ShopTheme.OUTLINE)
-        ShopTheme.bevel(graphics, x + 2, y + 2, x + panelWidth - 2, y + panelHeight - 2,
-            ShopTheme.SLOT, ShopTheme.SLOT_SHADE, ShopTheme.BORDER)
-        graphics.fill(x + 4, y, x + panelWidth - 4, y + 1, ShopTheme.GOLD_EDGE)
-        var cursor = x + 4
-        for ((stack, count) in entries) {
-            graphics.item(stack, cursor, y + 4)
-            graphics.text(font, count, cursor + 18, y + 8, ShopTheme.INK, true)
-            cursor += 22 + font.width(count)
-        }
+        graphics.balanceHud(client.font, entries, changedAt, config)
     }
 }
