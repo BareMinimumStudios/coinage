@@ -1,5 +1,5 @@
 <p align="center">
-<img src="docs/branding/coinage-banner.webp" alt="Coinage" width="100%">
+<img src="docs/branding/coinage-banner.webp" alt="Coinage — Coins, shops, and trading for Minecraft" width="100%">
 </p>
 
 <p align="center">
@@ -8,12 +8,6 @@
 <a href="docs/shop-management.md"><img src="docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
 <a href="https://github.com/BareMinimumStudios/coinage"><img src="docs/branding/source.webp" width="108" height="30" alt="Source"></a>
 <a href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
-</p>
-
-<p align="center">
-<a href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="30"></a>
-<a href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="30"></a>
-<a href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="30"></a>
 </p>
 
 <p align="center"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric &amp; NeoForge · Client &amp; Server</strong></p>
