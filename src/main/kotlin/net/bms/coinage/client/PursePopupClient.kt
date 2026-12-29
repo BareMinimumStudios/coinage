@@ -14,7 +14,6 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
-import net.minecraft.client.gui.screens.inventory.MerchantScreen
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.CreativeModeTab
@@ -27,19 +26,21 @@ internal object PursePopupClient {
     private var attached: Pair<AbstractContainerScreen<*>, Button>? = null
     private var tooltipRevision = -1L
 
-    fun usesInsetIcon(screen: AbstractContainerScreen<*>) = screen is CoinageShopScreen || screen is MerchantScreen
+    private fun supportsPurse(screen: Screen) =
+        screen is InventoryScreen || screen is CreativeModeInventoryScreen || screen is CoinageShopScreen
+
+    fun usesInsetIcon(screen: AbstractContainerScreen<*>) = screen is CoinageShopScreen
 
     fun anchor(screen: AbstractContainerScreen<*>): Pair<Int, Int> {
-        val access = screen as ContainerScreenAccessor
-        val offset = access.`coinage$getWidth`() - if (usesInsetIcon(screen)) 23 else 16
         val settings = PurseClient.config.purseOffsets
         val (dx, dy) = when {
             screen is CreativeModeInventoryScreen -> settings.creativeX.get() to settings.creativeY.get()
-            screen is MerchantScreen -> settings.merchantX.get() to settings.merchantY.get()
-            screen.menu.slots.size == 90 && ShopEditorData.isPawnShop(screen.menu.slots[53].item) ->
+            screen is CoinageShopScreen && ShopEditorData.isPawnShop(screen.menu.slots[53].item) ->
                 settings.pawnShopX.get() to settings.pawnShopY.get()
             else -> settings.inventoryX.get() to settings.inventoryY.get()
         }
+        val access = screen as ContainerScreenAccessor
+        val offset = access.`coinage$getWidth`() - if (usesInsetIcon(screen)) 23 else 16
         val x = (access.`coinage$getLeft`() + offset + dx).coerceIn(0, (screen.width - 11).coerceAtLeast(0))
         val y = (access.`coinage$getTop`() + (if (usesInsetIcon(screen)) 3 else 5) + dy).coerceIn(0, (screen.height - 13).coerceAtLeast(0))
         return x to y
@@ -53,7 +54,8 @@ internal object PursePopupClient {
         // Creative replaces InventoryScreen during init. Use the screen that actually opened.
         if (screen == null) client.setScreen(InventoryScreen(player))
         val parent = client.screen as? AbstractContainerScreen<*> ?: return false
-        if (screen != null && parent !== screen) return false
+        if (!supportsPurse(parent)) return false
+        if (screen != null && (parent !== screen || !isButtonVisible(parent))) return false
         if (parent.menu !== player.containerMenu || !parent.menu.carried.isEmpty) return false
         if (parent is CreativeModeInventoryScreen && !isButtonVisible(parent)) {
             val inventory = BuiltInRegistries.CREATIVE_MODE_TAB.firstOrNull { it.type == CreativeModeTab.Type.INVENTORY }
@@ -66,7 +68,7 @@ internal object PursePopupClient {
     }
 
     fun buttons(screen: Screen): List<Button> {
-        if (screen !is AbstractContainerScreen<*> || !PurseClient.config.inventoryButton) return emptyList()
+        if (screen !is AbstractContainerScreen<*> || !supportsPurse(screen) || !PurseClient.config.inventoryButton) return emptyList()
         if (screen is CoinageShopScreen && ShopEditorData.panel(screen.menu.slots[53].item).pending) return emptyList()
         val (x, y) = anchor(screen)
         val button = PurseSpriteButton(x, y, 11, 13, Component.translatable("container.coinage.purse"), 62, 0, inset = usesInsetIcon(screen)) {

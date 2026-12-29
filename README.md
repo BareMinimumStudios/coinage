@@ -1,20 +1,22 @@
-# Coinage
-
-![Coinage banner](docs/branding/coinage-banner.webp)
-
-<div align="center" style="display: block; width: 100%; text-align: center;">
-<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/coinage-poke097"><img src="docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
-<a style="display: inline-block; float: none;" href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
-<a style="display: inline-block; float: none;" href="docs/shop-management.md"><img src="docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
-<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage"><img src="docs/branding/source.webp" width="108" height="30" alt="Source"></a>
-<a style="display: inline-block; float: none;" href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
-</div>
-
-<p align="center" style="text-align: center;">
-  <a href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="28"></a>
-  <a href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="28"></a>
-  <a href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="28"></a>
+<p align="center">
+<img src="docs/branding/coinage-banner.webp" alt="Coinage" width="100%">
 </p>
+
+<p align="center">
+<a href="https://modrinth.com/mod/coinage-poke097"><img src="docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
+<a href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
+<a href="docs/shop-management.md"><img src="docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
+<a href="https://github.com/BareMinimumStudios/coinage"><img src="docs/branding/source.webp" width="108" height="30" alt="Source"></a>
+<a href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
+</p>
+
+<p align="center">
+<a href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="30"></a>
+<a href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="30"></a>
+<a href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="30"></a>
+</p>
+
+<p align="center"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric &amp; NeoForge · Client &amp; Server</strong></p>
 
 Coinage adds physical coins, a personal purse, piggy banks, player shops, pawn shops, and currency trades for villagers and wandering traders.
 
@@ -27,11 +29,16 @@ By pokesmells and Bare Minimum Studios.
 
 ## Run a shop
 
-<p align="center"><a href="docs/screenshots/41-orchard-market.webp"><img src="docs/screenshots/41-orchard-market.webp" width="100%" alt="A walk past priced merchant crates and a glass display case at the orchard stall"></a></p>
+<p align="center">
+<a href="docs/screenshots/41-orchard-market.webp"><img src="docs/screenshots/41-orchard-market.webp" loading="lazy" decoding="async" alt="A walk past priced merchant crates and a glass display case at the orchard stall" width="736"></a>
+</p>
 
 A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
 
-<p align="center"><a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" width="49%" alt="Shop selling items"></a> <a href="docs/screenshots/03-bulk-order.webp"><img src="docs/screenshots/03-bulk-order.webp" width="49%" alt="Bulk order with the total in coins"></a></p>
+<p align="center">
+<a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" width="360"></a>
+<a href="docs/screenshots/03-bulk-order.webp"><img src="docs/screenshots/03-bulk-order.webp" loading="lazy" decoding="async" alt="Bulk order with the total in coins" width="360"></a>
+</p>
 
 ### Pick a display
 
@@ -39,15 +46,21 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 
 **Shelves and hooks** · Stack books on two tiers or hang a single product from a chain. Each display has its own price. The yellow warning marks low stock.
 
-<p align="center"><a href="docs/screenshots/43-books-and-hooks.webp"><img src="docs/screenshots/43-books-and-hooks.webp" width="100%" alt="Books, clocks and amethyst on two-tier shelves with hanging hooks between them"></a></p>
+<p align="center">
+<a href="docs/screenshots/43-books-and-hooks.webp"><img src="docs/screenshots/43-books-and-hooks.webp" loading="lazy" decoding="async" alt="Books, clocks and amethyst on two-tier shelves with hanging hooks between them" width="736"></a>
+</p>
 
 **Blankets and window sills** · Lay out a flower market with dyed blankets and low displays.
 
-<p align="center"><a href="docs/screenshots/44-flower-market.webp"><img src="docs/screenshots/44-flower-market.webp" width="100%" alt="A flower stall with blossoms on market blankets and window sills"></a></p>
+<p align="center">
+<a href="docs/screenshots/44-flower-market.webp"><img src="docs/screenshots/44-flower-market.webp" loading="lazy" decoding="async" alt="A flower stall with blossoms on market blankets and window sills" width="736"></a>
+</p>
 
 **Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock.
 
-<p align="center"><a href="docs/screenshots/45-trading-counters.webp"><img src="docs/screenshots/45-trading-counters.webp" width="100%" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right"></a></p>
+<p align="center">
+<a href="docs/screenshots/45-trading-counters.webp"><img src="docs/screenshots/45-trading-counters.webp" loading="lazy" decoding="async" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right" width="736"></a>
+</p>
 
 ### Name your shop and reuse offers
 
@@ -55,14 +68,20 @@ Open **Settings → Shop tools** to name your shop, copy offers between counters
 
 Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. In the example below, two silver in sales minus 30 bronze in staff pay leaves one silver and 70 bronze. Market Manager keeps the last six trades for each item.
 
-<p align="center"><a href="docs/screenshots/39-shop-tools.webp"><img src="docs/screenshots/39-shop-tools.webp" width="49%" alt="Shop tools showing sales, payroll and net earnings"></a> <a href="docs/screenshots/40-price-history.webp"><img src="docs/screenshots/40-price-history.webp" width="49%" alt="Market history for a four-carrot order"></a></p>
+<p align="center">
+<a href="docs/screenshots/39-shop-tools.webp"><img src="docs/screenshots/39-shop-tools.webp" loading="lazy" decoding="async" alt="Shop tools showing sales, payroll and net earnings" width="360"></a>
+<a href="docs/screenshots/40-price-history.webp"><img src="docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history for a four-carrot order" width="360"></a>
+</p>
 
 ### Manage stock and payments
 
 - **Stock alerts** warn you when three or fewer trades remain or an offer runs out. Only the owner sees a full register warning. Hide floating icons in Fzzy Config under **Shop icons**.
 - **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
 
-<p align="center"><a href="docs/screenshots/20-pawn-payouts.webp"><img src="docs/screenshots/20-pawn-payouts.webp" width="49%" alt="Funding a pawn shop"></a> <a href="docs/screenshots/21-pawn-purchases.webp"><img src="docs/screenshots/21-pawn-purchases.webp" width="49%" alt="Collecting purchased goods from the register"></a></p>
+<p align="center">
+<a href="docs/screenshots/20-pawn-payouts.webp"><img src="docs/screenshots/20-pawn-payouts.webp" loading="lazy" decoding="async" alt="Funding a pawn shop" width="360"></a>
+<a href="docs/screenshots/21-pawn-purchases.webp"><img src="docs/screenshots/21-pawn-purchases.webp" loading="lazy" decoding="async" alt="Collecting purchased goods from the register" width="360"></a>
+</p>
 
 ### Hire staff with a signed contract
 
@@ -71,13 +90,18 @@ Craft a **Shop Contract** with paper and an ink sac. Use it to sign the stack, t
 - **Clerks** can restock. **Stockkeepers** can also take stock and check recent trades. **Managers** can edit offers and displays too.
 - Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.
 
-<p align="center"><a href="docs/screenshots/42-contract.webp"><img src="docs/screenshots/42-contract.webp" width="100%" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract"></a></p>
+<p align="center">
+<a href="docs/screenshots/42-contract.webp"><img src="docs/screenshots/42-contract.webp" loading="lazy" decoding="async" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract" width="736"></a>
+</p>
 
 ## Set prices across the server
 
 Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market** tab to enroll it. Open **Manage prices** or run `/coinage market` to search for an item and set its price across participating shops.
 
-<p align="center"><a href="docs/screenshots/36-market-manager.webp"><img src="docs/screenshots/36-market-manager.webp" width="49%" alt="Operator price list"></a> <a href="docs/screenshots/37-market-price.webp"><img src="docs/screenshots/37-market-price.webp" width="49%" alt="Minimum, base and maximum price for carrots"></a></p>
+<p align="center">
+<a href="docs/screenshots/36-market-manager.webp"><img src="docs/screenshots/36-market-manager.webp" loading="lazy" decoding="async" alt="Operator price list" width="360"></a>
+<a href="docs/screenshots/37-market-price.webp"><img src="docs/screenshots/37-market-price.webp" loading="lazy" decoding="async" alt="Minimum, base and maximum price for carrots" width="360"></a>
+</p>
 
 - **Fixed** keeps the same price per item. Four apples at seven bronze each cost 28 bronze.
 - **Dynamic** follows supply and demand within your limits. With a minimum of three, a base of five and a maximum of eight bronze, four carrots start at 20 bronze and stay between 12 and 32.
@@ -85,13 +109,14 @@ Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market*
 
 Choose **History** on an item in Market Manager to compare recent prices and bundle sizes. Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
 
-<p align="center"><a href="docs/screenshots/38-market-lock.webp"><img src="docs/screenshots/38-market-lock.webp" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="docs/screenshots/35-dynamic-prices.webp"><img src="docs/screenshots/35-dynamic-prices.webp" width="49%" alt="Coin and item offers in a participating shop"></a></p>
+<p align="center">
+<a href="docs/screenshots/38-market-lock.webp"><img src="docs/screenshots/38-market-lock.webp" loading="lazy" decoding="async" alt="Locked price in the shop owner’s editor" width="360"></a>
+<a href="docs/screenshots/35-dynamic-prices.webp"><img src="docs/screenshots/35-dynamic-prices.webp" loading="lazy" decoding="async" alt="Coin and item offers in a participating shop" width="360"></a>
+</p>
 
 ## Trade with villagers and NPCs
 
 Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
-
-<p align="center"><a href="docs/screenshots/05-villager-purse.webp"><img src="docs/screenshots/05-villager-purse.webp" width="49%" alt="Purse open during a villager trade"></a> <a href="docs/screenshots/06-easynpc-trading.webp"><img src="docs/screenshots/06-easynpc-trading.webp" width="49%" alt="Easy NPC trading with coin prices"></a></p>
 
 [Shop guide and operator commands](docs/shop-management.md) · [Full screenshot gallery](docs/screenshots/)
 
@@ -101,7 +126,7 @@ Back up the world and update the server and clients together. In a pawn shop, op
 
 ## Install
 
-See the [2.1.1 changelog](CHANGELOG.md#211---2026-12-28) for the latest shop display and performance changes.
+See the [2.1.2 changelog](CHANGELOG.md#212---2026-12-29) for the latest purse and trading fixes.
 
 Pick the Coinage JAR for your exact Minecraft version and loader. Install Coinage and its dependencies on the server and on each modded client.
 
@@ -114,7 +139,7 @@ The [target files](targets/) record the versions used to build and test each rel
 
 ## Use the purse
 
-Press **B**, click the purse icon in your inventory or a trading screen, or run `/coinage purse`. The walnut-and-gold popup shows your selection beside the four coin icons. Use the arrows to adjust the number of coins for each denomination. Hold **Shift** to adjust by ten. The extraction button withdraws the selected coins, and **Ctrl**-clicking it puts the selected value into one money bag. **Shift**-click the purse icon to deposit all currency from your inventory. Hold **Shift + Ctrl** while clicking the extraction button to withdraw the full balance as coins if they fit.
+Press **B** in game or run `/coinage purse`. The purse button appears only in your inventory, the Creative inventory tab and Coinage shops. The walnut-and-gold popup shows your selection beside the four coin icons. Use the arrows to adjust the number of coins for each denomination. Hold **Shift** to adjust by ten. The extraction button withdraws the selected coins, and **Ctrl**-clicking it puts the selected value into one money bag. **Shift**-click the purse icon to deposit all currency from your inventory. Hold **Shift + Ctrl** while clicking the extraction button to withdraw the full balance as coins if they fit.
 
 Coins stack to 100. The default rates are 100 bronze to 1 silver, 100 silver to 1 gold, and 100 gold to 1 platinum. Servers can change the three ratios in Fzzy Config. Enter plain amounts in bronze or use expressions such as `2 * silver + 5 * bronze`. Press Tab in a command to complete a coin name and see its value in bronze.
 
@@ -154,7 +179,7 @@ Sneak and use a regular shop in the air to cycle through designs before placemen
 
 Shop owners can open **Manage** to restock goods, collect shop funds, toggle automation, or open **Edit Offers**. Pawn shops always use a multi-offer counter. Set up **Wanted items** and supply **Payouts**. Every purchase goes to the register, including goods bought with coins. **Collect** takes purchases and **Refund** returns the coin balance. **Coins** funds the shop from physical coins in your inventory and **Purse** funds it from your personal balance. The automation toggle starts disabled. **Sales** or **Purchases** shows the shop’s last nine completed orders with item counts and coin totals.
 
-Server settings use Fzzy Config under `config/coinage/`. Client settings include purse button visibility, HUD position, and balance notifications. Open **Purse button position** in Coinage's client settings to move the button in inventory, Creative, merchant, and pawn shop screens.
+Server settings use Fzzy Config under `config/coinage/`. Client settings include purse button visibility, HUD position, and balance notifications. Open **Purse button position** in Coinage's client settings to move the button in your inventory, Creative inventory tab and pawn shops.
 
 Use the same Coinage version on clients and servers.
 

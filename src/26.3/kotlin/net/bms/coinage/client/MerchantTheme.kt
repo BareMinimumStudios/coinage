@@ -67,20 +67,26 @@ internal object MerchantTheme {
     fun labels(graphics: GuiGraphicsExtractor, menu: MerchantMenu, selected: Int) {
         val offer = menu.offers.getOrNull(selected) ?: return
         val font = Minecraft.getInstance().font
-        fun label(text: Component, center: Int, y: Int, maxWidth: Int) {
-            if (font.width(text) <= maxWidth)
-                graphics.text(font, text, center - font.width(text) / 2, y, ShopTheme.GOLD, false)
+        fun row(left: Component?, right: Component?, y: Int) {
+            val leftWidth = left?.let { font.width(it) } ?: 0
+            val rightWidth = right?.let { font.width(it) } ?: 0
+            val leftX = maxOf(111, 157 - leftWidth / 2)
+            val rightX = minOf(267 - rightWidth, 228 - rightWidth / 2)
+            // Keep the slot icons visible and omit a redundant caption if the pair cannot fit.
+            val showLeft = left != null && leftWidth <= 91
+            if (showLeft) graphics.text(font, left, leftX, y, ShopTheme.GOLD, false)
+            if (right != null && rightWidth <= 81 && (!showLeft || leftX + leftWidth + 4 <= rightX))
+                graphics.text(font, right, rightX, y, ShopTheme.GOLD, false)
         }
-        label(Component.translatable("gui.coinage.merchant_you_pay"), 157, 25, 88)
-        label(Component.translatable("gui.coinage.merchant_you_get"), 228, 25, 66)
+        row(Component.translatable("gui.coinage.merchant_you_pay"),
+            Component.translatable("gui.coinage.merchant_you_get"), 25)
         val cost = currency(offer.costA)
         val second = currency(offer.costB)
         val payment = when {
             cost != null && second != null -> Component.empty().append(cost).append(" + ").append(second)
             else -> cost ?: second
         }
-        payment?.let { label(it, 157, 58, 91) }
-        currency(offer.result)?.let { label(it, 228, 58, 81) }
+        row(payment, currency(offer.result), 58)
     }
 
     private fun currency(stack: ItemStack): Component? {

@@ -6,6 +6,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-29
+
+### Fixed
+
+- The purse button and shortcut now work only in your player inventory, Creative inventory tab and Coinage shops while a screen is open. You can still open the purse from gameplay and pay merchants from your balance.
+- Long payment and result labels no longer overlap on the merchant screen.
+
 ## [2.1.1] - 2026-12-28
 
 ### Added
@@ -115,7 +122,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Open Coinage shops through Easy NPC or apply market prices to eligible Easy NPC trades.
 - Configure the economy through Fzzy Config and customize merchant offers and loot through datapacks.
 
-[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.1...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.2...HEAD
+[2.1.2]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/BareMinimumStudios/coinage/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/BareMinimumStudios/coinage/compare/v0.1.3...v2.0.0

@@ -1,4 +1,6 @@
-![Coinage banner](https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/coinage-banner.webp)
+<p align="center" style="text-align: center;">
+<img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/coinage-banner.webp" alt="Coinage" width="100%">
+</p>
 
 <div align="center" style="display: block; width: 100%; text-align: center;">
 <a style="display: inline-block; float: none;" href="https://modrinth.com/mod/coinage-poke097"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
@@ -8,30 +10,35 @@
 <a style="display: inline-block; float: none;" href="https://discord.gg/pcRw79hwey"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/community.webp" width="144" height="30" alt="Community"></a>
 </div>
 
-<p align="center" style="text-align: center;">
-  <a href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="28"></a>
-  <a href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="28"></a>
-  <a href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="28"></a>
-</p>
+<div align="center" style="display: block; width: 100%; text-align: center;">
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage/stargazers"><img src="https://img.shields.io/github/stars/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Stars&amp;labelColor=38281B&amp;color=8B591C" alt="Stars" height="30"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage/forks"><img src="https://img.shields.io/github/forks/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Forks&amp;labelColor=38281B&amp;color=8B591C" alt="Forks" height="30"></a>
+<a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage/issues?q=is%3Aissue%20is%3Aopen"><img src="https://img.shields.io/github/issues-raw/BareMinimumStudios/coinage?style=for-the-badge&amp;label=Open%20issues&amp;labelColor=38281B&amp;color=8B591C" alt="Open issues" height="30"></a>
+</div>
 
-**Minecraft 1.21.1 and 26.3 · Fabric and NeoForge · Client and server**
+<p align="center" style="text-align: center;"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric &amp; NeoForge · Client &amp; Server</strong></p>
 
 Coinage gives your world a physical currency and places to spend it. Pick up coins from loot or eligible mobs, carry them in your purse, and trade with merchants or other players.
 
 ## Coins and purses
 
 - **Bronze, silver, gold, and platinum.** Each coin tier stacks to 100. By default, 100 coins equal one coin of the next tier. Servers can adjust those rates.
-- **A purse for every player.** Press **B**, use the inventory button, or run `/coinage purse`. Use the walnut-and-gold popup to withdraw coins or bundle money into bags. Use `/coinage pay` when player payments are enabled.
+- **A purse for every player.** Press **B** in game or run `/coinage purse`. The button appears only in your inventory, the Creative inventory tab and Coinage shops. Use the walnut-and-gold popup to withdraw coins or bundle money into bags. Use `/coinage pay` when player payments are enabled.
 - **Optional automatic collection.** Run `/coinage autocollect toggle` to send picked-up coins directly to your purse.
 - **Piggy banks and money bags.** Store spare change or carry a fixed amount in a bag. If the server drops purse money on death, compatible versions of You're in Grave Danger and GraveStone Mod can capture the dropped bag.
 
 ## Run a shop
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp" width="100%" alt="A walk past priced merchant crates and a glass display case at the orchard stall"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp" loading="lazy" decoding="async" alt="A walk past priced merchant crates and a glass display case at the orchard stall" style="width: min(100%, 736px); height: auto;"></a>
+</p>
 
 A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Customers can see what’s available and check the total for one trade, a stack or the largest order they can afford.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp" width="49%" alt="Shop selling items"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp" width="49%" alt="Bulk order with the total in coins"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp" loading="lazy" decoding="async" alt="Bulk order with the total in coins" style="width: min(100%, 360px); height: auto;"></a>
+</p>
 
 ### Pick a display
 
@@ -39,15 +46,21 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 
 **Shelves and hooks** · Stack books on two tiers or hang a single product from a chain. Each display has its own price. The yellow warning marks low stock.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/43-books-and-hooks.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/43-books-and-hooks.webp" width="100%" alt="Books, clocks and amethyst on two-tier shelves with hanging hooks between them"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/43-books-and-hooks.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/43-books-and-hooks.webp" loading="lazy" decoding="async" alt="Books, clocks and amethyst on two-tier shelves with hanging hooks between them" style="width: min(100%, 736px); height: auto;"></a>
+</p>
 
 **Blankets and window sills** · Lay out a flower market with dyed blankets and low displays.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp" width="100%" alt="A flower stall with blossoms on market blankets and window sills"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/44-flower-market.webp" loading="lazy" decoding="async" alt="A flower stall with blossoms on market blankets and window sills" style="width: min(100%, 736px); height: auto;"></a>
+</p>
 
 **Counters** · The regular shop sells to visitors and the pawn shop buys from them. The gold fittings on the left mark the operator versions with unlimited funds or stock.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp" width="100%" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/45-trading-counters.webp" loading="lazy" decoding="async" alt="Unlimited pawn and regular shops on the left, player-owned pawn and regular shops on the right" style="width: min(100%, 736px); height: auto;"></a>
+</p>
 
 ### Name your shop and reuse offers
 
@@ -55,14 +68,20 @@ Open **Settings → Shop tools** to name your shop, copy offers between counters
 
 Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. In the example below, two silver in sales minus 30 bronze in staff pay leaves one silver and 70 bronze. Market Manager keeps the last six trades for each item.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp" width="49%" alt="Shop tools showing sales, payroll and net earnings"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp" width="49%" alt="Market history for a four-carrot order"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp" loading="lazy" decoding="async" alt="Shop tools showing sales, payroll and net earnings" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history for a four-carrot order" style="width: min(100%, 360px); height: auto;"></a>
+</p>
 
 ### Manage stock and payments
 
 - **Stock alerts** warn you when three or fewer trades remain or an offer runs out. Only the owner sees a full register warning. Hide floating icons in Fzzy Config under **Shop icons**.
 - **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.webp" width="49%" alt="Funding a pawn shop"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.webp" width="49%" alt="Collecting purchased goods from the register"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/20-pawn-payouts.webp" loading="lazy" decoding="async" alt="Funding a pawn shop" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/21-pawn-purchases.webp" loading="lazy" decoding="async" alt="Collecting purchased goods from the register" style="width: min(100%, 360px); height: auto;"></a>
+</p>
 
 ### Hire staff with a signed contract
 
@@ -71,13 +90,18 @@ Craft a **Shop Contract** with paper and an ink sac. Use it to sign the stack, t
 - **Clerks** can restock. **Stockkeepers** can also take stock and check recent trades. **Managers** can edit offers and displays too.
 - Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp" width="100%" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp" loading="lazy" decoding="async" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract" style="width: min(100%, 736px); height: auto;"></a>
+</p>
 
 ## Set prices across the server
 
 Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market** tab to enroll it. Open **Manage prices** or run `/coinage market` to search for an item and set its price across participating shops.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/36-market-manager.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/36-market-manager.webp" width="49%" alt="Operator price list"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/37-market-price.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/37-market-price.webp" width="49%" alt="Minimum, base and maximum price for carrots"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/36-market-manager.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/36-market-manager.webp" loading="lazy" decoding="async" alt="Operator price list" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/37-market-price.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/37-market-price.webp" loading="lazy" decoding="async" alt="Minimum, base and maximum price for carrots" style="width: min(100%, 360px); height: auto;"></a>
+</p>
 
 - **Fixed** keeps the same price per item. Four apples at seven bronze each cost 28 bronze.
 - **Dynamic** follows supply and demand within your limits. With a minimum of three, a base of five and a maximum of eight bronze, four carrots start at 20 bronze and stay between 12 and 32.
@@ -85,13 +109,14 @@ Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market*
 
 Choose **History** on an item in Market Manager to compare recent prices and bundle sizes. Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
 
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.webp" width="49%" alt="Locked price in the shop owner’s editor"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.webp" width="49%" alt="Coin and item offers in a participating shop"></a></p>
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/38-market-lock.webp" loading="lazy" decoding="async" alt="Locked price in the shop owner’s editor" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/35-dynamic-prices.webp" loading="lazy" decoding="async" alt="Coin and item offers in a participating shop" style="width: min(100%, 360px); height: auto;"></a>
+</p>
 
 ## Trade with villagers and NPCs
 
 Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
-
-<p align="center"><a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/05-villager-purse.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/05-villager-purse.webp" width="49%" alt="Purse open during a villager trade"></a> <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.webp" width="49%" alt="Easy NPC trading with coin prices"></a></p>
 
 [Shop guide and operator commands](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md) · [Full screenshot gallery](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots)
 
@@ -114,6 +139,8 @@ Created by pokesmells and Bare Minimum Studios under the [Bare Minimum License v
 
 ## Sponsor
 
-[![BisectHosting sponsor banner](https://www.bisecthosting.com/partners/custom-banners/db76a74a-a111-4660-98b7-5a75c15a5951.png)](https://bisecthosting.com/bareminimum)
+<p align="center" style="text-align: center;">
+<a href="https://bisecthosting.com/bareminimum"><img src="https://www.bisecthosting.com/partners/custom-banners/db76a74a-a111-4660-98b7-5a75c15a5951.png" alt="BisectHosting sponsor banner" width="100%"></a>
+</p>
 
-Use code **`bareminimum`** to get **25% off your first month**!
+<p align="center" style="text-align: center;">Use code <strong><code>bareminimum</code></strong> to get <strong>25% off your first month</strong>!</p>
