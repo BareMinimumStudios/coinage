@@ -10,7 +10,7 @@
 <a href="https://discord.gg/pcRw79hwey"><img src="docs/branding/community.webp" width="144" height="30" alt="Community"></a>
 </p>
 
-<p align="center"><strong>Minecraft 1.21.1 &amp; 26.3 · Fabric &amp; NeoForge · Client &amp; Server</strong></p>
+<p align="center"><strong>Minecraft 1.21.1 &amp; 26.3<br>Fabric &amp; NeoForge · Client &amp; Server</strong></p>
 
 Coinage adds physical coins, a personal purse, piggy banks, player shops, pawn shops, and currency trades for villagers and wandering traders.
 
@@ -30,15 +30,15 @@ By pokesmells and Bare Minimum Studios.
 A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the quantity and total before selecting **Buy** or **Sell**. Item trades stay at a fixed price, even when coin prices change.
 
 <p align="center">
-<a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" width="360"></a>
-<a href="docs/screenshots/03-bulk-order.webp"><img src="docs/screenshots/03-bulk-order.webp" loading="lazy" decoding="async" alt="Bulk order with the total in coins" width="360"></a>
+<a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" width="48%"></a>
+<a href="docs/screenshots/03-bulk-order.webp"><img src="docs/screenshots/03-bulk-order.webp" loading="lazy" decoding="async" alt="Bulk order with the total in coins" width="48%"></a>
 </p>
 
 Open the purse without losing your place. While it’s open, scrolling leaves the offers underneath alone. If another customer changes the shop before you confirm, choose the quantity again and check the new total.
 
 <p align="center">
-<a href="docs/screenshots/46-purse-overlay.webp"><img src="docs/screenshots/46-purse-overlay.webp" loading="lazy" decoding="async" alt="Choosing coins from the purse without leaving the shop" width="360"></a>
-<a href="docs/screenshots/47-barter-order.webp"><img src="docs/screenshots/47-barter-order.webp" loading="lazy" decoding="async" alt="A loaf of bread for two emeralds at a fixed price" width="360"></a>
+<a href="docs/screenshots/46-purse-overlay.webp"><img src="docs/screenshots/46-purse-overlay.webp" loading="lazy" decoding="async" alt="Choosing coins from the purse without leaving the shop" width="48%"></a>
+<a href="docs/screenshots/47-barter-order.webp"><img src="docs/screenshots/47-barter-order.webp" loading="lazy" decoding="async" alt="A loaf of bread for two emeralds at a fixed price" width="48%"></a>
 </p>
 
 ### Pick a display
@@ -70,8 +70,8 @@ Open **Settings → Shop tools** to name your shop, copy offers between counters
 Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. Willow Farm took in one silver and ten bronze from two coin orders. The bread sold for emeralds counts as a separate item trade. Market Manager shows the last six trades for each item.
 
 <p align="center">
-<a href="docs/screenshots/39-shop-tools.webp"><img src="docs/screenshots/39-shop-tools.webp" loading="lazy" decoding="async" alt="Shop tools showing sales, payroll and net earnings" width="360"></a>
-<a href="docs/screenshots/40-price-history.webp"><img src="docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history showing five bronze per carrot" width="360"></a>
+<a href="docs/screenshots/39-shop-tools.webp"><img src="docs/screenshots/39-shop-tools.webp" loading="lazy" decoding="async" alt="Shop tools showing sales, payroll and net earnings" width="48%"></a>
+<a href="docs/screenshots/40-price-history.webp"><img src="docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history showing five bronze per carrot" width="48%"></a>
 </p>
 
 ### Manage stock and payments
@@ -80,8 +80,8 @@ Select a product, then choose **Paste as new** at the destination. This copies t
 - **Shop controls** let you review the last nine orders, restock, collect payments and enable hoppers. Operators can also provide unlimited stock or funds.
 
 <p align="center">
-<a href="docs/screenshots/20-pawn-payouts.webp"><img src="docs/screenshots/20-pawn-payouts.webp" loading="lazy" decoding="async" alt="Funding a pawn shop" width="360"></a>
-<a href="docs/screenshots/21-pawn-purchases.webp"><img src="docs/screenshots/21-pawn-purchases.webp" loading="lazy" decoding="async" alt="Collecting purchased goods from the register" width="360"></a>
+<a href="docs/screenshots/20-pawn-payouts.webp"><img src="docs/screenshots/20-pawn-payouts.webp" loading="lazy" decoding="async" alt="Funding a pawn shop" width="48%"></a>
+<a href="docs/screenshots/21-pawn-purchases.webp"><img src="docs/screenshots/21-pawn-purchases.webp" loading="lazy" decoding="async" alt="Collecting purchased goods from the register" width="48%"></a>
 </p>
 
 ### Commission an item
@@ -112,8 +112,8 @@ Craft a **Shop Contract** with paper and an ink sac. Use it to review the stack,
 Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market** tab to enroll it. Open **Manage prices** or run `/coinage market` to search for an item and set its price across participating shops.
 
 <p align="center">
-<a href="docs/screenshots/36-market-manager.webp"><img src="docs/screenshots/36-market-manager.webp" loading="lazy" decoding="async" alt="Operator price list" width="360"></a>
-<a href="docs/screenshots/37-market-price.webp"><img src="docs/screenshots/37-market-price.webp" loading="lazy" decoding="async" alt="Minimum, base and maximum price for carrots" width="360"></a>
+<a href="docs/screenshots/36-market-manager.webp"><img src="docs/screenshots/36-market-manager.webp" loading="lazy" decoding="async" alt="Operator price list" width="48%"></a>
+<a href="docs/screenshots/37-market-price.webp"><img src="docs/screenshots/37-market-price.webp" loading="lazy" decoding="async" alt="Minimum, base and maximum price for carrots" width="48%"></a>
 </p>
 
 - **Fixed** keeps the same price per item. Four apples at seven bronze each cost 28 bronze.
@@ -123,8 +123,8 @@ Enable **Shop market** in Fzzy Config. Operators can open any shop’s **Market*
 Choose **History** on an item in Market Manager to compare recent prices and bundle sizes. Fixed and dynamic rules lock the coin price while owners control quantity. Leaving the market restores previous prices. Barter stays separate. The market resets every two hours of game time by default.
 
 <p align="center">
-<a href="docs/screenshots/38-market-lock.webp"><img src="docs/screenshots/38-market-lock.webp" loading="lazy" decoding="async" alt="Locked price in the shop owner’s editor" width="360"></a>
-<a href="docs/screenshots/35-dynamic-prices.webp"><img src="docs/screenshots/35-dynamic-prices.webp" loading="lazy" decoding="async" alt="Coin and item offers in a participating shop" width="360"></a>
+<a href="docs/screenshots/38-market-lock.webp"><img src="docs/screenshots/38-market-lock.webp" loading="lazy" decoding="async" alt="Locked price in the shop owner’s editor" width="48%"></a>
+<a href="docs/screenshots/35-dynamic-prices.webp"><img src="docs/screenshots/35-dynamic-prices.webp" loading="lazy" decoding="async" alt="Coin and item offers in a participating shop" width="48%"></a>
 </p>
 
 ## Trade with villagers and NPCs
@@ -132,8 +132,8 @@ Choose **History** on an item in Market Manager to compare recent prices and bun
 Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
 
 <p align="center">
-<a href="docs/screenshots/05-villager-trading.webp"><img src="docs/screenshots/05-villager-trading.webp" loading="lazy" decoding="async" alt="A librarian sells a book for ten bronze" width="360"></a>
-<a href="docs/screenshots/06-easynpc-trading.webp"><img src="docs/screenshots/06-easynpc-trading.webp" loading="lazy" decoding="async" alt="An Easy NPC merchant sells an apple for ten bronze" width="360"></a>
+<a href="docs/screenshots/05-villager-trading.webp"><img src="docs/screenshots/05-villager-trading.webp" loading="lazy" decoding="async" alt="A librarian sells a book for ten bronze" width="48%"></a>
+<a href="docs/screenshots/06-easynpc-trading.webp"><img src="docs/screenshots/06-easynpc-trading.webp" loading="lazy" decoding="async" alt="An Easy NPC merchant sells an apple for ten bronze" width="48%"></a>
 </p>
 
 [Shop guide and operator commands](docs/shop-management.md) · [Full screenshot gallery](docs/screenshots/)
@@ -214,7 +214,8 @@ Place and configure a shop or pawn shop. Use an inexhaustible variant for a serv
 enabled = true
 pricePercent = "100 + pressure + spillover"
 resetIntervalSeconds = 7200
-remoteShops = { town_goods = "minecraft:overworld 20 64 8", town_buyer = "minecraft:overworld 22 64 8" }
+remoteShops.town_goods = "minecraft:overworld 20 64 8"
+remoteShops.town_buyer = "minecraft:overworld 22 64 8"
 ```
 
 Add an **Execute as player** command action in Easy NPC with `coinage shop open town_goods`. If your Easy NPC version uses a command allowlist, add `coinage` as a normal player command. The player can also run this command directly. List only public locations and keep their chunks loaded, for example with `/forceload add 20 8` in the shop's dimension. Remote menus allow trades and leave management at the physical shop. See [Easy NPC command actions](https://github.com/MarkusBordihn/BOs-Easy-NPC/wiki/Actions).
