@@ -3,8 +3,12 @@ package net.bms.coinage
 import com.google.gson.JsonElement
 import com.mojang.serialization.JsonOps
 import net.minecraft.core.UUIDUtil
+import net.minecraft.core.component.DataComponents
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.component.CustomData
 
 internal const val PRIVATE_SIGNATURE = "Anonymous"
 
@@ -19,13 +23,48 @@ internal fun nicknameSignature(value: String?, account: String): String? {
 internal fun ServerPlayer.commissionNickname(): String? =
     nicknameSignature(displayName?.string, orderAccount()) ?: nicknameSignature(tabListDisplayName?.string, orderAccount())
 
-// Fail closed on unreadable components. Never erase provenance or change an item to make it eligible.
-internal class OrderPrivacy(player: ServerPlayer, signedAccount: String = "") {
+// These are server-provided identities, never the free-form contract signature.
+internal fun ServerPlayer.makerNames() = listOfNotNull(orderAccount(), commissionNickname()?.removePrefix("~"))
+
+// Only call on a copy. A nonblank maker keeps Temper and Tang's original mastery
+// and reforging history intact. Never rewrite a different smith's attribution.
+internal fun ItemStack.maskMaker(names: Collection<String>) {
+    if (names.isEmpty() || componentsPatch.isEmpty) return
+    fun own(value: String) = value.isNotBlank() && names.any { value.trimStart('~', '#').equals(it, true) }
+    fun CompoundTag.mask(key: String): Boolean {
+        if (!own(stringValue(key))) return false
+        putString(key, PRIVATE_SIGNATURE)
+        return true
+    }
+
+    val data = get(DataComponents.CUSTOM_DATA)?.copyTag()
+    if (data != null) {
+        val root = data.child("temperandtang")
+        val craft = root.child("craftsmanship")
+        val bow = data.child("temperandtang:bowyer")
+        val maker = craft.mask("maker")
+        val reforger = craft.mask("reforged_by")
+        val jeweler = root.mask("jeweler")
+        val bowyer = bow.mask("maker")
+        if (maker || reforger) root.put("craftsmanship", craft)
+        if (maker || reforger || jeweler) data.put("temperandtang", root)
+        if (bowyer) data.put("temperandtang:bowyer", bow)
+        if (maker || reforger || jeweler || bowyer) set(DataComponents.CUSTOM_DATA, CustomData.of(data))
+    }
+
+    val stamp = components.firstOrNull {
+        it.value() is String && BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(it.type()).toString() == "rootandremedy:maker"
+    }
+    if (stamp != null && own(stamp.value() as String)) remove(stamp.type())
+}
+
+// Scan the entire outgoing copy after masking known attribution fields.
+internal class OrderPrivacy(player: ServerPlayer, previous: List<String> = emptyList()) {
     private val ops = player.registryAccess().createSerializationContext(JsonOps.INSTANCE)
     private val id = player.uuid
     private val idParts = UUIDUtil.uuidToIntArray(id)
-    private val words = setOfNotNull(player.orderAccount(), signedAccount.takeIf { it.isNotBlank() },
-        player.commissionNickname()?.removePrefix("~"), id.toString(), id.toString().replace("-", ""))
+    val names = (previous + player.makerNames()).distinct()
+    private val words = names + listOf(id.toString(), id.toString().replace("-", ""))
 
     fun reveals(text: String) = words.any { text.contains(it, ignoreCase = true) }
 

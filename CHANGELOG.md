@@ -27,7 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Preview server nicknames before signing and prevent fallback to account names. Private requests check for identifying text and item metadata, including maker stamps.
+- Preview server nicknames before signing and prevent fallback to account names. Private deliveries hide the supplier’s Temper and Tang and Root and Remedy stamps. Returned items keep their original attribution.
 
 - A replacement shop no longer inherits floating stock or register alerts from the previous shop.
 - Rapid quantity changes refresh the order preview even on slower connections. Confirming still requires a current price.

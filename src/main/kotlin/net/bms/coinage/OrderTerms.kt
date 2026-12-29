@@ -121,7 +121,8 @@ internal data class OrderStorage(
     val cargo: List<ItemStack> = emptyList(),
     val created: Long = 0,
     val buyerWarned: Boolean = false,
-    val workerWarned: Boolean = false
+    val workerWarned: Boolean = false,
+    val privateNames: List<String> = emptyList()
 ) {
     companion object {
         val codec: Codec<OrderStorage> = RecordCodecBuilder.create { b ->
@@ -131,7 +132,8 @@ internal data class OrderStorage(
                 ItemStack.CODEC.listOf().fieldOf("cargo").forGetter(OrderStorage::cargo),
                 Codec.LONG.fieldOf("created").forGetter(OrderStorage::created),
                 Codec.BOOL.fieldOf("buyer_warned").forGetter(OrderStorage::buyerWarned),
-                Codec.BOOL.fieldOf("worker_warned").forGetter(OrderStorage::workerWarned)
+                Codec.BOOL.fieldOf("worker_warned").forGetter(OrderStorage::workerWarned),
+                Codec.STRING.listOf().optionalFieldOf("private_names", emptyList()).forGetter(OrderStorage::privateNames)
             ).apply(b, ::OrderStorage)
         }
     }

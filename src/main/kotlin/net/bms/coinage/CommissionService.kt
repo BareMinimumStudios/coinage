@@ -35,7 +35,7 @@ internal object CommissionService {
             val player = server.playerList.getPlayer(id) ?: return@remind false
             val time = OrderTime.format(((order.deadline - now + 999) / 1000).toInt())
             player.sendSystemMessage(Component.translatable("gui.coinage.order.reminder",
-                order.terms.title.ifEmpty { order.item.hoverName.string }, time).withStyle(ChatFormatting.GOLD))
+                order.terms.title.ifEmpty { order.publicItem().hoverName.string }, time).withStyle(ChatFormatting.GOLD))
             true
         }
     }
@@ -126,7 +126,8 @@ internal object CommissionService {
                 val result = if (request.action == CommissionAction.ACCEPT) {
                     if (book.atLimit(id)) return fail(player, "limit")
                     val identity = player.identity(request) ?: return fail(player, request.identityError())
-                    book.accept(order, id, identity, player.orderAccount())
+                    book.accept(order, id, identity, player.orderAccount(),
+                        if (identity == PRIVATE_SIGNATURE) player.makerNames() else emptyList())
                 } else book.decline(order)
                 if (result != null) scroll.shrink(1)
                 result
@@ -137,8 +138,10 @@ internal object CommissionService {
                 if (id != order.worker || order.state != CommissionState.ACCEPTED) return fail(player, "unavailable")
                 if (request.action == CommissionAction.PREVIEW) {
                     previews.remove(player)
-                    val privacy = if (order.supplier == PRIVATE_SIGNATURE) OrderPrivacy(player, order.storage.workerName) else null
-                    val preview = DeliveryPreview(order, player.inventory) { privacy?.reveals(it) != true }
+                    val privacy = if (order.supplier == PRIVATE_SIGNATURE) OrderPrivacy(player, order.privateNames) else null
+                    val preview = DeliveryPreview(order, player.inventory, privacy?.names.orEmpty()) {
+                        privacy?.reveals(it) != true
+                    }
                     if (preview.stacks.isEmpty()) return fail(player, if (preview.hidden) "private_item" else "missing")
                     previews[player] = preview
                     val accepted = book.history(id).filter { it.tab(id) == OrderTab.ACCEPTED }
@@ -164,7 +167,7 @@ internal object CommissionService {
         if (updated != order && request.action != CommissionAction.COLLECT) {
             val other = if (id == order.buyer) order.worker else order.buyer
             if (other != id) player.level().server?.playerList?.getPlayer(other)?.sendSystemMessage(
-                Component.translatable("gui.coinage.order.update", order.item.hoverName)
+                Component.translatable("gui.coinage.order.update", updated.publicItem().hoverName)
             )
         }
     }

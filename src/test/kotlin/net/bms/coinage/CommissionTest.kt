@@ -231,6 +231,97 @@ class CommissionTest {
         }
     }
 
+    private fun stamped(maker: String, reforger: String, count: Int = 1) = order.item.copyWithCount(count).apply {
+        set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+            put("temperandtang", CompoundTag().apply {
+                putString("trait", "honed")
+                put("craftsmanship", CompoundTag().apply {
+                    putString("maker", maker)
+                    putString("reforged_by", reforger)
+                    putString("grade", "SUPERIOR")
+                    putInt("mastery", 12)
+                })
+            })
+        }))
+    }
+
+    @Test
+    fun `private preview masks only the supplier and verifies the unmodified original`() {
+        val draft = order.copy(quantity = 2, terms = OrderTerms(MatchMode.CUSTOM,
+            craft = mapOf("grade" to "fine", "trait" to "honed")))
+        assertTrue(book.fund(draft))
+        val active = book.accept(draft, worker, PRIVATE_SIGNATURE, "Hazel", listOf("Hazel", "Cedar"))!!
+        val source = SimpleContainer(36)
+        source.setItem(0, stamped("Hazel", "Kit", 3))
+        val preview = DeliveryPreview(active, source)
+        assertTrue(ItemStack.matches(stamped("Anonymous", "Kit", 3), preview.stacks.single()))
+        val submit = CommissionRequest(CommissionAction.DELIVER, active.id, active.revision,
+            quantity = 2, selection = 1, preview = preview.id)
+        source.setItem(0, stamped("Anonymous", "Kit", 3))
+        assertNull(preview.submit(submit, active, book, worker, source))
+        source.setItem(0, stamped("Hazel", "Kit", 3))
+        val paid = preview.submit(submit, active, book, worker, source)!!
+        assertTrue(ItemStack.matches(stamped("Hazel", "Kit"), source.getItem(0)))
+        assertTrue(paid.visibleTo(buyer).storage.privateNames.isEmpty())
+        assertEquals(203L, ledger.balance(worker))
+        val destination = SimpleContainer(36)
+        assertEquals(2, paid.transferTo(destination))
+        assertTrue(ItemStack.matches(stamped("Anonymous", "Kit", 2), destination.getItem(0)))
+    }
+
+    @Test
+    fun `private partial deliveries return with the original maker after expiry`() {
+        val draft = order.copy(terms = OrderTerms(MatchMode.ANY))
+        assertTrue(book.fund(draft))
+        val active = book.accept(draft, worker, PRIVATE_SIGNATURE, "Hazel")!!
+        val original = stamped("Kit", "Hazel", 3)
+        val partial = book.deliver(active, worker, 3, listOf(original))!!
+        book.expire(partial.deadline)
+        val expired = book[partial.id]!!
+        assertTrue(expired.canCollect(worker))
+        val destination = SimpleContainer(36)
+        assertEquals(3, expired.transferTo(destination))
+        assertTrue(ItemStack.matches(original, destination.getItem(0)))
+        assertEquals(203L, ledger.balance(buyer))
+    }
+
+    @Test
+    fun `exact items hide only the supplier stamp on the public page and at collection`() {
+        val draft = order.copy(item = stamped("Kit", "Cedar"), quantity = 1)
+        assertTrue(book.fund(draft))
+        val active = book.accept(draft, worker, PRIVATE_SIGNATURE, "Hazel", listOf("Hazel", "Cedar"))!!
+        val expected = stamped("Kit", "Anonymous")
+        assertTrue(ItemStack.matches(expected, active.visibleTo(buyer).item))
+        assertTrue(ItemStack.matches(stamped("Kit", "Cedar"), active.item))
+        val paid = book.deliver(active, worker, 1)!!
+        val destination = SimpleContainer(36)
+        assertEquals(1, paid.transferTo(destination))
+        assertTrue(ItemStack.matches(expected, destination.getItem(0)))
+        val saved = OrderStorage.codec.encodeStart(JsonOps.INSTANCE, active.storage).getOrThrow()
+        assertEquals(active.storage, OrderStorage.codec.parse(JsonOps.INSTANCE, saved).getOrThrow())
+        saved.asJsonObject.remove("private_names")
+        assertTrue(OrderStorage.codec.parse(JsonOps.INSTANCE, saved).getOrThrow().privateNames.isEmpty())
+    }
+
+    @Test
+    fun `bowyer and jeweler stamps are masked without changing quality or unrelated data`() {
+        val stack = ItemStack(Items.BOW)
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+            put("temperandtang:bowyer", CompoundTag().apply {
+                putString("maker", "Hazel")
+                putInt("quality", 94)
+            })
+            put("temperandtang", CompoundTag().apply { putString("jeweler", "~Cedar") })
+            putString("maker", "Unrelated")
+        }))
+        stack.maskMaker(listOf("Hazel", "Cedar"))
+        val data = stack.get(DataComponents.CUSTOM_DATA)!!.copyTag()
+        assertEquals("Anonymous", data.child("temperandtang:bowyer").stringValue("maker"))
+        assertEquals(94, data.child("temperandtang:bowyer").intValue("quality"))
+        assertEquals("Anonymous", data.child("temperandtang").stringValue("jeweler"))
+        assertEquals("Unrelated", data.stringValue("maker"))
+    }
+
     @Test
     fun `private preview skips identifying stacks without mutating them`() {
         val named = order.item.copy().apply { set(DataComponents.CUSTOM_NAME, Component.literal("Hazel")) }

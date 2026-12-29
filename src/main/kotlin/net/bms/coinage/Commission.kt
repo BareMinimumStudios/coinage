@@ -73,9 +73,15 @@ internal data class Commission(
         else -> OrderTab.ACCEPTED
     }
 
+    val privateNames: List<String>
+        get() = if (supplier == PRIVATE_SIGNATURE) storage.privateNames.ifEmpty { listOf(storage.workerName) } else emptyList()
+
+    fun publicItem() = if (supplier == PRIVATE_SIGNATURE) item.copy().apply { maskMaker(privateNames) } else item
+
     fun visibleTo(player: UUID): Commission {
         val hidden = UUID(0, 0)
         return copy(
+            item = publicItem(),
             buyer = if (buyer == player) buyer else hidden,
             worker = if (worker == player) worker else hidden,
             cancellation = if (cancellation.isNotEmpty() && cancellation != player.toString()) "other" else cancellation,
@@ -217,11 +223,12 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         }
     }
 
-    fun accept(order: Commission, id: UUID, name: String, account: String = name): Commission? {
+    fun accept(order: Commission, id: UUID, name: String, account: String = name,
+               privateNames: List<String> = emptyList()): Commission? {
         if (orders[order.id] !== order || order.state != CommissionState.OPEN || id == order.buyer || atLimit(id)) return null
         nextReminder = 0
         return save(order.copy(worker = id, supplier = name, state = CommissionState.ACCEPTED,
-            storage = order.storage.copy(workerName = account)))
+            storage = order.storage.copy(workerName = account, privateNames = privateNames)))
     }
 
     fun decline(order: Commission): Commission? {
@@ -243,14 +250,16 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         return refund(order)
     }
 
-    fun deliver(order: Commission, id: UUID, count: Int, goods: List<ItemStack> = emptyList()): Commission? {
+    fun deliver(order: Commission, id: UUID, count: Int, goods: List<ItemStack> = emptyList(),
+                privateNames: List<String> = order.privateNames): Commission? {
         if (orders[order.id] !== order || id != order.worker || order.state != CommissionState.ACCEPTED ||
             count !in 1..(order.quantity - order.delivered)) return null
         val storage = if (order.terms.mode == MatchMode.EXACT) order.storage else {
             if (goods.sumOf { it.count } != count || goods.any { !order.terms.matches(order.item, it) }) return null
             order.storage.copy(cargo = order.storage.cargo + goods.map { it.copy() })
         }
-        val progress = order.copy(delivered = order.delivered + count, storage = storage)
+        val progress = order.copy(delivered = order.delivered + count,
+            storage = if (privateNames == storage.privateNames) storage else storage.copy(privateNames = privateNames))
         if (progress.delivered < order.quantity) return save(progress)
         if (!credit(id, order.price)) return null
         return save(progress.copy(state = CommissionState.PAID, cancellation = ""))

@@ -178,7 +178,7 @@ Start with the finished item in the catalogue. Choose **Custom → Requirements*
 - **Bows and crossbows** — Set the minimum bowyer quality as a percentage. You can also choose a trait tier. Crossbows support Ratchet Lock and a minimum rank.
 - **Root and Remedy** — Choose an antidote, open **Root and Remedy**, enter `cleansing` for the recipe and choose **Refined** for minimum quality. This means `rootandremedy:cleansing`. Use a full recipe ID for a different namespace. Recipe IDs and available combinations depend on your pack.
 
-Click a choice to cycle through it. Leave any field optional to accept any value for that property. **Clear** resets the crafting choices. Coinage checks the item's recorded grade, trait, finishes or batch when you deliver. The item keeps its original maker, wear and other properties.
+Click a choice to cycle through it. Leave any field optional to accept any value for that property. **Clear** resets the crafting choices. Coinage checks the item's recorded grade, trait, finishes or batch when you deliver. Wear, grade, traits and finishes stay on the item. Public deliveries also keep the original maker stamps.
 
 ![Requesting a Fine or better steel sword with Honed and Keen II on NeoForge 26.3](screenshots/52-steel-sword.webp)
 
@@ -206,7 +206,9 @@ Before acceptance, the customer can cancel even if the scroll is lost. After acc
 
 Fzzy Config’s **Item commissions** section defaults to 12 outstanding orders per player, 4,096 items per order and deadlines from one second to seven days. The form starts at 48 hours within the configured range. Set minimum and maximum durations in seconds. The reminder defaults to one hour before expiry or the last quarter of a shorter order. Set it to zero to disable reminders. Disabling commissions or player payments stops new orders while allowing existing orders to settle.
 
-Display names never grant access. The server uses the original player IDs for permissions and payments. **Private** shows Anonymous on the commission. Coinage checks the request text, sample and delivery for the signer's name and skips identifying stacks. A sword stamped with your own name stays in your inventory. Choose a different item or sign publicly if you plan to deliver your own marked work. The handoff, player list, chat and personal clues in your notes can still identify you. Operators can hold a scroll and run `/coinage commissions inspect`, or append the order ID or the account name used when signing to look up participants.
+Display names never grant access. The server uses the original player IDs for permissions and payments. **Private** shows Anonymous on the commission. If you supply a private order, your Temper and Tang maker, reforger, bowyer or jeweler credit reads **Anonymous** on the delivered item. Root and Remedy batches omit your maker credit. Other crafters keep theirs. The preview shows what the buyer will receive. If the order expires or both players cancel, you get your items back with their original stamps.
+
+Coinage still checks request text, samples and deliveries for identifying information such as a name in custom lore. The handoff, player list, chat and personal clues in your notes can still identify you. Operators can hold a scroll and run `/coinage commissions inspect`, or append the order ID or the account name used when signing to look up participants.
 
 ## Staff
 
