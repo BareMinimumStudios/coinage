@@ -3,6 +3,9 @@ package net.bms.coinage
 import com.google.gson.JsonParser
 import com.mojang.serialization.JsonOps
 import java.util.UUID
+import net.minecraft.core.component.DataComponents
+import net.minecraft.network.chat.Component
+import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -125,6 +128,110 @@ class CommissionTest {
         assertEquals(17, book.history(buyer).size)
         assertTrue(book.history(buyer).first().canCollect(buyer))
         assertEquals(203L, ledger.balance(buyer))
+    }
+
+    @Test
+    fun `duration accepts mixed units and rejects ambiguous or overflowing input`() {
+        assertEquals(196200, OrderTime.parse("2d 6h 30m"))
+        assertEquals(90, OrderTime.parse("1M30s"))
+        assertEquals(180, OrderTime.parse("3", "m"))
+        assertEquals(172800, OrderTime.parse("2", "d"))
+        assertEquals(1, OrderTime.parse("1", "s"))
+        assertEquals(3600, OrderTime.parse("1"))
+        for (s in listOf("", "-2s", "1.5h", "0h", "3s1s", "4h 1", "25x", "366d", "999999999999d")) {
+            assertNull(OrderTime.parse(s), s)
+        }
+        for (n in listOf(1, 60, 3601, 123456, OrderTime.YEAR)) assertEquals(n, OrderTime.parse(OrderTime.format(n)))
+    }
+
+    @Test
+    fun `matching supports exact default arbitrary variants and required names`() {
+        val named = order.item.copy().apply { set(DataComponents.CUSTOM_NAME, Component.literal("Honeycrisp")) }
+        assertFalse(order.terms.matches(order.item, named))
+        assertTrue(OrderTerms(MatchMode.ANY).matches(order.item, named))
+        assertFalse(OrderTerms(MatchMode.ANY).matches(order.item, ItemStack(Items.APPLE)))
+        val custom = OrderTerms(MatchMode.CUSTOM, name = "Honeycrisp")
+        assertTrue(custom.matches(order.item, named))
+        assertFalse(custom.matches(order.item, order.item))
+        val registry = mapOf("minecraft:sharpness" to 5, "example:custom" to 3)
+        assertTrue(custom.copy(enchantments = "sharpness 3, example:custom 2").valid(named, registry))
+        for (bad in listOf("sharpness 6", "sharpness 0", "no_such", "sharpness, minecraft:sharpness")) {
+            assertFalse(custom.copy(enchantments = bad).valid(named, registry))
+        }
+        assertFalse(custom.copy(durability = 10).valid(named, registry))
+        assertFalse(custom.copy(notes = "a\nb").valid(named, registry))
+    }
+
+    @Test
+    fun `delivery preview locks the selected stacks and refuses swaps and repeat submissions`() {
+        val source = SimpleContainer(36)
+        val named = order.item.copyWithCount(7).apply { set(DataComponents.CUSTOM_NAME, Component.literal("Honeycrisp")) }
+        source.setItem(0, order.item.copyWithCount(5))
+        source.setItem(1, named.copy())
+        val draft = order.copy(terms = OrderTerms(MatchMode.ANY))
+        assertTrue(book.fund(draft))
+        val active = book.accept(draft, worker, "Hazel")!!
+        val preview = DeliveryPreview(active, source)
+        val submit = CommissionRequest(CommissionAction.DELIVER, active.id, active.revision,
+            quantity = 4, selection = 2L, preview = preview.id)
+        source.setItem(1, order.item.copyWithCount(7))
+        assertNull(preview.submit(submit, active, book, worker, source))
+        assertEquals(7, source.getItem(1).count)
+        source.setItem(1, named.copy())
+        assertNull(preview.submit(submit.copy(quantity = 8), active, book, worker, source))
+        assertNull(preview.submit(submit, active, book, buyer, source))
+        val first = preview.submit(submit, active, book, worker, source)!!
+        assertNull(preview.submit(submit, first, book, worker, source))
+        assertEquals(5, source.getItem(0).count)
+        assertEquals(3, source.getItem(1).count)
+        val next = DeliveryPreview(first, source)
+        val paid = next.submit(submit.copy(quantity = 8, preview = next.id, selection = 3, progress = first.revision),
+            first, book, worker, source)!!
+        assertEquals(203L, ledger.balance(worker))
+        assertEquals(12, paid.remaining)
+        assertTrue(source.isEmpty)
+        val dest = SimpleContainer(36)
+        for (i in 1 until 36) dest.setItem(i, ItemStack(Items.STONE, 64))
+        val received = paid.transferTo(dest)
+        assertEquals(4, received)
+        assertEquals("Honeycrisp", dest.getItem(0).hoverName.string)
+        val partial = book.collect(paid, buyer, received)!!
+        dest.setItem(1, ItemStack.EMPTY)
+        assertEquals(8, partial.transferTo(dest))
+        assertEquals(7, dest.getItem(0).count)
+        assertEquals(5, dest.getItem(1).count)
+        assertTrue(book.collect(partial, buyer, 8)!!.storage.cargo.isEmpty())
+    }
+
+    @Test
+    fun `an anonymous order never sends the other account or private cargo`() {
+        val privateOrder = order.copy(customer = "~Willow Farm", supplier = "Anonymous", worker = worker,
+            cancellation = buyer.toString(), storage = OrderStorage("Rowan", "Hazel", listOf(order.item)))
+        val visible = privateOrder.visibleTo(worker)
+        assertEquals(worker, visible.worker)
+        assertEquals(UUID(0, 0), visible.buyer)
+        assertEquals(OrderStorage(), visible.storage)
+        assertEquals("other", visible.cancellation)
+        assertEquals("~Willow Farm", visible.customer)
+        assertEquals(UUID(0, 0), privateOrder.visibleTo(buyer).worker)
+        assertEquals(OrderTab.REQUESTED, privateOrder.tab(buyer))
+        assertEquals(OrderTab.ACCEPTED, privateOrder.tab(worker))
+        assertEquals(OrderTab.COMPLETED, privateOrder.copy(state = CommissionState.EXPIRED).tab(worker))
+    }
+
+    @Test
+    fun `reminders respect the configured lead time and retry only offline participants`() {
+        val fresh = order.copy(deadline = 100000L)
+        assertTrue(book.fund(fresh))
+        book.accept(fresh, worker, "Hazel")
+        val sent = mutableListOf<UUID>()
+        book.remind(90000L, 0) { _, _ -> error("disabled") }
+        book.remind(89999L, 10) { _, _ -> error("early") }
+        book.remind(90000L, 10) { id, _ -> sent.add(id); id == buyer }
+        book.remind(95000L, 10) { id, _ -> sent.add(id) }
+        book.restore(book.snapshot())
+        book.remind(99000L, 10) { _, _ -> error("repeat") }
+        assertEquals(listOf(buyer, worker, worker), sent)
     }
 
     companion object {

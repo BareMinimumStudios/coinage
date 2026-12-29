@@ -157,17 +157,43 @@ Click the finish name to cycle through 11 woods on cases, shelves and hooks. Bla
 
 You can order items from another player without a shop. Craft a **Shop Contract** with paper and an ink sac. Use it and select **Commission an item**. The **Sign** button on the parchment is for shop jobs.
 
-1. Search for the item, or choose **Use a sample** to copy the exact details of an item in your inventory. You keep the sample. Hover over the item to check its name, enchantments and other details.
-2. Enter the quantity, hours and **total** price. For example, enter `2 * silver + 3` for the whole batch of 12 golden apples. **Sign & reserve** takes one blank contract and sets the payment aside. You need the full amount in your purse.
-3. Hand the scroll to the intended supplier. Whoever holds it can accept or decline until someone signs. A copied scroll cannot claim another payment.
-4. The supplier selects **Sign & accept**, then **Deliver items**. This takes matching items from their inventory up to the remaining quantity. Payment goes to their purse on the last delivery, even if the customer is offline.
-5. Open **Orders** in the inventory purse or type `/coinage commissions` to return to an order. Select **Collect items** to take what fits. The rest stays available.
+### Choose what counts
 
-![Rowan and Hazel complete an order for 12 golden apples](screenshots/50-item-commission.webp)
+Search the catalogue for any registered item. You don’t need to have one. If you already own an example, **Use a sample** copies its details and leaves the item in your inventory.
 
-The customer can cancel an unsigned order even if the scroll is lost. After acceptance, both players must agree to cancel. A decline, cancellation or missed deadline refunds the customer. The supplier can recover partial deliveries with **Take items back**. If a purse is full, make room and retry. Deadlines use real time, including time the server spends offline.
+| Match | What the supplier can deliver |
+| --- | --- |
+| Exact match | The same item with the same components, including its name, enchantments and wear. A catalogue entry uses the default item. |
+| Any variant | Any stack of that item, including damaged or renamed versions. A different item type won’t count. |
+| Custom | An item that meets every listed requirement. Extra enchantments are fine. |
 
-In Fzzy Config, **Item commissions** defaults to 12 outstanding orders per player, 4,096 items per order and a maximum of 168 hours. The form starts at 48 hours or the server limit, whichever is shorter. Disabling commissions or player payments stops new orders. Existing orders can still be completed.
+For a diamond sword, select **Custom → Requirements**. Enter `sharpness 3, unbreaking 2` and `75` for durability. The sword needs at least Sharpness III, Unbreaking II and 75% durability left. **Browse** lists enchantments from the server, including modded IDs. Pick up to four and edit their minimum levels. If you enter an item name, capitalization must match. Check that the combination can be obtained in your pack.
+
+![Diamond sword requirements and the enchantment picker](screenshots/51-custom-requirements.webp)
+
+### Set the deadline and sign
+
+1. Enter the quantity and **total** price. For example, `2 * silver + 3` covers the entire batch of 12 golden apples.
+2. Use a preset, select seconds, minutes, hours or days for a number, or enter a mixed duration such as `2d 6h 30m`. Deadlines start when you reserve payment and use real time, including server downtime.
+3. In **Order details**, add an optional title and notes. Notes are instructions for the supplier. Only the match settings control what counts.
+4. Choose how to sign. **Player** uses your account name. **Nickname** uses the display name the server provides, falling back to your account name. **Custom** lets you enter a name such as Willow Farm. **Private** displays Anonymous. A tilde marks a custom name or a nickname that differs from the account name.
+5. **Sign & reserve** uses one blank contract and sets the full payment aside. Give the scroll to the intended supplier. Anyone holding the unsigned invitation can accept or decline it. A copied scroll cannot claim a second payment.
+
+### Deliver and collect
+
+The supplier can read **Details** before selecting **Review & sign** and choosing their own display name. **Review delivery** shows matching stacks. Select the stacks to include, hover to check their details and set a batch quantity. The count beside each stack shows how many will be taken out of that stack. Confirm with **Deliver items**. A changed stack requires another review.
+
+![Willow Farm commissions golden apples and the supplier delivers two batches](screenshots/50-item-commission.webp)
+
+Open **Orders** in the inventory purse or type `/coinage commissions`. **Requested** shows orders you placed. **Accepted** shows work you took on. **Completed** includes paid, declined, expired and cancelled orders. The supplier gets paid automatically on the last delivery, even when the customer is offline. **Collect items** takes what fits and leaves the rest for later.
+
+Before acceptance, the customer can cancel even if the scroll is lost. After acceptance, both players must agree. A decline, cancellation or missed deadline refunds the customer. The supplier can recover partial deliveries with **Take items back**. If a purse is full, make room and retry.
+
+### Server settings and privacy
+
+Fzzy Config’s **Item commissions** section defaults to 12 outstanding orders per player, 4,096 items per order and deadlines from one second to seven days. The form starts at 48 hours within the configured range. Set minimum and maximum durations in seconds. The reminder defaults to one hour before expiry or the last quarter of a shorter order. Set it to zero to disable reminders. Disabling commissions or player payments stops new orders while allowing existing orders to settle.
+
+Display names never grant access. The server uses the original player IDs for permissions and payments. Private names hide account details on the commission. The handoff, player list and anything you write in the title or notes can still identify you. Operators can hold a scroll and run `/coinage commissions inspect`, or append the order ID or the account name used when signing to look up participants.
 
 ## Staff
 

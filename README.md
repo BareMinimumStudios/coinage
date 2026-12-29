@@ -92,11 +92,13 @@ Select a product, then choose **Paste as new** at the destination. This copies t
 
 ### Commission an item
 
-Need a dozen golden apples? Use a blank **Shop Contract**, choose **Commission an item** and set the quantity, total payment and deadline. Search the catalogue or pick a sample from your inventory to request an exact match.
+Need a dozen golden apples for a festival? Use a blank **Shop Contract** and choose **Commission an item**. Search the catalogue without owning a sample. Accept any variant, copy an exact item, or specify enchantments, minimum durability and a custom item name.
 
-Your purse holds the payment in escrow. Give the signed scroll to another player. They can deliver in batches and get paid automatically when the last item arrives. Open **Orders** in your purse to collect your items, even if you were offline.
+Set a total payment and a deadline like `2d 6h 30m`. Add a title and notes, then sign with your player name, nickname, a custom name or **Private**. Hand the scroll to the supplier. They can review each stack and deliver in batches. The coins stay in escrow until the final delivery.
 
-<a href="docs/screenshots/50-item-commission.webp"><img src="docs/screenshots/50-item-commission.webp" loading="lazy" decoding="async" alt="Rowan orders 12 golden apples and Hazel delivers them in two batches" width="736"></a>
+Open **Orders** in your purse to track requests, deliver items or collect finished work. Your items keep their names, enchantments and wear.
+
+<a href="docs/screenshots/50-item-commission.webp"><img src="docs/screenshots/50-item-commission.webp" loading="lazy" decoding="async" alt="Willow Farm orders 12 golden apples and an anonymous supplier delivers them in two batches" width="736"></a>
 
 ### Hire staff with a signed contract
 

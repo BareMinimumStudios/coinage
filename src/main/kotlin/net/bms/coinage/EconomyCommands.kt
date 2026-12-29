@@ -22,7 +22,11 @@ internal class EconomyCommands(private val config: EconomyConfig) {
         dispatcher.register(literal("coinage").then(literal("commissions").executes {
             CommissionService.history(it.source.playerOrException)
             1
-        }))
+        }.then(literal("inspect").requires { it.hasPermission(2) }
+            .executes { CommissionService.inspect(it.source.playerOrException) }
+            .then(argument("id", StringArgumentType.word()).executes {
+                CommissionService.inspect(it.source.playerOrException, StringArgumentType.getString(it, "id"))
+            }))))
         RemoteShops.register(dispatcher)
         ShopAdministration.register(dispatcher) { it.hasPermission(2) }
         dispatcher.register(literal("coinage").then(literal("autocollect")

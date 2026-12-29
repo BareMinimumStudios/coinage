@@ -38,7 +38,7 @@ internal object PurseSync {
     }
 
     fun tick(server: MinecraftServer) {
-        if (server.tickCount % 20 == 0) PurseLedger.get(server).commissions.expire(System.currentTimeMillis())
+        if (server.tickCount % 20 == 0) CommissionService.tick(server)
         val state = servers[server] ?: return
         for (player in server.playerList.players) {
             if ((player.tickCount + player.id) % 20 == 0) state.sessions[player.uuid]?.alerts?.update(player)

@@ -22,8 +22,17 @@ class CommissionConfig : ConfigSection() {
     @Translatable.Name("Maximum items per commission")
     var quantity = ValidatedInt(4096, 65536, 1)
 
-    @Translatable.Name("Maximum duration in real hours")
-    var hours = ValidatedInt(168, 8760, 1)
+    @Translatable.Name("Minimum duration in seconds")
+    var minimumSeconds = ValidatedInt(1, 1..OrderTime.YEAR)
+
+    @Translatable.Name("Maximum duration in seconds")
+    var maximumSeconds = ValidatedInt(604800, 1..OrderTime.YEAR)
+
+    @Translatable.Name("Deadline reminder in seconds")
+    @Translatable.Desc("Zero disables reminders. Short orders get a reminder in the last quarter of their duration.")
+    var reminderSeconds = ValidatedInt(3600, 0..OrderTime.YEAR)
+
+    fun durations() = minimumSeconds.get().coerceAtMost(maximumSeconds.get())..maximumSeconds.get()
 }
 
 internal enum class CommissionState {
@@ -44,7 +53,9 @@ internal data class Commission(
     val collected: Int = 0,
     val state: CommissionState = CommissionState.OPEN,
     val cancellation: String = "",
-    val refunded: Boolean = false
+    val refunded: Boolean = false,
+    val terms: OrderTerms = OrderTerms(),
+    val storage: OrderStorage = OrderStorage()
 ) {
     // Reject repeated clicks against a previous delivery, cancellation or collection.
     val revision get() = (state.ordinal shl 19) + (if (cancellation.isEmpty()) 0 else 1 shl 18) + delivered + collected
@@ -55,6 +66,22 @@ internal data class Commission(
     val settled get() = !active && !refundable && remaining == 0
     fun involves(player: UUID) = player == buyer || player == worker
     fun canCollect(player: UUID) = !active && remaining > 0 && player == (if (paid) buyer else worker)
+
+    fun tab(player: UUID) = when {
+        !active -> OrderTab.COMPLETED
+        buyer == player -> OrderTab.REQUESTED
+        else -> OrderTab.ACCEPTED
+    }
+
+    fun visibleTo(player: UUID): Commission {
+        val hidden = UUID(0, 0)
+        return copy(
+            buyer = if (buyer == player) buyer else hidden,
+            worker = if (worker == player) worker else hidden,
+            cancellation = if (cancellation.isNotEmpty() && cancellation != player.toString()) "other" else cancellation,
+            storage = OrderStorage()
+        )
+    }
 
     companion object {
         val codec: Codec<Commission> = RecordCodecBuilder.create { builder ->
@@ -72,7 +99,9 @@ internal data class Commission(
                 Codec.INT.fieldOf("collected").forGetter(Commission::collected),
                 Codec.STRING.xmap(CommissionState::valueOf, CommissionState::name).fieldOf("state").forGetter(Commission::state),
                 Codec.STRING.fieldOf("cancellation").forGetter(Commission::cancellation),
-                Codec.BOOL.fieldOf("refunded").forGetter(Commission::refunded)
+                Codec.BOOL.fieldOf("refunded").forGetter(Commission::refunded),
+                OrderTerms.codec.optionalFieldOf("terms", OrderTerms()).forGetter(Commission::terms),
+                OrderStorage.codec.optionalFieldOf("storage", OrderStorage()).forGetter(Commission::storage)
             ).apply(builder, ::Commission)
         }
     }
@@ -110,6 +139,7 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
     }
 
     private fun schedule() {
+        nextReminder = 0
         nextExpiry = orders.values.asSequence().filter { it.active }.minOfOrNull { it.deadline } ?: Long.MAX_VALUE
     }
 
@@ -127,6 +157,7 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         val balance = ledger.balance(order.buyer)
         if (order.id in orders || order.price !in 1..balance || atLimit(order.buyer)) return false
         ledger.setBalance(order.buyer, balance - order.price)
+        nextReminder = 0
         nextExpiry = minOf(nextExpiry, order.deadline)
         save(order)
         return true
@@ -159,9 +190,38 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
 
     private fun refund(order: Commission) = save(order.copy(refunded = credit(order.buyer, order.price)))
 
-    fun accept(order: Commission, id: UUID, name: String): Commission? {
+    private var nextReminder = 0L
+    private var previousLead = 0
+
+    fun remind(now: Long, seconds: Int, notify: (UUID, Commission) -> Boolean) {
+        if (seconds <= 0 || nextExpiry == Long.MAX_VALUE || now < nextReminder && previousLead == seconds) return
+        previousLead = seconds
+        nextReminder = Long.MAX_VALUE
+        for (entry in orders.entries) {
+            val order = entry.value
+            val data = order.storage
+            if (!order.active || now >= order.deadline || data.buyerWarned && (data.workerWarned || order.worker == order.buyer)) continue
+            val lead = minOf(seconds * 1000L, (order.deadline - data.created) / 4)
+            val due = order.deadline - lead
+            if (now < due) {
+                nextReminder = minOf(nextReminder, due)
+                continue
+            }
+            val buyer = data.buyerWarned || notify(order.buyer, order)
+            val worker = data.workerWarned || order.worker != order.buyer && notify(order.worker, order)
+            if (!buyer || !worker && order.worker != order.buyer) nextReminder = minOf(nextReminder, now + 5000)
+            if (buyer != data.buyerWarned || worker != data.workerWarned) {
+                entry.setValue(order.copy(storage = data.copy(buyerWarned = buyer, workerWarned = worker)))
+                changed()
+            }
+        }
+    }
+
+    fun accept(order: Commission, id: UUID, name: String, account: String = name): Commission? {
         if (orders[order.id] !== order || order.state != CommissionState.OPEN || id == order.buyer || atLimit(id)) return null
-        return save(order.copy(worker = id, supplier = name, state = CommissionState.ACCEPTED))
+        nextReminder = 0
+        return save(order.copy(worker = id, supplier = name, state = CommissionState.ACCEPTED,
+            storage = order.storage.copy(workerName = account)))
     }
 
     fun decline(order: Commission): Commission? {
@@ -183,17 +243,35 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         return refund(order)
     }
 
-    fun deliver(order: Commission, id: UUID, count: Int): Commission? {
+    fun deliver(order: Commission, id: UUID, count: Int, goods: List<ItemStack> = emptyList()): Commission? {
         if (orders[order.id] !== order || id != order.worker || order.state != CommissionState.ACCEPTED ||
             count !in 1..(order.quantity - order.delivered)) return null
-        val delivered = order.delivered + count
-        if (delivered < order.quantity) return save(order.copy(delivered = delivered))
+        val storage = if (order.terms.mode == MatchMode.EXACT) order.storage else {
+            if (goods.sumOf { it.count } != count || goods.any { !order.terms.matches(order.item, it) }) return null
+            order.storage.copy(cargo = order.storage.cargo + goods.map { it.copy() })
+        }
+        val progress = order.copy(delivered = order.delivered + count, storage = storage)
+        if (progress.delivered < order.quantity) return save(progress)
         if (!credit(id, order.price)) return null
-        return save(order.copy(delivered = delivered, state = CommissionState.PAID, cancellation = ""))
+        return save(progress.copy(state = CommissionState.PAID, cancellation = ""))
     }
 
     fun collect(order: Commission, id: UUID, count: Int): Commission? {
         if (orders[order.id] !== order || !order.canCollect(id) || count !in 1..order.remaining) return null
-        return save(order.copy(collected = order.collected + count))
+        var taken = count
+        val storage = if (order.terms.mode == MatchMode.EXACT) order.storage else {
+            val rest = order.storage.cargo.mapNotNull { stack ->
+                val n = minOf(taken, stack.count)
+                taken -= n
+                when (n) {
+                    0 -> stack
+                    stack.count -> null
+                    else -> stack.copyWithCount(stack.count - n)
+                }
+            }
+            check(taken == 0)
+            order.storage.copy(cargo = rest)
+        }
+        return save(order.copy(collected = order.collected + count, storage = storage))
     }
 }

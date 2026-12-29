@@ -10,7 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Commission items from another player with a Shop Contract. Your purse reserves the agreed payment until the final delivery. Open Orders in your purse to deliver, collect or cancel.
+- Commission items with a Shop Contract. Choose exact, any variant or custom requirements, add notes and set a deadline. Both players can sign with a display name or privately.
+- Review stacks before each delivery and track orders in the purse. Escrow pays the supplier on completion and returns coins and partial deliveries on cancellation or expiry.
+- Configure minimum and maximum durations and deadline reminders in Fzzy Config. Operators can inspect commission participants.
 - Use the minus and plus buttons to adjust an order one offer at a time. Market arrows compare the current price with the base price.
 - Review the signer and stack size on a parchment screen before signing shop contracts.
 - Client settings for high contrast, reduced motion, compact balance and shop previews, automatic balance fading and trade sounds.
