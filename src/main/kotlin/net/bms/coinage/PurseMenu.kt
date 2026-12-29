@@ -65,7 +65,7 @@ internal class PurseMenu(id: Int, inventory: Inventory, private val owner: Serve
         super.broadcastChanges()
     }
 
-    override fun stillValid(player: Player): Boolean = player === owner && player.isAlive
+    override fun stillValid(player: Player): Boolean = player === owner && player.isAlive && !player.isSpectator
 
     override fun clicked(slot: Int, button: Int, type: ClickType, player: Player) {
         if (!stillValid(player)) return

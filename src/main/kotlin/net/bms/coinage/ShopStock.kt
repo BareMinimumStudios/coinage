@@ -1,6 +1,11 @@
 package net.bms.coinage
 
+import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.Containers
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.item.ItemStack
@@ -21,4 +26,42 @@ class ShopStock(private val shop: ShopEntity) : SimpleContainer(27), WorldlyCont
         private val SLOTS = IntArray(27) { it }
         private val NO_SLOTS = intArrayOf()
     }
+}
+
+// Detach everything before spawning the first item. Drop callbacks can re-enter block removal.
+internal fun ShopEntity.drainDrops(): List<ItemStack> = buildList {
+    val coins = takeCoins()
+    for (container in listOf(stock, register)) {
+        for (slot in 0 until container.containerSize) {
+            val stack = container.removeItemNoUpdate(slot)
+            if (!stack.isEmpty) add(stack)
+        }
+    }
+    if (coins > 0) add(MoneyBagItem.create(coins))
+}
+
+internal fun ShopEntity.dropContents(level: ServerLevel, pos: BlockPos) {
+    for (stack in drainDrops()) {
+        Containers.dropItemStack(level, pos.x + .5, pos.y + .5, pos.z + .5, stack)
+    }
+}
+
+internal fun ShopEntity.collectRegister(player: ServerPlayer): Boolean {
+    if (register.isEmpty) return false
+    val till = InventoryTransactions.Staged(register)
+    val inventory = InventoryTransactions.Staged(player.inventory)
+    var collected = false
+    for (slot in 0 until till.containerSize) {
+        val stack = till.getItem(slot)
+        if (stack.isEmpty) continue
+        val before = stack.count
+        InventoryTransactions.insert(inventory, stack, 36)
+        if (before != stack.count) collected = true
+    }
+    if (collected) {
+        till.commit()
+        inventory.commit()
+    }
+    if (!register.isEmpty) player.sendSystemMessage(Component.translatable("gui.coinage.register_space"))
+    return collected
 }

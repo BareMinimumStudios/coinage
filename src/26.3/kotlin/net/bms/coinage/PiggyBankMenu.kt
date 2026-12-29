@@ -39,7 +39,7 @@ internal class PiggyBankMenu(id: Int, playerInventory: Inventory, private val ba
         for (column in 0..8) addSlot(Slot(playerInventory, column, 8 + column * 18, 161))
     }
 
-    override fun stillValid(player: Player): Boolean = bank.stillValid(player)
+    override fun stillValid(player: Player): Boolean = player.isAlive && !player.isSpectator && bank.stillValid(player)
 
     override fun clicked(slot: Int, button: Int, type: ContainerInput, player: Player) {
         if (!stillValid(player)) return

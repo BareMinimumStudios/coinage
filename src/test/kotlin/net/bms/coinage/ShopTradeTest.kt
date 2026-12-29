@@ -5,11 +5,16 @@ import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.world.SimpleContainer
+import net.minecraft.world.entity.SlotAccess
+import net.minecraft.world.inventory.Slot
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
@@ -80,7 +85,7 @@ class ShopTradeTest {
         val plan = order() as ShopTrade.Plan
         assertEquals(99L, plan.balance)
         assertEquals(21L, plan.storedCoins)
-        plan.apply(player, stock, till)
+        assertTrue(plan.commit())
         assertEquals(true, stock.isEmpty)
         assertEquals(6, player.getItem(0).count)
         assertEquals(true, ItemStack.matches(token.copyWithCount(4), till.getItem(0)))
@@ -95,7 +100,7 @@ class ShopTradeTest {
         player.setItem(0, offer.stack.copy())
         stock.setItem(0, offer.payment.copy())
         val plan = ShopTrade.evaluate(player, stock, 0, 0, offer, 2, 1, true, false, till) as ShopTrade.Plan
-        plan.apply(player, stock, till)
+        assertTrue(plan.commit())
         assertEquals(true, ItemStack.matches(offer.payment, player.getItem(0)))
         assertEquals(true, ItemStack.matches(offer.stack, till.getItem(0)))
         assertEquals(true, stock.isEmpty)
@@ -115,7 +120,7 @@ class ShopTradeTest {
         assertEquals(64, stock.getItem(0).count)
         assertEquals(0, inventory.getItem(0).count)
 
-        plan.apply(inventory, stock)
+        assertTrue(plan.commit())
         assertEquals(64, inventory.getItem(0).count)
         assertEquals(16, inventory.getItem(1).count)
         assertEquals(0, stock.getItem(0).count)
@@ -138,7 +143,7 @@ class ShopTradeTest {
         assertEquals(48, till.getItem(0).count)
 
         val plan = ShopTrade.plan(inventory, stock, 0, 100, offer, 25, 2, pawn = true, unlimited = false, till = till)!!
-        plan.apply(inventory, stock, till)
+        assertTrue(plan.commit())
         assertEquals(Items.EMERALD, stock.getItem(0).item)
         assertEquals(48, inventory.getItem(0).count)
         assertEquals(64, till.getItem(0).count)
@@ -257,12 +262,116 @@ class ShopTradeTest {
             assertEquals(10, stock.getItem(0).count)
             till.clearContent()
             val plan = order() as ShopTrade.Plan
-            plan.apply(player, stock, till)
+            assertTrue(plan.commit())
             assertEquals(8, till.getItem(0).count)
             assertEquals(Items.APPLE, till.getItem(0).item)
             assertEquals(if (barter && !unlimited) 6 else 10, stock.getItem(0).count)
             assertEquals(if (barter) 0L else 4L, plan.balance)
             assertEquals(if (barter || unlimited) 20L else 16L, plan.storedCoins)
+        }
+    }
+
+    @Test
+    fun `a trade commits only once and cannot overwrite later inventory changes`() {
+        val inventory = SimpleContainer(1)
+        val stock = SimpleContainer(1)
+        val offer = ShopOffer(0, 10, ItemStack(Items.APPLE))
+        stock.setItem(0, offer.stack.copy())
+        val plan = ShopTrade.plan(inventory, stock, 10, 0, offer, 10, 1, false, false)!!
+        assertTrue(plan.commit())
+        assertEquals(1, inventory.removeItemNoUpdate(0).count)
+        stock.setItem(0, ItemStack(Items.EMERALD))
+        assertFalse(plan.commit())
+        assertTrue(inventory.isEmpty)
+        assertEquals(Items.EMERALD, stock.getItem(0).item)
+        assertNull(ShopTrade.plan(stock, stock, 10, 0, offer, 10, 1, false, true))
+        assertNull(ShopTrade.plan(inventory, stock, 10, 0, offer.copy(stack = ItemStack.EMPTY), 10, 1, true, true))
+    }
+
+    @Test
+    fun `output slots and refused or stale cursors never yield change`() {
+        val source = SimpleContainer(1)
+        val original = ItemStack(Items.APPLE)
+        source.setItem(0, original)
+        val output = object : Slot(source, 0, 0, 0) {
+            override fun mayPlace(stack: ItemStack) = false
+        }
+        val normal = Slot(source, 0, 0, 0)
+        val cursor = object : SlotAccess {
+            var held = ItemStack.EMPTY
+            var writable = false
+            override fun get() = held
+            override fun set(stack: ItemStack): Boolean {
+                if (!writable) return false
+                held = stack
+                return true
+            }
+        }
+        fun convert(slot: Slot) = CurrencyInteractions.exchange(slot, cursor, original, ItemStack.EMPTY,
+            ItemStack.EMPTY, ItemStack(Items.EMERALD))
+        assertFalse(convert(normal))
+        cursor.writable = true
+        assertFalse(convert(output))
+        assertTrue(cursor.get().isEmpty)
+        cursor.held = ItemStack(Items.STONE)
+        assertFalse(convert(normal))
+        assertEquals(Items.STONE, cursor.get().item)
+        assertEquals(1, source.getItem(0).count)
+        cursor.held = ItemStack.EMPTY
+        assertTrue(convert(normal))
+        assertFalse(convert(normal))
+        assertTrue(source.isEmpty)
+        assertEquals(1, cursor.get().count)
+    }
+
+    @Test
+    fun `a merchant refund needs a real removal and cannot repeat`() {
+        val payment = ItemStack(Items.EMERALD, 5)
+        val inputs = object : SimpleContainer(1) {
+            var locked = true
+            override fun removeItemNoUpdate(slot: Int): ItemStack =
+                if (locked) getItem(slot).copy() else super.removeItemNoUpdate(slot)
+        }
+        inputs.setItem(0, payment.copy())
+        assertFalse(InventoryTransactions.takePayment(inputs, 0, payment))
+        assertEquals(5, inputs.getItem(0).count)
+        inputs.locked = false
+        assertTrue(InventoryTransactions.takePayment(inputs, 0, payment))
+        assertFalse(InventoryTransactions.takePayment(inputs, 0, payment))
+        assertTrue(inputs.isEmpty)
+    }
+
+    @Test
+    fun `all batch sizes conserve coins and goods across sales buybacks and barter`() {
+        for (pawn in listOf(false, true)) for (barter in listOf(false, true)) {
+            var successes = 0
+            for (batches in 1..ShopTrade.MAX_BATCHES) {
+                val inventory = SimpleContainer(4)
+                val stock = SimpleContainer(3)
+                val till = SimpleContainer(2)
+                val payment = if (barter) ItemStack(Items.EMERALD, 2) else ItemStack.EMPTY
+                val offer = ShopOffer(0, 2, ItemStack(Items.APPLE, 3), payment)
+                val goods = if (pawn) inventory else stock
+                val tokens = if (pawn) stock else inventory
+                for (slot in 0..2) goods.setItem(slot, ItemStack(Items.APPLE, 64))
+                if (barter) for (slot in 0..1) tokens.setItem(slot, ItemStack(Items.EMERALD, 64))
+                fun total(item: Item) = listOf(inventory, stock, till).sumOf { it.countItem(item) }
+                val plan = ShopTrade.plan(inventory, stock, 100, 100, offer, 2, batches, pawn, false, till)
+                if (plan == null) {
+                    assertEquals(192, goods.countItem(Items.APPLE))
+                    assertTrue(till.isEmpty)
+                } else {
+                    assertTrue(plan.commit())
+                    assertFalse(plan.commit())
+                    successes++
+                    assertEquals(200L, plan.balance + plan.storedCoins)
+                    assertEquals(3 * batches, (if (pawn) till else inventory).countItem(Items.APPLE))
+                    if (barter) assertEquals(2 * batches, (if (pawn) inventory else till).countItem(Items.EMERALD))
+                }
+                assertEquals(192, total(Items.APPLE))
+                assertEquals(if (barter) 128 else 0, total(Items.EMERALD))
+            }
+            assertTrue(successes > 0)
         }
     }
 

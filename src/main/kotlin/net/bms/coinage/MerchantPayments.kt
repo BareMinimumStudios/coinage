@@ -10,6 +10,7 @@ object MerchantPayments {
     fun autofill(merchant: Merchant, inputs: Container, selected: Int) {
         if (CurrencyValues.configuration?.merchantPursePayments != true) return
         val player = merchant.tradingPlayer as? ServerPlayer ?: return
+        if (!player.isAlive || player.isSpectator) return
         val offers = EasyNpcMarket.offers(merchant, merchant.offers)
         if (selected !in offers.indices) return
         val offer = offers[selected]
@@ -56,7 +57,7 @@ object MerchantPayments {
             val amount = value * stack.count
             val balance = ledger.balance(player.uuid)
             if (balance > Long.MAX_VALUE - amount) continue
-            inputs.removeItemNoUpdate(slot)
+            if (!InventoryTransactions.takePayment(inputs, slot, stack)) continue
             ledger.setBalance(player.uuid, balance + amount)
         }
     }

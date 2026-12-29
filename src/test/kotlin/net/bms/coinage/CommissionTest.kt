@@ -247,6 +247,8 @@ class CommissionTest {
         source.setItem(1, named.copy())
         assertNull(preview.submit(submit.copy(quantity = 8), active, book, worker, source))
         assertNull(preview.submit(submit, active, book, buyer, source))
+        assertNull(preview.submit(submit.copy(selection = -1L), active, book, worker, source))
+        assertNull(preview.submit(submit.copy(progress = -1), active, book, worker, source))
         val first = preview.submit(submit, active, book, worker, source)!!
         assertNull(preview.submit(submit, first, book, worker, source))
         assertEquals(5, source.getItem(0).count)
@@ -259,15 +261,21 @@ class CommissionTest {
         assertTrue(source.isEmpty)
         val dest = SimpleContainer(36)
         for (i in 1 until 36) dest.setItem(i, ItemStack(Items.STONE, 64))
-        val received = paid.transferTo(dest)
-        assertEquals(4, received)
+        assertNull(book.collectInto(paid, worker, dest))
+        assertTrue(dest.getItem(0).isEmpty)
+        val partial = book.collectInto(paid, buyer, dest)!!
+        assertEquals(4, partial.collected)
         assertEquals("Honeycrisp", dest.getItem(0).hoverName.string)
-        val partial = book.collect(paid, buyer, received)!!
+        assertNull(book.collectInto(partial, buyer, dest))
         dest.setItem(1, ItemStack.EMPTY)
-        assertEquals(8, partial.transferTo(dest))
+        assertNull(book.collectInto(paid, buyer, dest))
+        assertTrue(dest.getItem(1).isEmpty)
+        val receipt = book.collectInto(partial, buyer, dest)!!
+        assertNull(book.collectInto(partial, buyer, dest))
+        assertNull(book.collectInto(receipt, buyer, dest))
         assertEquals(7, dest.getItem(0).count)
         assertEquals(5, dest.getItem(1).count)
-        assertTrue(book.collect(partial, buyer, 8)!!.storage.cargo.isEmpty())
+        assertTrue(receipt.storage.cargo.isEmpty())
     }
 
     @Test
@@ -330,7 +338,7 @@ class CommissionTest {
         assertTrue(paid.visibleTo(buyer).storage.privateNames.isEmpty())
         assertEquals(203L, ledger.balance(worker))
         val destination = SimpleContainer(36)
-        assertEquals(2, paid.transferTo(destination))
+        assertEquals(2, book.collectInto(paid, buyer, destination)!!.collected)
         assertTrue(ItemStack.matches(stamped("Anonymous", "Kit", 2), destination.getItem(0)))
     }
 
@@ -345,7 +353,7 @@ class CommissionTest {
         val expired = book[partial.id]!!
         assertTrue(expired.canCollect(worker))
         val destination = SimpleContainer(36)
-        assertEquals(3, expired.transferTo(destination))
+        assertEquals(3, book.collectInto(expired, worker, destination)!!.collected)
         assertTrue(ItemStack.matches(original, destination.getItem(0)))
         assertEquals(203L, ledger.balance(buyer))
     }
@@ -360,7 +368,7 @@ class CommissionTest {
         assertTrue(ItemStack.matches(stamped("Kit", "Cedar"), active.item))
         val paid = book.deliver(active, worker, 1)!!
         val destination = SimpleContainer(36)
-        assertEquals(1, paid.transferTo(destination))
+        assertEquals(1, book.collectInto(paid, buyer, destination)!!.collected)
         assertTrue(ItemStack.matches(expected, destination.getItem(0)))
         val saved = OrderStorage.codec.encodeStart(JsonOps.INSTANCE, active.storage).getOrThrow()
         assertEquals(active.storage, OrderStorage.codec.parse(JsonOps.INSTANCE, saved).getOrThrow())

@@ -6,19 +6,16 @@ import net.minecraft.world.entity.player.Inventory
 
 internal object BankTransactions {
     fun quickStack(bank: Container, inventory: Inventory): Boolean {
-        val bankBefore = InventoryTransactions.snapshot(bank)
-        val inventoryBefore = InventoryTransactions.snapshot(inventory)
+        val staged = InventoryTransactions.Staged(bank)
+        val deposits = mutableListOf<Int>()
         for (slot in 0 until inventory.containerSize) {
             val stack = inventory.getItem(slot)
             if (stack.isEmpty || (stack.item !is CoinItem && stack.item !is MoneyBagItem)) continue
-            if (!InventoryTransactions.insert(bank, stack.copy())) {
-                InventoryTransactions.restore(bank, bankBefore)
-                InventoryTransactions.restore(inventory, inventoryBefore)
-                return false
-            }
-            inventory.setItem(slot, ItemStack.EMPTY)
+            if (!InventoryTransactions.insert(staged, stack.copy())) return false
+            deposits.add(slot)
         }
-        bank.setChanged()
+        for (slot in deposits) inventory.setItem(slot, ItemStack.EMPTY)
+        staged.commit()
         inventory.setChanged()
         return true
     }

@@ -19,7 +19,6 @@ import net.minecraft.server.permissions.Permission
 import net.minecraft.server.permissions.PermissionLevel
 import net.minecraft.world.Container
 import net.minecraft.world.ContainerHelper
-import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.WorldlyContainer
 import net.minecraft.world.entity.player.Inventory
@@ -42,6 +41,9 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         private set
     var storedCoins = 0L
         private set
+
+    internal fun takeCoins(): Long = storedCoins.also { storedCoins = 0L }
+
     private val offers = TreeMap<Int, ShopOffer>()
     private val activity = ArrayDeque<ShopActivity>()
 
@@ -299,24 +301,12 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
 
     fun withdraw(player: ServerPlayer, fundsOnly: Boolean = false): Boolean {
         if (!canManage(player)) return false
-        var collected = false
-        if (!fundsOnly && !register.isEmpty) {
-            for (i in 0 until register.containerSize) {
-                val stack = register.getItem(i)
-                if (stack.isEmpty) continue
-                val before = stack.count
-                InventoryTransactions.insert(player.inventory, stack, 36)
-                if (before != stack.count) collected = true
-            }
-            if (collected) setChanged()
-            if (!register.isEmpty) player.sendSystemMessage(Component.translatable("gui.coinage.register_space"))
-        }
+        val collected = !fundsOnly && collectRegister(player)
         if ((shopBlock.pawn && !fundsOnly) || storedCoins == 0L) return collected
         val ledger = PurseLedger.get(player.level().server)
         val balance = ledger.balance(player.uuid)
-        if (balance > Long.MAX_VALUE - storedCoins) return false
-        ledger.setBalance(player.uuid, balance + storedCoins)
-        storedCoins = 0L
+        if (balance > Long.MAX_VALUE - storedCoins) return collected
+        ledger.setBalance(player.uuid, balance + takeCoins())
         setChanged()
         return true
     }
@@ -404,7 +394,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         val result = evaluate(player, offer, price, batches, ledger.balance(player.uuid))
         if (result is ShopTrade.Rejected) return result.reason
         val plan = result as ShopTrade.Plan
-        plan.apply(player.inventory, stock, register)
+        if (!plan.commit()) return ShopTrade.Failure.OFFER_CHANGED
         ledger.setBalance(player.uuid, plan.balance)
         storedCoins = plan.storedCoins
         val units = offer.stack.count * batches
@@ -432,11 +422,8 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
     }
 
     override fun preRemoveSideEffects(pos: BlockPos, state: BlockState) {
-        level?.let { world ->
-            Containers.dropContents(world, pos, stock)
-            Containers.dropContents(world, pos, register)
-            if (!world.isClientSide() && storedCoins > 0) Containers.dropItemStack(world, pos.x + .5, pos.y + .5, pos.z + .5, MoneyBagItem.create(storedCoins))
-        }
+        val world = level as? ServerLevel ?: return
+        dropContents(world, pos)
     }
 
     internal var shopName = ""

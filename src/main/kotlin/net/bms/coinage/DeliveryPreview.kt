@@ -17,7 +17,7 @@ internal class DeliveryPreview(
     private val revision = order.revision
     // Compare and escrow the original stack. Only show the supplier what the buyer will receive.
     private data class Entry(val slot: Int, val original: ItemStack, val shown: ItemStack)
-    private val entries = (0 until 36).mapNotNull { slot ->
+    private val entries = (0 until minOf(36, inventory.containerSize)).mapNotNull { slot ->
         val stack = inventory.getItem(slot)
         if (!order.terms.matches(order.item, stack)) return@mapNotNull null
         val original = stack.copy()
@@ -31,7 +31,9 @@ internal class DeliveryPreview(
 
     fun submit(request: CommissionRequest, order: Commission, book: CommissionBook, player: UUID,
                inventory: Container): Commission? {
-        if (request.preview != id || orderId != order.id || order.revision != revision ||
+        if (request.action != CommissionAction.DELIVER || request.preview != id ||
+            request.id != orderId || request.progress != revision || request.selection ushr entries.size != 0L ||
+            orderId != order.id || order.revision != revision ||
             request.quantity !in 1..(order.quantity - order.delivered)) return null
         var left = request.quantity
         val taken = mutableMapOf<Int, ItemStack>()
@@ -53,16 +55,26 @@ internal class DeliveryPreview(
     }
 }
 
-internal fun Commission.transferTo(inventory: Container): Int {
+internal fun CommissionBook.collectInto(order: Commission, player: UUID, inventory: Container): Commission? {
+    if (this[order.id] !== order || !order.canCollect(player)) return null
+    val staged = InventoryTransactions.Staged(inventory)
+    val count = order.stageCollection(staged)
+    val receipt = collect(order, player, count) ?: return null
+    staged.commit()
+    return receipt
+}
+
+private fun Commission.stageCollection(inventory: Container): Int {
     var left = remaining
     var index = 0
     while (left > 0) {
         val stack = if (terms.mode == MatchMode.EXACT) item.copyWithCount(minOf(item.maxStackSize, left))
-            else storage.cargo[index++].copy()
+            else storage.cargo.getOrNull(index++)?.copy() ?: return 0
+        if (stack.isEmpty || stack.count > left) return 0
         // Cancelled and expired orders return the supplier's original attribution.
         if (paid) stack.maskMaker(privateNames)
         val before = stack.count
-        val fits = InventoryTransactions.insert(inventory, stack)
+        val fits = InventoryTransactions.insert(inventory, stack, 36)
         left -= before - stack.count
         if (!fits) break
     }

@@ -95,13 +95,10 @@ internal object PurseTransactions {
         val ledger = PurseLedger.get(player.server)
         val balance = ledger.balance(player.uuid)
         if (amount <= 0 || balance < amount) return false
-        val snapshot = InventoryTransactions.snapshot(player.inventory)
-        if (!stacks.all { InventoryTransactions.insert(player.inventory, it) }) {
-            InventoryTransactions.restore(player.inventory, snapshot)
-            player.containerMenu.broadcastChanges()
-            return false
-        }
+        val staged = InventoryTransactions.Staged(player.inventory)
+        if (!stacks.all { InventoryTransactions.insert(staged, it, 36) }) return false
         ledger.setBalance(player.uuid, balance - amount)
+        staged.commit()
         player.containerMenu.broadcastChanges()
         return true
     }

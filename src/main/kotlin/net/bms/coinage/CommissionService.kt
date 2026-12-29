@@ -208,9 +208,7 @@ internal object CommissionService {
             }
             CommissionAction.COLLECT -> {
                 if (!order.canCollect(id)) return fail(player, "unavailable")
-                val count = order.transferTo(player.inventory)
-                if (count == 0) return fail(player, "full")
-                book.collect(order, id, count)
+                book.collectInto(order, id, player.inventory) ?: return fail(player, "full")
             }
             else -> null
         } ?: return fail(player, "unavailable")

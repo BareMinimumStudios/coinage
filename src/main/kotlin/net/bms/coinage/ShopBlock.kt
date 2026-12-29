@@ -3,7 +3,7 @@ package net.bms.coinage
 import com.mojang.serialization.MapCodec
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
-import net.minecraft.world.Containers
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.world.InteractionResult
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
@@ -89,18 +89,8 @@ class ShopBlock(val pawn: Boolean, val unlimited: Boolean) :
     }
 
     override fun onRemove(state: BlockState, level: Level, pos: BlockPos, replacement: BlockState, moving: Boolean) {
-        if (state.block != replacement.block) {
-            (level.getBlockEntity(pos) as? ShopEntity)?.let { shop ->
-                Containers.dropContents(level, pos, shop.stock)
-                Containers.dropContents(level, pos, shop.register)
-                if (!level.isClientSide && shop.storedCoins > 0) Containers.dropItemStack(
-                    level,
-                    pos.x + .5,
-                    pos.y + .5,
-                    pos.z + .5,
-                    MoneyBagItem.create(shop.storedCoins)
-                )
-            }
+        if (state.block != replacement.block && level is ServerLevel) {
+            (level.getBlockEntity(pos) as? ShopEntity)?.dropContents(level, pos)
         }
         super.onRemove(state, level, pos, replacement, moving)
     }

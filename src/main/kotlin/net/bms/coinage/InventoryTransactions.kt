@@ -1,31 +1,53 @@
 package net.bms.coinage
 
 import net.minecraft.world.Container
+import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 
 internal object InventoryTransactions {
     private fun storageSize(container: Container): Int = if (container is Inventory) 36 else container.containerSize
 
-    fun snapshot(container: Container): List<ItemStack> =
-        (0 until container.containerSize).map { container.getItem(it).copy() }
+    // Simulate transfers without notifying live slots or having to roll back a partial insert.
+    class Staged(private val source: Container) : SimpleContainer(source.containerSize) {
+        private var committed = false
 
-    fun restore(container: Container, items: List<ItemStack>) {
-        items.forEachIndexed { index, stack -> container.setItem(index, stack) }
-        container.setChanged()
+        init {
+            for (slot in 0 until source.containerSize) items[slot] = source.getItem(slot).copy()
+        }
+
+        override fun canPlaceItem(slot: Int, stack: ItemStack) = source.canPlaceItem(slot, stack)
+        override fun getMaxStackSize() = source.maxStackSize
+
+        fun commit() {
+            check(!committed)
+            committed = true
+            var changed = false
+            for (slot in 0 until containerSize) {
+                val stack = getItem(slot)
+                if (ItemStack.matches(source.getItem(slot), stack)) continue
+                source.setItem(slot, stack)
+                changed = true
+            }
+            if (changed) source.setChanged()
+        }
     }
 
-    fun applyChanges(container: Container, updated: Container) {
-        for (slot in 0 until container.containerSize) {
-            val stack = updated.getItem(slot)
-            if (!ItemStack.matches(container.getItem(slot), stack)) container.setItem(slot, stack)
-        }
-        container.setChanged()
+    // A modded merchant may refuse removal. Never refund a stack still present in the input.
+    fun takePayment(inputs: Container, slot: Int, expected: ItemStack): Boolean {
+        if (expected.isEmpty || !ItemStack.matches(inputs.getItem(slot), expected)) return false
+        val payment = expected.copy()
+        val removed = inputs.removeItemNoUpdate(slot)
+        if (!inputs.getItem(slot).isEmpty) return false
+        if (ItemStack.matches(payment, removed)) return true
+        if (!removed.isEmpty) inputs.setItem(slot, removed)
+        return false
     }
 
     fun insert(container: Container, incoming: ItemStack, limit: Int = storageSize(container)): Boolean {
+        if (incoming.isEmpty) return false
         for (emptySlots in listOf(false, true)) {
-            for (slot in 0 until limit) {
+            for (slot in 0 until minOf(limit, container.containerSize)) {
                 val stack = container.getItem(slot)
                 if (stack.isEmpty != emptySlots || !container.canPlaceItem(slot, incoming)) continue
                 if (!stack.isEmpty && !ItemStack.isSameItemSameComponents(stack, incoming)) continue
@@ -42,8 +64,9 @@ internal object InventoryTransactions {
     }
 
     fun removeMatching(container: Container, template: ItemStack, limit: Int = storageSize(container)): Boolean {
+        if (template.isEmpty) return false
         var remaining = template.count
-        for (slot in 0 until limit) {
+        for (slot in 0 until minOf(limit, container.containerSize)) {
             val stack = container.getItem(slot)
             if (!ItemStack.isSameItemSameComponents(stack, template)) continue
             val take = minOf(stack.count, remaining)

@@ -1,7 +1,7 @@
 package net.bms.coinage
 
+import net.bms.coinage.InventoryTransactions.Staged
 import net.minecraft.world.Container
-import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
 
 internal object ShopTrade {
@@ -27,11 +27,22 @@ internal object ShopTrade {
     sealed interface Result
     data class Rejected(val reason: Failure) : Result
 
-    data class Plan(val player: SimpleContainer, val stock: SimpleContainer, val balance: Long, val storedCoins: Long, val register: SimpleContainer? = null) : Result {
-        fun apply(inventory: Container, shop: Container, till: Container? = null) {
-            if (register != null) InventoryTransactions.applyChanges(requireNotNull(till), register)
-            InventoryTransactions.applyChanges(inventory, player)
-            InventoryTransactions.applyChanges(shop, stock)
+    class Plan(
+        private val player: Staged,
+        private val stock: Staged,
+        val balance: Long,
+        val storedCoins: Long,
+        private val register: Staged? = null
+    ) : Result {
+        private var committed = false
+
+        fun commit(): Boolean {
+            if (committed) return false
+            committed = true
+            stock.commit()
+            player.commit()
+            register?.commit()
+            return true
         }
     }
 
@@ -51,11 +62,14 @@ internal object ShopTrade {
         offer: ShopOffer, unitPrice: Long, batches: Int, pawn: Boolean, unlimited: Boolean, till: Container? = null
     ): Result {
         val price = total(unitPrice, batches) ?: return Rejected(Failure.ORDER_LIMIT)
+        if (offer.stack.isEmpty || offer.stack.count > offer.stack.maxStackSize ||
+            offer.stack.count > Int.MAX_VALUE / batches || balance < 0 || storedCoins < 0 ||
+            inventory === stock || inventory === till || stock === till) return Rejected(Failure.OFFER_CHANGED)
         if (offer.barter) {
             if (unitPrice != offer.payment.count.toLong() || price > Int.MAX_VALUE) return Rejected(Failure.OFFER_CHANGED)
-            val player = copy(inventory)
-            val merchandise = copy(stock)
-            val register = till?.let(::copy)
+            val player = Staged(inventory)
+            val merchandise = Staged(stock)
+            val register = till?.let(::Staged)
             val goods = offer.stack.copyWithCount(offer.stack.count * batches)
             val payment = offer.payment.copyWithCount(price.toInt())
             val incoming = if (pawn) goods else payment
@@ -71,13 +85,13 @@ internal object ShopTrade {
         if (pawn && !unlimited && storedCoins < price) return Rejected(Failure.SHOP_FUNDS)
         if (pawn && balance > Long.MAX_VALUE - price) return Rejected(Failure.PURSE_FULL)
         if (!pawn && storedCoins > Long.MAX_VALUE - price) return Rejected(Failure.SHOP_BALANCE)
-        val playerCopy = copy(inventory)
-        val stockCopy = copy(stock)
+        val playerCopy = Staged(inventory)
+        val stockCopy = Staged(stock)
         val template = offer.stack
         val items = template.copyWithCount(template.count * batches)
         if (pawn) {
             if (!InventoryTransactions.removeMatching(playerCopy, items, 36)) return Rejected(Failure.PLAYER_ITEMS)
-            val register = till?.let(::copy) ?: return Rejected(Failure.REGISTER_FULL)
+            val register = till?.let(::Staged) ?: return Rejected(Failure.REGISTER_FULL)
             if (!InventoryTransactions.insert(register, items)) return Rejected(Failure.REGISTER_FULL)
             return Plan(playerCopy, stockCopy, balance + price, if (unlimited) storedCoins else storedCoins - price, register)
         }
@@ -112,6 +126,7 @@ internal object ShopTrade {
     }
 
     internal fun registerBatches(till: Container, incoming: ItemStack): Int {
+        if (incoming.isEmpty) return 0
         val space = (0 until till.containerSize).sumOf { slot ->
             val item = till.getItem(slot)
             if (item.isEmpty || ItemStack.isSameItemSameComponents(item, incoming))
@@ -119,9 +134,5 @@ internal object ShopTrade {
             else 0
         }
         return space / incoming.count
-    }
-
-    private fun copy(container: Container): SimpleContainer = SimpleContainer(container.containerSize).also { copy ->
-        for (slot in 0 until container.containerSize) copy.items[slot] = container.getItem(slot).copy()
     }
 }

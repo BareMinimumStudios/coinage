@@ -1,12 +1,10 @@
 package net.bms.coinage
 
-import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.inventory.AbstractContainerMenu
 
 internal object PurseWithdrawal {
-    private data class Request(val menu: WeakReference<AbstractContainerMenu>, val id: Int, val time: Long)
+    private data class Request(val id: Int, val time: Long)
     private val requests = WeakHashMap<ServerPlayer, Request>()
     var send: (ServerPlayer, PurseWithdrawPayloads.Result) -> Unit = { _, _ -> }
 
@@ -15,14 +13,15 @@ internal object PurseWithdrawal {
         val previous = requests[player]
         val now = System.nanoTime()
         val code = when {
-            !player.isAlive || menu.containerId != containerId || !menu.stillValid(player) -> 3
+            !player.isAlive || player.isSpectator -> 3
+            menu !== player.inventoryMenu && menu !is ShopMenu && menu !is PurseMenu -> 3
+            menu.containerId != containerId || !menu.stillValid(player) -> 3
             requestId <= 0 -> 1
-            previous?.menu?.get() === menu && requestId <= previous.id -> 5
+            previous != null && requestId <= previous.id && !(previous.id == Int.MAX_VALUE && requestId == 1) -> 5
             previous != null && now - previous.time < 250_000_000 -> 4
             else -> {
-                val result = transaction()
-                requests[player] = Request(WeakReference(menu), requestId, now)
-                result
+                requests[player] = Request(requestId, now)
+                transaction()
             }
         }
         send(player, PurseWithdrawPayloads.Result(containerId, requestId, code))
