@@ -14,6 +14,7 @@ internal class PurseLedger : SavedData() {
         private set
 
     val contracts = Contracts(::setDirty)
+    val commissions = CommissionBook(this, ::setDirty)
     private var server: MinecraftServer? = null
     private val balances = HashMap<UUID, Long>()
 
@@ -67,6 +68,8 @@ internal class PurseLedger : SavedData() {
         val purseBalances = CompoundTag()
         balances.forEach { (player, balance) -> purseBalances.putLong(player.toString(), balance) }
         tag.put("balances", purseBalances)
+        val ops = registries.createSerializationContext(NbtOps.INSTANCE)
+        tag.put("commissions", CommissionBook.codec.encodeStart(ops, commissions.encode()).getOrThrow())
         tag.put("contracts", Contracts.codec.encodeStart(NbtOps.INSTANCE, contracts.snapshot()).getOrThrow())
         ShopMarket.codec.encodeStart(NbtOps.INSTANCE, shopMarket).result().ifPresent { tag.put("shop_market", it) }
         val autoCollect = CompoundTag()
@@ -78,13 +81,17 @@ internal class PurseLedger : SavedData() {
     companion object {
         // The ledger has its own format and does not use a vanilla data fixer.
         @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
-        private val factory = Factory(::PurseLedger, { tag, _ -> load(tag) }, null)
+        private val factory = Factory(::PurseLedger, { tag, registries -> load(tag, registries) }, null)
 
         fun get(server: MinecraftServer): PurseLedger =
             server.overworld().dataStorage.computeIfAbsent(factory, MOD_ID).also { it.server = server }
 
-        internal fun load(tag: CompoundTag): PurseLedger {
+        internal fun load(tag: CompoundTag, registries: HolderLookup.Provider? = null): PurseLedger {
             val ledger = PurseLedger()
+            tag.get("commissions")?.let { saved ->
+                val ops = registries?.createSerializationContext(NbtOps.INSTANCE) ?: NbtOps.INSTANCE
+                ledger.commissions.decode(CommissionBook.codec.parse(ops, saved).getOrThrow())
+            }
             tag.get("contracts")?.let { saved ->
                 Contracts.codec.parse(NbtOps.INSTANCE, saved).result().ifPresent(ledger.contracts::restore)
             }

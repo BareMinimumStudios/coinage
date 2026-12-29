@@ -11,7 +11,7 @@ internal fun bootstrapShopTradeItems() {
     Bootstrap.bootStrap()
     // Item defaults normally come from the world's datapacks on 26.3.
     val defaults = DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 64).build()
-    for (item in listOf(Items.WHEAT, Items.DIRT, Items.APPLE, Items.PAPER, Items.STONE, Items.EMERALD)) {
+    for (item in listOf(Items.WHEAT, Items.DIRT, Items.APPLE, Items.GOLDEN_APPLE, Items.PAPER, Items.STONE, Items.EMERALD)) {
         val holder = item.builtInRegistryHolder()
         if (!holder.areComponentsBound()) holder.bindComponents(defaults)
     }

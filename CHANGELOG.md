@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Commission items from another player with a Shop Contract. Your purse reserves the agreed payment until the final delivery. Open Orders in your purse to deliver, collect or cancel.
 - Use the minus and plus buttons to adjust an order one offer at a time. Market arrows compare the current price with the base price.
 - Review the signer and stack size on a parchment screen before signing shop contracts.
 - Client settings for high contrast, reduced motion, compact balance and shop previews, automatic balance fading and trade sounds.

@@ -9,6 +9,11 @@ internal object ShopEditPayloads {
     const val MAX_EXPRESSION = 256
     val EDIT = CustomPacketPayload.Type<Edit>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "shop_edit"))
     val RESULT = CustomPacketPayload.Type<Result>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "shop_edit_result"))
+    val COMMISSION = CustomPacketPayload.Type<CommissionRequest>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "commission"))
+    val COMMISSION_PAGE = CustomPacketPayload.Type<CommissionPage>(ResourceLocation.fromNamespaceAndPath(MOD_ID, "commission_page"))
+    var receiveCommission: (CommissionPage) -> Unit = {}
+    var sendCommission: (CommissionRequest) -> Unit = {}
+    var commissionsAvailable: () -> Boolean = { false }
     var receive: (Result) -> Unit = {}
     val EDIT_CODEC = object : StreamCodec<RegistryFriendlyByteBuf, Edit> {
         override fun decode(buffer: RegistryFriendlyByteBuf) = Edit(buffer.readVarInt(), buffer.readVarInt(),

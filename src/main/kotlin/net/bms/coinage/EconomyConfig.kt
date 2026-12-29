@@ -25,6 +25,8 @@ class EconomyConfig : Config(ResourceLocation.fromNamespaceAndPath(MOD_ID, "econ
     @Translatable.Desc("Allow players to send coins directly from their purse.")
     var playerPayments = true
 
+    var commissions = CommissionConfig()
+
     @Translatable.Name("Purse loss on death")
     @Translatable.Desc("Percentage of the purse dropped as a money bag on death, from 0 to 100.")
     var deathLossPercent = 10

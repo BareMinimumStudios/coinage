@@ -32,11 +32,19 @@ internal object CoinageFabricNetwork {
         }
         PayloadTypeRegistry.serverboundPlay().register(ShopEditPayloads.EDIT, ShopEditPayloads.EDIT_CODEC)
         PayloadTypeRegistry.clientboundPlay().register(ShopEditPayloads.RESULT, ShopEditPayloads.RESULT_CODEC)
+        PayloadTypeRegistry.serverboundPlay().register(ShopEditPayloads.COMMISSION, CommissionRequest)
+        PayloadTypeRegistry.clientboundPlay().register(ShopEditPayloads.COMMISSION_PAGE, CommissionPage)
         ShopEditing.send = { player, reply ->
             if (ServerPlayNetworking.canSend(player, ShopEditPayloads.RESULT)) ServerPlayNetworking.send(player, reply)
         }
+        CommissionService.send = { player, reply ->
+            if (ServerPlayNetworking.canSend(player, ShopEditPayloads.COMMISSION_PAGE)) ServerPlayNetworking.send(player, reply)
+        }
         ServerPlayNetworking.registerGlobalReceiver(ShopEditPayloads.EDIT) { packet, context ->
             context.server().execute { ShopEditing.edit(context.player(), packet) }
+        }
+        ServerPlayNetworking.registerGlobalReceiver(ShopEditPayloads.COMMISSION) { packet, context ->
+            context.server().execute { CommissionService.handle(context.player(), packet) }
         }
         PayloadTypeRegistry.serverboundPlay().register(PursePayloads.HELLO, PursePayloads.HELLO_CODEC)
         PayloadTypeRegistry.serverboundPlay().register(PursePayloads.OPEN, PursePayloads.OPEN_CODEC)

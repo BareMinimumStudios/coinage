@@ -22,6 +22,9 @@ internal object CoinageNeoForgeNetwork {
         ShopEditing.send = { player, reply ->
             if (player.connection.hasChannel(ShopEditPayloads.RESULT)) PacketDistributor.sendToPlayer(player, reply)
         }
+        CommissionService.send = { player, reply ->
+            if (player.connection.hasChannel(ShopEditPayloads.COMMISSION_PAGE)) PacketDistributor.sendToPlayer(player, reply)
+        }
         PurseSync.send = { player, snapshot ->
             if (player.connection.hasChannel(PursePayloads.SNAPSHOT)) PacketDistributor.sendToPlayer(player, snapshot)
         }
@@ -47,6 +50,12 @@ internal object CoinageNeoForgeNetwork {
             }
             registrar.playToClient(ShopEditPayloads.RESULT, ShopEditPayloads.RESULT_CODEC) { packet, context ->
                 context.enqueueWork { ShopEditPayloads.receive(packet) }
+            }
+            registrar.playToServer(ShopEditPayloads.COMMISSION, CommissionRequest) { packet, context ->
+                context.enqueueWork { CommissionService.handle(context.player() as ServerPlayer, packet) }
+            }
+            registrar.playToClient(ShopEditPayloads.COMMISSION_PAGE, CommissionPage) { packet, context ->
+                context.enqueueWork { ShopEditPayloads.receiveCommission(packet) }
             }
             registrar.playToServer(PursePayloads.HELLO, PursePayloads.HELLO_CODEC) { packet, context ->
                 context.enqueueWork { PurseSync.hello(context.player() as ServerPlayer, packet.protocol) }

@@ -90,6 +90,14 @@ Select a product, then choose **Paste as new** at the destination. This copies t
 <a href="docs/screenshots/21-pawn-purchases.webp"><img src="docs/screenshots/21-pawn-purchases.webp" loading="lazy" decoding="async" alt="Collecting purchased goods from the register" width="360"></a>
 </p>
 
+### Commission an item
+
+Need a dozen golden apples? Use a blank **Shop Contract**, choose **Commission an item** and set the quantity, total payment and deadline. Search the catalogue or pick a sample from your inventory to request an exact match.
+
+Your purse holds the payment in escrow. Give the signed scroll to another player. They can deliver in batches and get paid automatically when the last item arrives. Open **Orders** in your purse to collect your items, even if you were offline.
+
+<a href="docs/screenshots/50-item-commission.webp"><img src="docs/screenshots/50-item-commission.webp" loading="lazy" decoding="async" alt="Rowan orders 12 golden apples and Hazel delivers them in two batches" width="736"></a>
+
 ### Hire staff with a signed contract
 
 Craft a **Shop Contract** with paper and an ink sac. Use it to review the stack, choose **Sign** or **Sign all**, then give one to the owner. Contracts with the same signature stack to 16. The owner holds one in their main hand, opens **Manage → Staff**, chooses a role and pay, then selects **Hire**.
@@ -157,6 +165,7 @@ Coins stack to 100. The default rates are 100 bronze to 1 silver, 100 silver to 
 
 | Command | Use |
 | --- | --- |
+| `/coinage commissions` | Review your orders, deliver items or collect a delivery. |
 | `/coinage balance` | Check your purse balance. |
 | `/coinage rates` | Show the server's exchange rates. |
 | `/coinage deposit` | Deposit currency from your inventory. |

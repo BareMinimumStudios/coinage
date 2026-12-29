@@ -36,6 +36,8 @@ class CoinageNeoForgeClient(modBus: IEventBus) {
         PursePopupClient.quick = { ClientPacketDistributor.sendToServer(it) }
         ShopClient.available = { Minecraft.getInstance().connection?.hasChannel(ShopEditPayloads.EDIT) == true }
         ShopClient.send = { ClientPacketDistributor.sendToServer(it) }
+        ShopEditPayloads.commissionsAvailable = { Minecraft.getInstance().connection?.hasChannel(ShopEditPayloads.COMMISSION) == true }
+        ShopEditPayloads.sendCommission = { ClientPacketDistributor.sendToServer(it) }
         PurseClient.requestOpen = {
             if (Minecraft.getInstance().connection?.hasChannel(PursePayloads.OPEN) == true)
                 ClientPacketDistributor.sendToServer(PursePayloads.Open())

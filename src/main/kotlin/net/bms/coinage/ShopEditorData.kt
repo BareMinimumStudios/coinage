@@ -54,6 +54,7 @@ internal object ShopEditorData {
         )
     }
 
+    fun commission(stack: ItemStack) = data(stack).getString("coinage_commission")
     fun signature(stack: ItemStack) = data(stack).getString("coinage_signature")
 
     fun markRegister(stack: ItemStack) {

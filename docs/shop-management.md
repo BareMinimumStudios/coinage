@@ -153,6 +153,22 @@ Click the finish name to cycle through 11 woods on cases, shelves and hooks. Bla
 
 ![Rotate a pinned item with the circular arrow](screenshots/26-rotate.webp)
 
+## Item commissions
+
+You can order items from another player without a shop. Craft a **Shop Contract** with paper and an ink sac. Use it and select **Commission an item**. The **Sign** button on the parchment is for shop jobs.
+
+1. Search for the item, or choose **Use a sample** to copy the exact details of an item in your inventory. You keep the sample. Hover over the item to check its name, enchantments and other details.
+2. Enter the quantity, hours and **total** price. For example, enter `2 * silver + 3` for the whole batch of 12 golden apples. **Sign & reserve** takes one blank contract and sets the payment aside. You need the full amount in your purse.
+3. Hand the scroll to the intended supplier. Whoever holds it can accept or decline until someone signs. A copied scroll cannot claim another payment.
+4. The supplier selects **Sign & accept**, then **Deliver items**. This takes matching items from their inventory up to the remaining quantity. Payment goes to their purse on the last delivery, even if the customer is offline.
+5. Open **Orders** in the inventory purse or type `/coinage commissions` to return to an order. Select **Collect items** to take what fits. The rest stays available.
+
+![Rowan and Hazel complete an order for 12 golden apples](screenshots/50-item-commission.webp)
+
+The customer can cancel an unsigned order even if the scroll is lost. After acceptance, both players must agree to cancel. A decline, cancellation or missed deadline refunds the customer. The supplier can recover partial deliveries with **Take items back**. If a purse is full, make room and retry. Deadlines use real time, including time the server spends offline.
+
+In Fzzy Config, **Item commissions** defaults to 12 outstanding orders per player, 4,096 items per order and a maximum of 168 hours. The form starts at 48 hours or the server limit, whichever is shorter. Disabling commissions or player payments stops new orders. Existing orders can still be completed.
+
 ## Staff
 
 1. Craft **one paper and one ink sac** together. Picking up paper unlocks the recipe. You can also find **Shop Contract** in the Coinage Creative tab.

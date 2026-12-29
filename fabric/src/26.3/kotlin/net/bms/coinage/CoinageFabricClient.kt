@@ -39,8 +39,13 @@ object CoinageFabricClient : ClientModInitializer {
         }
         ShopClient.available = { ClientPlayNetworking.canSend(ShopEditPayloads.EDIT) }
         ShopClient.send = { ClientPlayNetworking.send(it) }
+        ShopEditPayloads.commissionsAvailable = { ClientPlayNetworking.canSend(ShopEditPayloads.COMMISSION) }
+        ShopEditPayloads.sendCommission = { ClientPlayNetworking.send(it) }
         ClientPlayNetworking.registerGlobalReceiver(ShopEditPayloads.RESULT) { packet, context ->
             context.client().execute { ShopEditPayloads.receive(packet) }
+        }
+        ClientPlayNetworking.registerGlobalReceiver(ShopEditPayloads.COMMISSION_PAGE) { packet, context ->
+            context.client().execute { ShopEditPayloads.receiveCommission(packet) }
         }
         KeyMapping.Category.register(PurseClient.key.category.id())
         KeyMappingHelper.registerKeyMapping(PurseClient.key)

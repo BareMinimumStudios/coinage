@@ -3,6 +3,9 @@ package net.bms.coinage.client
 import com.mojang.blaze3d.platform.InputConstants
 import java.util.Locale
 import net.bms.coinage.ClientPurseState
+import net.bms.coinage.CommissionAction
+import net.bms.coinage.CommissionRequest
+import net.bms.coinage.ShopEditPayloads
 import net.bms.coinage.CoinTier
 import net.bms.coinage.PurseSelection
 import net.bms.coinage.PurseWithdrawPayloads
@@ -19,7 +22,9 @@ internal class PurseOverlay(val parent: AbstractContainerScreen<*>) {
     private val font get() = client.font
     private val width get() = parent.width
     private val height get() = parent.height
-    private val controls = mutableListOf<PurseSpriteButton>()
+    private val controls = mutableListOf<Button>()
+    private val showOrders = parent !is CoinageShopScreen && ShopEditPayloads.commissionsAvailable()
+    private val panelHeight = if (showOrders) 88 else 71
     private var focus = -1
     private val client get() = Minecraft.getInstance()
     private val menu = parent.menu
@@ -44,7 +49,7 @@ internal class PurseOverlay(val parent: AbstractContainerScreen<*>) {
         controls.clear()
         focus = -1
         left = (anchor.first - 36).coerceIn(0, (width - 43).coerceAtLeast(0))
-        top = (anchor.second + 15).coerceIn(0, (height - 71).coerceAtLeast(0))
+        top = (anchor.second + 15).coerceIn(0, (height - panelHeight).coerceAtLeast(0))
         purse = add(PurseSpriteButton(anchor.first, anchor.second, 11, 13, title, 62, 0, inset = PursePopupClient.usesInsetIcon(parent)) {
             if (PurseDraw.shiftDown() && PursePopupClient.quickAvailable()) deposit() else PursePopupClient.close()
         })
@@ -70,7 +75,23 @@ internal class PurseOverlay(val parent: AbstractContainerScreen<*>) {
         extract = add(PurseSpriteButton(left + 3, top + 58, 24, 8,
             Component.translatable("gui.coinage.withdraw_coins"), 37, 0) { submit(PurseDraw.controlDown() && !PurseDraw.shiftDown()) })
         extract.setTooltip(Tooltip.create(Component.translatable("gui.coinage.purse_extract_hint")))
+        if (showOrders) {
+            val label = Component.translatable("gui.coinage.order.orders")
+            controls += ShopTheme.Control(font, left, top + 72, 43, 16, label, false, { ShopTheme.Finish.WALNUT }) {
+                openOrders()
+            }.apply { setTooltip(Tooltip.create(Component.translatable("gui.coinage.order.history_hint"))) }
+        }
         updateButtons()
+    }
+
+    private fun openOrders() {
+        PursePopupClient.close()
+        parent.onClose()
+        ShopEditPayloads.sendCommission(CommissionRequest(CommissionAction.HISTORY))
+    }
+
+    private fun Button.activate() {
+        if (this is PurseSpriteButton) this.activate() else openOrders()
     }
 
     private fun updateButtons() {
@@ -130,7 +151,7 @@ internal class PurseOverlay(val parent: AbstractContainerScreen<*>) {
         updateButtons()
     }
 
-    fun contains(x: Double, y: Double) = x >= left && x < left + 43 && y >= top && y < top + 71
+    fun contains(x: Double, y: Double) = x >= left && x < left + 43 && y >= top && y < top + panelHeight
 
     fun click(x: Double, y: Double, button: Int) {
         val target = controls.firstOrNull { it.isMouseOver(x, y) }

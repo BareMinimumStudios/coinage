@@ -87,7 +87,10 @@ internal class Contracts(private val changed: () -> Unit) {
         const val REVIEW = 104
 
         fun review(player: ServerPlayer, hand: InteractionHand): Boolean {
-            val count = player.getItemInHand(hand).count
+            val held = player.getItemInHand(hand)
+            val commission = ShopEditorData.commission(held)
+            if (commission.isNotEmpty()) return CommissionService.review(player, commission)
+            val count = held.count
             if (!canSign(player, hand, count)) return false
             // A freshly crafted or handed-over stack must reach the client before the review.
             player.inventoryMenu.broadcastChanges()
@@ -95,7 +98,7 @@ internal class Contracts(private val changed: () -> Unit) {
             return true
         }
 
-        private fun canSign(player: ServerPlayer, hand: InteractionHand, count: Int): Boolean {
+        fun canSign(player: ServerPlayer, hand: InteractionHand, count: Int): Boolean {
             val stack = player.getItemInHand(hand)
             return player.isAlive && !player.isSpectator && player.containerMenu === player.inventoryMenu &&
                 stack.item === CoinageItems.contract && count in 1..16 && stack.count == count &&

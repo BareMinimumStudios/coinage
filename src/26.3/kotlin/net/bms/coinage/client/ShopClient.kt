@@ -16,7 +16,16 @@ internal object ShopClient {
     var reserveSearchBar = false
         private set
 
+    fun draft(hand: InteractionHand, count: Int) {
+        Minecraft.getInstance().gui.setScreen(CommissionScreen(hand, count))
+    }
+
     fun initialize(emiLoaded: Boolean) {
+        ShopEditPayloads.receiveCommission = { reply ->
+            val screen = Minecraft.getInstance().gui.screen()
+            if (screen is CommissionScreen) screen.receive(reply)
+            else if (screen == null) Minecraft.getInstance().gui.setScreen(CommissionScreen(page = reply))
+        }
         reserveSearchBar = emiLoaded
         ShopEditPayloads.receive = receiveTools@{ reply ->
             val screen = Minecraft.getInstance().gui.screen()

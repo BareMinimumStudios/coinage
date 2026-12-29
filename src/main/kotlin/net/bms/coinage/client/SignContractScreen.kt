@@ -1,6 +1,8 @@
 package net.bms.coinage.client
 
 import net.bms.coinage.CoinageItems
+import net.bms.coinage.CurrencyValues
+import net.bms.coinage.ShopEditPayloads
 import net.bms.coinage.client.ShopTheme.bevel
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
@@ -9,11 +11,15 @@ import net.minecraft.world.InteractionHand
 internal class SignContractScreen(private val hand: InteractionHand, private val count: Int) :
     MarketCanvas(null, "contract") {
     private val left get() = (width - 192) / 2
-    private val top get() = (height - 164) / 2
+    private val canOrder = ShopEditPayloads.commissionsAvailable() &&
+        CurrencyValues.configuration?.let { it.commissions.enabled && it.playerPayments } == true
+    private val top get() = (height - if (canOrder) 190 else 164) / 2
     private val player get() = Minecraft.getInstance().player
     private fun label(key: String) = Component.translatable("gui.coinage.$key", count)
 
     override fun init() {
+        if (canOrder) addRenderableWidget(ShopTheme.Control(font, left + 17, top + 170, 158, 18,
+            label("order.new"), true, { ShopTheme.Finish.WALNUT }) { ShopClient.draft(hand, count) })
         fun button(x: Int, text: Component, primary: Boolean, action: () -> Unit) =
             addRenderableWidget(ShopTheme.Control(font, left + x, top + 131, 76, 16, text,
                 primary, { ShopTheme.Finish.WALNUT }, action))
