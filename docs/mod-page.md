@@ -3,7 +3,7 @@
 </p>
 
 <div align="center" style="display: block; width: 100%; text-align: center;">
-<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/coinage-poke097"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
+<a style="display: inline-block; float: none;" href="https://modrinth.com/mod/coinages"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
 <a style="display: inline-block; float: none;" href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
 <a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
 <a style="display: inline-block; float: none;" href="https://github.com/BareMinimumStudios/coinage"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/branding/source.webp" width="108" height="30" alt="Source"></a>

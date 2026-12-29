@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-<a href="https://modrinth.com/mod/coinage-poke097"><img src="docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
+<a href="https://modrinth.com/mod/coinages"><img src="docs/branding/modrinth.webp" width="126" height="30" alt="Modrinth"></a>
 <a href="https://www.curseforge.com/minecraft/mc-mods/coinages"><img src="docs/branding/curseforge.webp" width="145" height="30" alt="CurseForge"></a>
 <a href="docs/shop-management.md"><img src="docs/branding/guide.webp" width="97" height="30" alt="Guide"></a>
 <a href="https://github.com/BareMinimumStudios/coinage"><img src="docs/branding/source.webp" width="108" height="30" alt="Source"></a>
