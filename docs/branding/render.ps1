@@ -37,12 +37,15 @@ function Draw-Emblem($left, $top, $scale) {
     Paint-Box 1 1 30 30 $bronze
     Paint-Box 2 2 28 28 $ink
 
-    # The coin occupies the middle eight pixels of the 16px inventory sprite.
+    # Center the 8px sprite in a 20px square on the 32px tile.
+    # Both output scales give whole pixels for every sprite cell.
+    $g.TranslateTransform(6, 6)
+    $g.ScaleTransform(2.5, 2.5)
     for ($y = 4; $y -lt 12; $y++) {
         for ($x = 4; $x -lt 12; $x++) {
             $pixel = $coin.GetPixel($x, $y)
             if ($pixel.A -eq 0) { continue }
-            Paint-Box (4 + 3 * ($x - 4)) (4 + 3 * ($y - 4)) 3 3 ($pixel.Name.Substring(2))
+            Paint-Box ($x - 4) ($y - 4) 1 1 ($pixel.Name.Substring(2))
         }
     }
     $g.ResetTransform()
