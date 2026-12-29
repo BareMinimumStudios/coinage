@@ -60,10 +60,14 @@ internal object CommissionService {
 
     private fun ServerPlayer.identity(request: CommissionRequest): String? = when (request.identity) {
         OrderIdentity.ACCOUNT -> orderAccount()
-        OrderIdentity.NICKNAME -> displayName?.string?.trim()?.takeIf { it.isNotBlank() && it.orderText(32) }
-            ?.let { if (it == orderAccount()) it else "~$it" } ?: orderAccount()
+        OrderIdentity.NICKNAME -> commissionNickname()?.takeIf { it == request.alias }
         OrderIdentity.CUSTOM -> request.alias.trim().takeIf { it.isNotBlank() && it.orderText(24) }?.let { "~$it" }
-        OrderIdentity.ANONYMOUS -> "Anonymous"
+        OrderIdentity.ANONYMOUS -> PRIVATE_SIGNATURE
+    }
+
+    private fun CommissionRequest.identityError() = when (identity) {
+        OrderIdentity.NICKNAME -> "nick_changed"
+        else -> "alias_required"
     }
 
     fun history(player: ServerPlayer, index: Int = 0, tab: OrderTab? = null) {
@@ -102,6 +106,7 @@ internal object CommissionService {
         lastRequest[player] = now
         val book = book(player) ?: return fail(player, "unavailable")
         when (request.action) {
+            CommissionAction.NICKNAME -> return send(player, CommissionPage(null, nickname = player.commissionNickname().orEmpty()))
             CommissionAction.HISTORY -> return history(player, request.progress, request.tab)
             CommissionAction.FUND -> return fund(player, book, request)
             else -> Unit
@@ -120,7 +125,8 @@ internal object CommissionService {
                 if (scroll == null || order.buyer == id) return fail(player, "unavailable")
                 val result = if (request.action == CommissionAction.ACCEPT) {
                     if (book.atLimit(id)) return fail(player, "limit")
-                    book.accept(order, id, player.identity(request) ?: return fail(player, "alias_required"), player.orderAccount())
+                    val identity = player.identity(request) ?: return fail(player, request.identityError())
+                    book.accept(order, id, identity, player.orderAccount())
                 } else book.decline(order)
                 if (result != null) scroll.shrink(1)
                 result
@@ -130,8 +136,10 @@ internal object CommissionService {
             CommissionAction.PREVIEW, CommissionAction.DELIVER -> {
                 if (id != order.worker || order.state != CommissionState.ACCEPTED) return fail(player, "unavailable")
                 if (request.action == CommissionAction.PREVIEW) {
-                    val preview = DeliveryPreview(order, player.inventory)
-                    if (preview.stacks.isEmpty()) return fail(player, "missing")
+                    previews.remove(player)
+                    val privacy = if (order.supplier == PRIVATE_SIGNATURE) OrderPrivacy(player, order.storage.workerName) else null
+                    val preview = DeliveryPreview(order, player.inventory) { privacy?.reveals(it) != true }
+                    if (preview.stacks.isEmpty()) return fail(player, if (preview.hidden) "private_item" else "missing")
                     previews[player] = preview
                     val accepted = book.history(id).filter { it.tab(id) == OrderTab.ACCEPTED }
                     return send(player, CommissionPage(order.visibleTo(id), accepted.indexOf(order), accepted.size,
@@ -184,8 +192,14 @@ internal object CommissionService {
         val terms = request.terms
         val enchants = if (terms.enchantments.isBlank()) emptyMap() else player.orderEnchantments()
         if (!terms.valid(item, enchants)) return fail(player, "bad_rules")
-        val identity = player.identity(request) ?: return fail(player, "alias_required")
+        val identity = player.identity(request) ?: return fail(player, request.identityError())
         val sample = if (terms.mode == MatchMode.EXACT) item.copyWithCount(1) else item.item.defaultInstance
+        if (identity == PRIVATE_SIGNATURE) {
+            val privacy = OrderPrivacy(player)
+            if (listOf(terms.title, terms.notes, terms.name, terms.craft["recipe"].orEmpty()).any(privacy::reveals))
+                return fail(player, "private_text")
+            if (privacy.reveals(sample)) return fail(player, "private_item")
+        }
         val now = System.currentTimeMillis()
         val order = Commission(UUID.randomUUID(), player.uuid, identity, sample, request.quantity, request.price,
             now + request.seconds * 1000L, terms = terms, storage = OrderStorage(player.orderAccount(), created = now))

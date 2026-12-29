@@ -7,6 +7,7 @@ import net.bms.coinage.CommissionAction
 import net.bms.coinage.CommissionPage
 import net.bms.coinage.CommissionRequest
 import net.bms.coinage.CommissionState
+import net.bms.coinage.CraftRequirements
 import net.bms.coinage.CurrencyTooltip
 import net.bms.coinage.CurrencyValues
 import net.bms.coinage.MatchMode
@@ -36,7 +37,7 @@ internal class CommissionScreen(
         val key = BuiltInRegistries.ITEM.getKey(stack.item).toString()
     }
 
-    private enum class Step { SELECT, TERMS, RULES, ENCHANTMENTS, SIGN, ORDER, INFO, ACCEPT, PREVIEW }
+    private enum class Step { SELECT, TERMS, RULES, CRAFT, ENCHANTMENTS, SIGN, ORDER, INFO, ACCEPT, PREVIEW }
 
     private val finish = ShopTheme.Finish.WALNUT
     private val left get() = (width - 268) / 2
@@ -71,6 +72,7 @@ internal class CommissionScreen(
     private var enchants = ""
     private var caption = ""
     private var notes = ""
+    private var nickname = ""
     private var identity = OrderIdentity.ACCOUNT
     private var alias = ""
     private var notice = page?.notice.orEmpty()
@@ -81,10 +83,13 @@ internal class CommissionScreen(
     private var stackPage = 0
     private var selection = 0L
     private var enchantSearch = ""
+    private val craft = linkedMapOf<String, String>()
+    private var craftOptions = emptyMap<String, List<String>>()
+    private var infoPage = 0
     private var enchantPage = 0
     private var enchantPages = 1
     private val terms get() = if (mode == MatchMode.CUSTOM)
-        OrderTerms(mode, minimum.ifBlank { "0" }.toIntOrNull() ?: -1, enchants.trim(), requiredName.trim(), caption.trim(), notes.trim())
+        OrderTerms(mode, minimum.ifBlank { "0" }.toIntOrNull() ?: -1, enchants.trim(), requiredName.trim(), caption.trim(), notes.trim(), craft.toMap())
         else OrderTerms(mode, title = caption.trim(), notes = notes.trim())
 
     private fun label(key: String, vararg args: Any) = Component.translatable("gui.coinage.order.$key", *args)
@@ -105,6 +110,7 @@ internal class CommissionScreen(
 
     private fun go(next: Step) {
         notice = ""
+        if (next == Step.INFO) infoPage = 0
         step = next
         confirm = false
         rebuildWidgets()
@@ -126,6 +132,11 @@ internal class CommissionScreen(
 
     fun receive(reply: CommissionPage) {
         pending = 0
+        reply.nickname?.let {
+            nickname = it
+            notice = if (it.isEmpty()) "no_nickname" else ""
+            return
+        }
         notice = reply.notice
         if (reply.order == null && notice.isNotEmpty()) return
         page = reply
@@ -146,10 +157,18 @@ internal class CommissionScreen(
             Step.SELECT -> choose()
             Step.TERMS -> termsForm()
             Step.RULES -> requirements()
+            Step.CRAFT -> craftsmanship()
             Step.ENCHANTMENTS -> pickEnchant()
             Step.SIGN, Step.ACCEPT -> sign()
             Step.ORDER -> detail(checkNotNull(page))
-            Step.INFO -> button(Component.translatable("gui.back"), 95, 198, 78) { go(Step.ORDER) }
+            Step.INFO -> {
+                button(Component.translatable("gui.back"), 95, 198, 78) { go(Step.ORDER) }
+                val size = infoLines().size
+                if (size > 14) {
+                    button(Component.literal("<"), 12, 198, 22) { infoPage--; rebuildWidgets() }.active = infoPage > 0
+                    button(Component.literal(">"), 234, 198, 22) { infoPage++; rebuildWidgets() }.active = (infoPage + 1) * 14 < size
+                }
+            }
             Step.PREVIEW -> preview(checkNotNull(page))
         }
     }
@@ -185,11 +204,13 @@ internal class CommissionScreen(
             rows += button(Component.empty(), 12, 50 + row * 28, 244, h = 24) {
                 val entry = matches.getOrNull(index * 5 + row)
                 if (selected?.stack?.item !== entry?.stack?.item) {
+                    craft.clear()
                     minimum = ""
                     requiredName = ""
                     enchants = ""
                     mode = MatchMode.EXACT
                 }
+                craftOptions = entry?.let { CraftRequirements.options(it.stack) }.orEmpty()
                 selected = entry
                 go(Step.TERMS)
             }
@@ -264,11 +285,76 @@ internal class CommissionScreen(
             setHint(label(if (selected?.stack?.isDamageableItem == true) "percent_hint" else "na"))
         }
         field("required_name", 108, 112, 148, requiredName) { requiredName = it }.setHint(label("optional"))
+        if (craftOptions.isNotEmpty()) {
+            val key = if ("recipe" in craftOptions) "brew" else "workshop"
+            button(label(key, craft.size), 12, 142, 244) { go(Step.CRAFT) }.chosen = craft.isNotEmpty()
+        }
         button(Component.translatable("gui.back"), 12, 198, 72) { go(Step.TERMS) }
         button(label("details"), 127, 198, 129, true) {
             if (!terms.valid(checkNotNull(selected).stack, enchantments)) notice = "bad_rules"
             else go(Step.SIGN)
         }
+    }
+
+    private fun craftLabel(value: String) = value.substringBefore(':').split('_').joinToString(" ") {
+        it.replaceFirstChar(Char::uppercase)
+    }
+
+    private fun description(key: String, value: String) = when (key) {
+        "recipe" -> value
+        "bow" -> "$value%+"
+        "grade", "quality" -> craftLabel(value) + "+"
+        else -> craftLabel(value) + if (':' in value) " " + value.substringAfter(':') + "+" else ""
+    }
+
+    private fun craftsmanship() {
+        craftOptions.entries.forEachIndexed { i, (key, choices) ->
+            val y = 53 + i * 24
+            val value = craft[key].orEmpty()
+            if (choices.isEmpty()) {
+                val recipe = key == "recipe"
+                field(key, 93, y, 163, value, if (recipe) 80 else 3) { raw ->
+                    val input = raw.trim().lowercase()
+                    if (input.isEmpty()) craft.remove(key)
+                    else craft[key] = if (recipe && ':' !in input) "rootandremedy:$input" else input
+                }.setHint(label(if (recipe) "recipe_hint" else "percent_hint"))
+            } else {
+                val index = choices.indexOfFirst { it.substringBefore(':') == value.substringBefore(':') }
+                val max = choices.getOrNull(index)?.substringAfter(':', "")?.toIntOrNull()
+                val text = if (value.isEmpty()) label("optional") else Component.literal(craftLabel(value))
+                button(text, 93, y, if (max == null) 163 else 121) {
+                    val next = choices.getOrNull(index + 1)
+                    if (next == null) craft.remove(key)
+                    else craft[key] = if (':' in next) next.substringBefore(':') + ":1" else next
+                    go(Step.CRAFT)
+                }.chosen = value.isNotEmpty()
+                if (max != null) {
+                    val rank = value.substringAfter(':').toInt()
+                    button(Component.literal("$rank+"), 218, y, 38) {
+                        craft[key] = value.substringBefore(':') + ":" + (rank % max + 1)
+                        go(Step.CRAFT)
+                    }.active = max > 1
+                }
+            }
+        }
+        button(label("reset_craft"), 12, 198, 72) { craft.clear(); go(Step.CRAFT) }
+        button(Component.translatable("gui.done"), 170, 198, 86, true) {
+            if (CraftRequirements.valid(checkNotNull(selected).stack, craft)) go(Step.RULES) else notice = "bad_rules"
+        }
+    }
+
+    private fun infoLines() = buildList {
+        val spec = checkNotNull(page?.order).terms
+        fun line(value: String, color: Int) {
+            font.split(Component.literal(value), 244).forEach { add(it to color) }
+        }
+        if (font.width(spec.title) > 180) line(spec.title, ShopTheme.GOLD)
+        for ((key, value) in spec.craft) line(label(key).string + "  " + description(key, value), ShopTheme.GOLD)
+        if (spec.durability != 0) line(label("minimum", spec.durability).string, ShopTheme.INK)
+        if (spec.name.isNotEmpty()) line(label("named", spec.name).string, ShopTheme.INK)
+        if (spec.enchantments.isNotBlank()) line(spec.enchantments, ShopTheme.INK)
+        line(label(spec.mode.name.lowercase() + "_hint").string, ShopTheme.MUTED)
+        if (spec.notes.isNotBlank()) line(spec.notes, ShopTheme.GOLD)
     }
 
     private fun pickEnchant() {
@@ -326,6 +412,10 @@ internal class CommissionScreen(
             button(label("as_" + option.name.lowercase()), 12 + i * 62, 125, 58) {
                 identity = option
                 go(step)
+                if (identity == OrderIdentity.NICKNAME) {
+                    nickname = ""
+                    send(CommissionRequest(CommissionAction.NICKNAME))
+                }
             }.chosen = identity == option
         }
         if (identity == OrderIdentity.CUSTOM) {
@@ -339,7 +429,14 @@ internal class CommissionScreen(
                 notice = "alias_required"
                 return@button
             }
-            val chosenAlias = if (identity == OrderIdentity.CUSTOM) alias.trim() else ""
+            val chosenAlias = when (identity) {
+                OrderIdentity.CUSTOM -> alias.trim()
+                OrderIdentity.NICKNAME -> nickname.ifEmpty {
+                    notice = "no_nickname"
+                    return@button
+                }
+                else -> ""
+            }
             if (buyer) {
                 val entry = checkNotNull(selected)
                 send(CommissionRequest(CommissionAction.FUND, progress = blanks,
@@ -443,7 +540,7 @@ internal class CommissionScreen(
 
     private val displayedItem: ItemStack?
         get() = when (step) {
-            Step.TERMS, Step.RULES, Step.SIGN -> selected?.stack
+            Step.TERMS, Step.RULES, Step.CRAFT, Step.SIGN -> selected?.stack
             Step.INFO, Step.ACCEPT, Step.ORDER -> page?.order?.item
             else -> null
         }
@@ -523,8 +620,12 @@ internal class CommissionScreen(
                 text(label("enchants_help").string, 12, 88, ShopTheme.MUTED)
                 text(label("durability").string, 12, 101)
                 text(label("required_name").string, 108, 101)
-                text(label("rules_hint").string, 12, 143, ShopTheme.GOLD)
-                text(label("rules_more").string, 12, 157, ShopTheme.MUTED)
+                if (craftOptions.isEmpty()) text(label("rules_hint").string, 12, 143, ShopTheme.GOLD)
+                text(label("rules_more").string, 12, 166, ShopTheme.MUTED)
+            }
+            Step.CRAFT -> {
+                craftOptions.keys.forEachIndexed { i, key -> text(label(key).string, 12, 58 + i * 24, room = 79) }
+                text(label("craft_hint").string, 12, 174, ShopTheme.MUTED)
             }
             Step.ENCHANTMENTS -> number(enchantPage, enchantPages)
             Step.SIGN, Step.ACCEPT -> {
@@ -543,10 +644,11 @@ internal class CommissionScreen(
                 if (identity != OrderIdentity.CUSTOM) {
                     val name = when (identity) {
                         OrderIdentity.ACCOUNT -> player?.orderAccount()
-                        OrderIdentity.NICKNAME -> player?.displayName?.string
+                        OrderIdentity.NICKNAME -> nickname
                         else -> label("anonymous").string
                     }
-                    text(name.orEmpty(), 12, 153, ShopTheme.GOLD)
+                    text(if (identity == OrderIdentity.ANONYMOUS) label("private_hint").string else name.orEmpty(),
+                        12, 153, ShopTheme.GOLD)
                 }
                 val value = order?.price ?: amount
                 if (value != null) coins(value, 171, if (order == null) "reserve_total" else "earn")
@@ -578,22 +680,11 @@ internal class CommissionScreen(
                 }
             }
             Step.INFO -> if (order != null) {
-                val spec = order.terms
-                var y = 53
-                fun lines(value: String, color: Int) {
-                    for (line in font.split(Component.literal(value), 244)) {
-                        if (y > 184) break
-                        graphics.write(font, line, left + 12, top + y, color)
-                        y += 10
-                    }
-                    y += 3
+                val lines = infoLines()
+                lines.drop(infoPage * 14).take(14).forEachIndexed { i, (line, color) ->
+                    graphics.write(font, line, left + 12, top + 53 + i * 10, color)
                 }
-                if (font.width(spec.title) > 180) lines(spec.title, ShopTheme.GOLD)
-                if (spec.durability != 0) lines(label("minimum", spec.durability).string, ShopTheme.INK)
-                if (spec.name.isNotEmpty()) lines(label("named", spec.name).string, ShopTheme.INK)
-                if (spec.enchantments.isNotBlank()) lines(spec.enchantments, ShopTheme.INK)
-                lines(label(spec.mode.name.lowercase() + "_hint").string, ShopTheme.MUTED)
-                if (spec.notes.isNotBlank()) lines(spec.notes, ShopTheme.GOLD)
+                if (lines.size > 14) number(infoPage, (lines.size + 13) / 14)
             }
             Step.PREVIEW -> if (view != null && order != null) {
                 text(label("select_stacks").string, 12, 26, ShopTheme.GOLD)

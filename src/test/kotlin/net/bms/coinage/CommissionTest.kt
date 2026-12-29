@@ -4,10 +4,12 @@ import com.google.gson.JsonParser
 import com.mojang.serialization.JsonOps
 import java.util.UUID
 import net.minecraft.core.component.DataComponents
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.component.CustomData
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -217,6 +219,76 @@ class CommissionTest {
         assertEquals(OrderTab.REQUESTED, privateOrder.tab(buyer))
         assertEquals(OrderTab.ACCEPTED, privateOrder.tab(worker))
         assertEquals(OrderTab.COMPLETED, privateOrder.copy(state = CommissionState.EXPIRED).tab(worker))
+    }
+
+    @Test
+    fun `nickname previews reject decorated accounts and normalize markers`() {
+        assertEquals("~Juniper", nicknameSignature(" ~Juniper ", "Rowan"))
+        assertEquals("~Juniper", nicknameSignature("Juniper", "Rowan"))
+        assertEquals("~Juniper", nicknameSignature("#Juniper", "Rowan"))
+        for (value in listOf(null, "", "Rowan", "[Admin] rowan", "Rowan | June", "§cJune", "J".repeat(33))) {
+            assertNull(nicknameSignature(value, "Rowan"))
+        }
+    }
+
+    @Test
+    fun `private preview skips identifying stacks without mutating them`() {
+        val named = order.item.copy().apply { set(DataComponents.CUSTOM_NAME, Component.literal("Hazel")) }
+        val source = SimpleContainer(36)
+        source.setItem(0, named)
+        val draft = order.copy(terms = OrderTerms(MatchMode.ANY))
+        val preview = DeliveryPreview(draft, source) { !it.has(DataComponents.CUSTOM_NAME) }
+        assertTrue(preview.hidden)
+        assertTrue(preview.stacks.isEmpty())
+        assertEquals("Hazel", source.getItem(0).hoverName.string)
+    }
+
+    @Test
+    fun `workshop requirements survive saves and compare current ranks instead of historic peaks`() {
+        val terms = OrderTerms(MatchMode.CUSTOM, craft = mapOf("grade" to "fine", "geometry" to "keen:2", "trait" to "honed"))
+        val saved = OrderTerms.codec.encodeStart(JsonOps.INSTANCE, terms).getOrThrow()
+        assertEquals(terms, OrderTerms.codec.parse(JsonOps.INSTANCE, saved).getOrThrow())
+        saved.asJsonObject.remove("craft")
+        assertTrue(OrderTerms.codec.parse(JsonOps.INSTANCE, saved).getOrThrow().craft.isEmpty())
+        val blade = ItemStack(Items.IRON_SWORD)
+        fun sword(grade: String, rank: Int, trait: String = "honed") = blade.copy().apply {
+            set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+                put("temperandtang", CompoundTag().apply {
+                    putString("trait", trait)
+                    put("craftsmanship", CompoundTag().apply { putString("grade", grade) })
+                    put("finishes", CompoundTag().apply {
+                        put("geometry", CompoundTag().apply {
+                            putString("id", "keen")
+                            putInt("rank", rank)
+                            putInt("best_rank", 5)
+                        })
+                    })
+                })
+            }))
+        }
+        assertFalse(terms.matches(blade, blade))
+        assertFalse(terms.matches(blade, sword("ROUGH", 3)))
+        assertFalse(terms.matches(blade, sword("MASTERWORK", 1)))
+        assertFalse(terms.matches(blade, sword("FINE", 2, "heavy")))
+        assertTrue(terms.matches(blade, sword("FINE", 2)))
+        assertTrue(terms.matches(blade, sword("SUPERIOR", 4)))
+        assertFalse(terms.copy(mode = MatchMode.ANY).valid(blade, emptyMap()))
+    }
+
+    @Test
+    fun `bow quality uses the bowyer mark`() {
+        val stack = ItemStack(Items.BOW)
+        val terms = OrderTerms(MatchMode.CUSTOM, craft = mapOf("bow" to "85", "bow_trait" to "rare"))
+        assertFalse(terms.matches(stack, stack))
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
+            put("temperandtang:bowyer", CompoundTag().apply {
+                putInt("quality", 85)
+                putString("trait", "rare")
+            })
+        }))
+        assertTrue(terms.matches(stack, stack))
+        assertFalse(terms.copy(craft = mapOf("bow" to "86")).matches(stack, stack))
+        assertFalse(terms.copy(craft = mapOf("grade" to "fine")).matches(stack, stack))
     }
 
     @Test

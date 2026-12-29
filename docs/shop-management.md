@@ -169,6 +169,19 @@ Search the catalogue for any registered item. You don’t need to have one. If y
 
 For a diamond sword, select **Custom → Requirements**. Enter `sharpness 3, unbreaking 2` and `75` for durability. The sword needs at least Sharpness III, Unbreaking II and 75% durability left. **Browse** lists enchantments from the server, including modded IDs. Pick up to four and edit their minimum levels. If you enter an item name, capitalization must match. Check that the combination can be obtained in your pack.
 
+### Order a crafted item
+
+Start with the finished item in the catalogue. Choose **Custom → Requirements** and open the workshop or brewing options. You can leave the enchantment field empty. The supplier can check all requirements under **Details** before signing.
+
+- **Steel sword** — Pick **Temper and Tang**, choose **Fine** for minimum grade, **Honed** for the trait and **Keen** under Geometry. Click the rank until it reads **2+**. A Superior blade with Keen III qualifies if it also has Honed. A blade that used to have Keen III and now has Keen I fails.
+- **Armor** — Pick a chestplate and request Adamant with Plated III or better. Helmet and boot finishes depend on the piece.
+- **Bows and crossbows** — Set the minimum bowyer quality as a percentage. You can also choose a trait tier. Crossbows support Ratchet Lock and a minimum rank.
+- **Root and Remedy** — Choose an antidote, open **Root and Remedy**, enter `cleansing` for the recipe and choose **Refined** for minimum quality. This means `rootandremedy:cleansing`. Use a full recipe ID for a different namespace. Recipe IDs and available combinations depend on your pack.
+
+Click a choice to cycle through it. Leave any field optional to accept any value for that property. **Clear** resets the crafting choices. Coinage checks the item's recorded grade, trait, finishes or batch when you deliver. The item keeps its original maker, wear and other properties.
+
+![Requesting a Fine or better steel sword with Honed and Keen II on NeoForge 26.3](screenshots/52-steel-sword.webp)
+
 ![Diamond sword requirements and the enchantment picker](screenshots/51-custom-requirements.webp)
 
 ### Set the deadline and sign
@@ -176,7 +189,7 @@ For a diamond sword, select **Custom → Requirements**. Enter `sharpness 3, unb
 1. Enter the quantity and **total** price. For example, `2 * silver + 3` covers the entire batch of 12 golden apples.
 2. Use a preset, select seconds, minutes, hours or days for a number, or enter a mixed duration such as `2d 6h 30m`. Deadlines start when you reserve payment and use real time, including server downtime.
 3. In **Order details**, add an optional title and notes. Notes are instructions for the supplier. Only the match settings control what counts.
-4. Choose how to sign. **Player** uses your account name. **Nickname** uses the display name the server provides, falling back to your account name. **Custom** lets you enter a name such as Willow Farm. **Private** displays Anonymous. A tilde marks a custom name or a nickname that differs from the account name.
+4. Choose how to sign. **Player** uses your account name. **Nickname** previews the name supplied by the server. If no nickname is available, choose **Custom** or **Private**. If it changes before signing, select **Nickname** again to confirm. **Custom** lets you enter a name such as Willow Farm. **Private** displays Anonymous. A tilde marks a custom name or a nickname that differs from the account name.
 5. **Sign & reserve** uses one blank contract and sets the full payment aside. Give the scroll to the intended supplier. Anyone holding the unsigned invitation can accept or decline it. A copied scroll cannot claim a second payment.
 
 ### Deliver and collect
@@ -193,7 +206,7 @@ Before acceptance, the customer can cancel even if the scroll is lost. After acc
 
 Fzzy Config’s **Item commissions** section defaults to 12 outstanding orders per player, 4,096 items per order and deadlines from one second to seven days. The form starts at 48 hours within the configured range. Set minimum and maximum durations in seconds. The reminder defaults to one hour before expiry or the last quarter of a shorter order. Set it to zero to disable reminders. Disabling commissions or player payments stops new orders while allowing existing orders to settle.
 
-Display names never grant access. The server uses the original player IDs for permissions and payments. Private names hide account details on the commission. The handoff, player list and anything you write in the title or notes can still identify you. Operators can hold a scroll and run `/coinage commissions inspect`, or append the order ID or the account name used when signing to look up participants.
+Display names never grant access. The server uses the original player IDs for permissions and payments. **Private** shows Anonymous on the commission. Coinage checks the request text, sample and delivery for the signer's name and skips identifying stacks. A sword stamped with your own name stays in your inventory. Choose a different item or sign publicly if you plan to deliver your own marked work. The handoff, player list, chat and personal clues in your notes can still identify you. Operators can hold a scroll and run `/coinage commissions inspect`, or append the order ID or the account name used when signing to look up participants.
 
 ## Staff
 

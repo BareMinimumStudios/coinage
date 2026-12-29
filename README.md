@@ -94,6 +94,8 @@ Select a product, then choose **Paste as new** at the destination. This copies t
 
 Need a dozen golden apples for a festival? Use a blank **Shop Contract** and choose **Commission an item**. Search the catalogue without owning a sample. Accept any variant, copy an exact item, or specify enchantments, minimum durability and a custom item name.
 
+Ordering a steel sword? With **Temper and Tang**, ask for a Fine or better blade with Honed and Keen II. You can also specify armor finishes and bow quality. With **Root and Remedy**, request a particular recipe and minimum batch quality.
+
 Set a total payment and a deadline like `2d 6h 30m`. Add a title and notes, then sign with your player name, nickname, a custom name or **Private**. Hand the scroll to the supplier. They can review each stack and deliver in batches. The coins stay in escrow until the final delivery.
 
 Open **Orders** in your purse to track requests, deliver items or collect finished work. Your items keep their names, enchantments and wear.

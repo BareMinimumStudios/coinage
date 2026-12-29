@@ -4,11 +4,17 @@ import java.util.UUID
 import net.minecraft.world.Container
 import net.minecraft.world.item.ItemStack
 
-internal class DeliveryPreview(order: Commission, inventory: Container) {
+internal class DeliveryPreview(order: Commission, inventory: Container, eligible: (ItemStack) -> Boolean = { true }) {
+    var hidden = false
+        private set
     val id: Long = UUID.randomUUID().mostSignificantBits
     private val orderId = order.id
     private val revision = order.revision
-    private val slots = (0 until 36).filter { order.terms.matches(order.item, inventory.getItem(it)) }
+    private val slots = (0 until 36).filter {
+        val stack = inventory.getItem(it)
+        if (!order.terms.matches(order.item, stack)) return@filter false
+        eligible(stack).also { if (!it) hidden = true }
+    }
     val stacks = slots.map { inventory.getItem(it).copy() }
 
     fun submit(request: CommissionRequest, order: Commission, book: CommissionBook, player: UUID,

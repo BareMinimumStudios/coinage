@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - Commission items with a Shop Contract. Choose exact, any variant or custom requirements, add notes and set a deadline. Both players can sign with a display name or privately.
+- Specify Temper and Tang grades, traits, ranked finishes and bow quality, or a Root and Remedy recipe and minimum batch quality.
 - Review stacks before each delivery and track orders in the purse. Escrow pays the supplier on completion and returns coins and partial deliveries on cancellation or expiry.
 - Configure minimum and maximum durations and deadline reminders in Fzzy Config. Operators can inspect commission participants.
 - Use the minus and plus buttons to adjust an order one offer at a time. Market arrows compare the current price with the base price.
@@ -25,6 +26,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Shop controls and the purse amount editor share the walnut frame, gold highlights and higher-contrast text.
 
 ### Fixed
+
+- Preview server nicknames before signing and prevent fallback to account names. Private requests check for identifying text and item metadata, including maker stamps.
 
 - A replacement shop no longer inherits floating stock or register alerts from the previous shop.
 - Rapid quantity changes refresh the order preview even on slower connections. Confirming still requires a current price.

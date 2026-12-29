@@ -54,7 +54,8 @@ internal data class OrderTerms(
     val enchantments: String = "",
     val name: String = "",
     val title: String = "",
-    val notes: String = ""
+    val notes: String = "",
+    val craft: Map<String, String> = emptyMap()
 ) {
     val levels: Map<String, Int>? by lazy {
         val result = linkedMapOf<String, Int>()
@@ -71,9 +72,10 @@ internal data class OrderTerms(
 
     fun valid(stack: ItemStack, available: Map<String, Int>): Boolean {
         if (!title.orderText(32) || !notes.orderText(120) || !name.orderText(32) || !enchantments.orderText(128)) return false
-        if (mode != MatchMode.CUSTOM) return durability == 0 && name.isEmpty() && enchantments.isEmpty()
+        if (mode != MatchMode.CUSTOM) return durability == 0 && name.isEmpty() && enchantments.isEmpty() && craft.isEmpty()
         if (durability !in 0..100 || durability > 0 && !stack.isDamageableItem) return false
-        if (durability == 0 && name.isBlank() && enchantments.isBlank()) return false
+        if (durability == 0 && name.isBlank() && enchantments.isBlank() && craft.isEmpty()) return false
+        if (!CraftRequirements.valid(stack, craft)) return false
         return levels?.all { (id, level) -> level in 1..(available[id] ?: 0) } == true
     }
 
@@ -87,6 +89,7 @@ internal data class OrderTerms(
         if (name.isNotEmpty() && stack.get(DataComponents.CUSTOM_NAME)?.string != name) return false
         if (durability > 0 && (!stack.isDamageableItem ||
                 (stack.maxDamage - stack.damageValue) * 100L < durability.toLong() * stack.maxDamage)) return false
+        if (!CraftRequirements.matches(stack, craft)) return false
         val required = levels ?: return false
         if (required.isEmpty()) return true
         val actual = EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()
@@ -104,7 +107,8 @@ internal data class OrderTerms(
                 Codec.STRING.fieldOf("enchants").forGetter(OrderTerms::enchantments),
                 Codec.STRING.fieldOf("name").forGetter(OrderTerms::name),
                 Codec.STRING.fieldOf("title").forGetter(OrderTerms::title),
-                Codec.STRING.fieldOf("notes").forGetter(OrderTerms::notes)
+                Codec.STRING.fieldOf("notes").forGetter(OrderTerms::notes),
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("craft", emptyMap()).forGetter(OrderTerms::craft)
             ).apply(b, ::OrderTerms)
         }
     }

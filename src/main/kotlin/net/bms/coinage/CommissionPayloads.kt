@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.world.item.ItemStack
 
 internal enum class CommissionAction {
-    HISTORY, FUND, ACCEPT, DECLINE, DELIVER, COLLECT, CANCEL, REFUND, PREVIEW
+    HISTORY, FUND, ACCEPT, DECLINE, DELIVER, COLLECT, CANCEL, REFUND, PREVIEW, NICKNAME
 }
 
 internal data class CommissionRequest(
@@ -38,12 +38,16 @@ internal data class CommissionRequest(
                 CommissionAction.HISTORY -> request.copy(tab = OrderTab.entries.getOrNull(readVarInt()))
                 CommissionAction.DELIVER -> request.copy(quantity = readVarInt(), preview = readLong(), selection = readLong())
                 CommissionAction.FUND, CommissionAction.ACCEPT -> {
-                    val signed = request.copy(identity = OrderIdentity.entries[readVarInt()], alias = readUtf(24))
+                    val signed = request.copy(identity = OrderIdentity.entries[readVarInt()], alias = readUtf(33))
                     if (action == CommissionAction.ACCEPT) signed else signed.copy(
                         itemId = readVarInt(), slot = readVarInt(), quantity = readVarInt(), price = readVarLong(),
                         seconds = readVarInt(), offhand = readBoolean(),
                         terms = OrderTerms(MatchMode.entries[readVarInt()], readVarInt(), readUtf(128),
-                            readUtf(32), readUtf(32), readUtf(120))
+                            readUtf(32), readUtf(32), readUtf(120), buildMap {
+                                repeat(readVarInt().also { require(it in 0..5) }) {
+                                    require(put(readUtf(12), readUtf(80)) == null)
+                                }
+                            })
                     )
                 }
                 else -> request
@@ -64,7 +68,7 @@ internal data class CommissionRequest(
                     }
                     CommissionAction.FUND, CommissionAction.ACCEPT -> {
                         writeVarInt(value.identity.ordinal)
-                        writeUtf(value.alias, 24)
+                        writeUtf(value.alias, 33)
                         if (value.action == CommissionAction.ACCEPT) return
                         writeVarInt(value.itemId)
                         writeVarInt(value.slot)
@@ -78,6 +82,11 @@ internal data class CommissionRequest(
                         writeUtf(value.terms.name, 32)
                         writeUtf(value.terms.title, 32)
                         writeUtf(value.terms.notes, 120)
+                        writeVarInt(value.terms.craft.size)
+                        value.terms.craft.forEach { (key, rule) ->
+                            writeUtf(key, 12)
+                            writeUtf(rule, 80)
+                        }
                     }
                     else -> Unit
                 }
@@ -94,7 +103,8 @@ internal data class CommissionPage(
     val tab: OrderTab? = null,
     val preview: Long = 0,
     val stacks: List<ItemStack> = emptyList(),
-    val serverTime: Long = System.currentTimeMillis()
+    val serverTime: Long = System.currentTimeMillis(),
+    val nickname: String? = null
 ) : CustomPacketPayload {
     override fun type() = ShopEditPayloads.COMMISSION_PAGE
 
@@ -105,7 +115,7 @@ internal data class CommissionPage(
             buffer.readVarInt(), buffer.readVarInt(), buffer.readUtf(32),
             OrderTab.entries.getOrNull(buffer.readVarInt()), buffer.readLong(),
             List(buffer.readVarInt().also { require(it in 0..36) }) { ItemStack.STREAM_CODEC.decode(buffer) },
-            buffer.readLong()
+            buffer.readLong(), if (buffer.readBoolean()) buffer.readUtf(33) else null
         )
 
         override fun encode(buffer: RegistryFriendlyByteBuf, value: CommissionPage) {
@@ -119,6 +129,8 @@ internal data class CommissionPage(
             buffer.writeVarInt(value.stacks.size)
             value.stacks.forEach { ItemStack.STREAM_CODEC.encode(buffer, it) }
             buffer.writeLong(value.serverTime)
+            buffer.writeBoolean(value.nickname != null)
+            value.nickname?.let { buffer.writeUtf(it, 33) }
         }
     }
 }
