@@ -25,6 +25,71 @@ class CommissionTest {
     private val order = Commission(UUID.randomUUID(), buyer, "Rowan", ItemStack(Items.GOLDEN_APPLE), 12, 203, 10)
 
     @Test
+    fun `replacement keeps escrow and restricts signing to the original invited account`() {
+        val invite = order.copy(storage = OrderStorage(recipient = worker.toString(), recipientName = "Hazel", seal = "original"))
+        assertTrue(book.fund(invite))
+        assertNull(book.reissue(invite, worker))
+        val replacement = book.reissue(invite, buyer)!!
+        assertFalse(replacement.storage.seal == invite.storage.seal)
+        assertFalse(replacement.revision == invite.revision)
+        assertEquals(replacement.revision, replacement.visibleTo(buyer).revision)
+        assertEquals("Hazel", replacement.visibleTo(buyer).supplier)
+        assertEquals("", replacement.visibleTo(worker).supplier)
+        assertEquals(OrderStorage(issue = 1), replacement.visibleTo(worker).storage)
+        assertEquals(0L, ledger.balance(buyer))
+        assertNull(book.reissue(invite, buyer))
+        assertNull(book.accept(invite, worker, "Hazel"))
+        assertNull(book.accept(replacement, UUID.randomUUID(), "Hazel"))
+        assertNull(book.decline(replacement, UUID.randomUUID()))
+        val signed = book.accept(replacement, worker, "Anonymous")!!
+        assertNull(book.reissue(signed, buyer))
+        assertEquals("Anonymous", signed.visibleTo(buyer).supplier)
+    }
+
+    @Test
+    fun `operator refund returns partial goods once and survives a full purse`() {
+        assertTrue(book.fund(order))
+        val partial = book.deliver(book.accept(order, worker, "Hazel")!!, worker, 4)!!
+        ledger.setBalance(buyer, Long.MAX_VALUE)
+        val closed = book.resolve(partial)!!
+        assertNull(book.resolve(partial))
+        assertNull(book.resolve(closed))
+        assertTrue(closed.refundable)
+        assertTrue(closed.canCollect(worker))
+        assertFalse(closed.canCollect(buyer))
+        assertNull(book.deliver(closed, worker, 8))
+        ledger.setBalance(buyer, 0)
+        val refunded = book.retryRefund(closed, buyer)!!
+        assertTrue(book.collect(refunded, worker, 4)!!.settled)
+        assertEquals(203L, ledger.balance(buyer))
+        assertEquals(0L, ledger.balance(worker))
+    }
+
+    @Test
+    fun `offline batches collapse into one saved notification for each player`() {
+        assertTrue(book.fund(order))
+        val partial = book.deliver(book.accept(order, worker, "Hazel")!!, worker, 4)!!
+        val paid = book.deliver(partial, worker, 8)!!
+        assertNull(book.resolve(paid))
+        val encoded = OrderStorage.codec.encodeStart(JsonOps.INSTANCE, paid.storage).getOrThrow()
+        val storage = OrderStorage.codec.parse(JsonOps.INSTANCE, encoded).getOrThrow()
+        val restored = PurseLedger().commissions
+        restored.restore(listOf(paid.copy(storage = storage)))
+        val messages = mutableListOf<UUID>()
+        for (player in listOf(buyer, worker, buyer, worker)) {
+            restored.notifyPending(player) {
+                assertTrue(it.paid)
+                assertEquals(12, it.delivered)
+                messages += player
+            }
+        }
+        assertEquals(listOf(buyer, worker), messages)
+        restored.restore(restored.snapshot())
+        restored.notifyPending(buyer) { error("duplicate alert") }
+        restored.notifyPending(worker) { error("duplicate alert") }
+    }
+
+    @Test
     fun `only funded orders can be signed and the signer cannot be the customer`() {
         assertFalse(book.fund(order.copy(price = 204)))
         assertFalse(book.fund(order.copy(price = -1)))
@@ -33,8 +98,8 @@ class CommissionTest {
         assertFalse(book.fund(order))
         assertNull(book.accept(order, buyer, "Rowan"))
         assertEquals(0L, ledger.balance(buyer))
-        assertTrue(book.decline(order)!!.refunded)
-        assertNull(book.decline(order))
+        assertTrue(book.decline(order, worker)!!.refunded)
+        assertNull(book.decline(order, worker))
         assertEquals(203L, ledger.balance(buyer))
     }
 
@@ -42,7 +107,7 @@ class CommissionTest {
     fun `only the last delivery pays and only the buyer can collect once`() {
         assertTrue(book.fund(order))
         val signed = book.accept(order, worker, "Hazel")!!
-        assertNull(book.decline(order))
+        assertNull(book.decline(order, worker))
         assertNull(book.deliver(signed, buyer, 12))
         val partial = book.deliver(signed, worker, 5)!!
         assertEquals(0L, ledger.balance(worker))

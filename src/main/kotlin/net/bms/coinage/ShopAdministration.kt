@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
+import java.util.UUID
 import java.util.function.Predicate
 import me.fzzyhmstrs.fzzy_config.api.ConfigApi
 import net.minecraft.commands.CommandSourceStack
@@ -19,6 +20,16 @@ import net.minecraft.world.phys.HitResult
 
 internal object ShopAdministration {
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>, operator: Predicate<CommandSourceStack>) {
+        dispatcher.register(literal("coinage").then(literal("balance")
+            .then(literal("offline").requires(operator)
+                .then(argument("account", StringArgumentType.word()).executes {
+                    offlineBalance(it.source, StringArgumentType.getString(it, "account"))
+                }))))
+        dispatcher.register(literal("coinage").then(literal("commissions")
+            .then(literal("resolve").requires(operator)
+                .then(argument("id", StringArgumentType.word()).then(literal("refund").executes {
+                    CommissionService.resolve(it.source.playerOrException, StringArgumentType.getString(it, "id"))
+                })))))
         dispatcher.register(literal("coinage").then(literal("contract").then(literal("sign")
             .then(argument("offhand", BoolArgumentType.bool())
                 .then(argument("count", IntegerArgumentType.integer(1, 16)).executes {
@@ -68,6 +79,20 @@ internal object ShopAdministration {
     const val OPEN_MARKET = 100
     const val SAVED = 101
     const val INVALID = 102
+
+    private fun offlineBalance(source: CommandSourceStack, account: String): Int {
+        val ledger = PurseLedger.get(source.server)
+        val id = if (account.length == 36) runCatching { UUID.fromString(account) }.getOrNull()?.takeIf(ledger::known)
+            else ledger.accounts.find(source.server, account)
+        if (id == null) {
+            source.sendFailure(Component.translatable("command.coinage.balance.unknown"))
+            return 0
+        }
+        val balance = ledger.balance(id)
+        val name = ledger.accounts.name(id) ?: account
+        source.sendSuccess({ Component.translatable("command.coinage.balance.offline", name, balance, id.toString()) }, false)
+        return balance.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
 
     private fun updateMarket(context: CommandContext<CommandSourceStack>, remove: Boolean): Int {
         val source = context.source

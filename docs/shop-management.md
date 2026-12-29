@@ -189,8 +189,11 @@ Click a choice to cycle through it. Leave any field optional to accept any value
 1. Enter the quantity and **total** price. For example, `2 * silver + 3` covers the entire batch of 12 golden apples.
 2. Use a preset, select seconds, minutes, hours or days for a number, or enter a mixed duration such as `2d 6h 30m`. Deadlines start when you reserve payment and use real time, including server downtime.
 3. In **Order details**, add an optional title and notes. Notes are instructions for the supplier. Only the match settings control what counts.
-4. Choose how to sign. **Player** uses your account name. **Nickname** previews the name supplied by the server. If no nickname is available, choose **Custom** or **Private**. If it changes before signing, select **Nickname** again to confirm. **Custom** lets you enter a name such as Willow Farm. **Private** displays Anonymous. A tilde marks a custom name or a nickname that differs from the account name.
-5. **Sign & reserve** uses one blank contract and sets the full payment aside. Give the scroll to the intended supplier. Anyone holding the unsigned invitation can accept or decline it. A copied scroll cannot claim a second payment.
+4. Enter an online player's account name in **Invited player** to restrict the scroll to that account. Leave it blank to let anyone holding the scroll accept or decline. A private signature hides the supplier's name after acceptance, though the customer still knows whom they invited.
+5. Choose how to sign. **Player** uses your account name. **Nickname** previews the name supplied by the server. If no nickname is available, choose **Custom** or **Private**. If it changes before signing, select **Nickname** again to confirm. **Custom** lets you enter a name such as Willow Farm. **Private** displays Anonymous. A tilde marks a custom name or a nickname that differs from the account name.
+6. **Sign & reserve** uses one blank contract and sets the full payment aside. Give the scroll to the intended supplier. A copied scroll cannot claim a second payment.
+
+![Inviting Hazel and replacing a lost scroll in Orders](screenshots/53-invite-and-replace.webp)
 
 ### Deliver and collect
 
@@ -199,6 +202,10 @@ The supplier can read **Details** before selecting **Review & sign** and choosin
 ![Willow Farm commissions golden apples and the supplier delivers two batches](screenshots/50-item-commission.webp)
 
 Open **Orders** in the inventory purse or type `/coinage commissions`. **Requested** shows orders you placed. **Accepted** shows work you took on. **Completed** includes paid, declined, expired and cancelled orders. The supplier gets paid automatically on the last delivery, even when the customer is offline. **Collect items** takes what fits and leaves the rest for later.
+
+If a scroll goes missing before acceptance, put a blank contract in your inventory. Open **Orders → Requested → Replace scroll** and confirm. Only the new scroll will work. The invitation, price, reserved coins and deadline stay the same.
+
+Delivery notices show how many items have arrived and when payment clears. If you're away, the latest update for each order waits until you reconnect. Open **Completed** for pickups, refunds and returned items.
 
 Before acceptance, the customer can cancel even if the scroll is lost. After acceptance, both players must agree. A decline, cancellation or missed deadline refunds the customer. The supplier can recover partial deliveries with **Take items back**. If a purse is full, make room and retry.
 
@@ -209,6 +216,11 @@ Fzzy Config’s **Item commissions** section defaults to 12 outstanding orders p
 Display names never grant access. The server uses the original player IDs for permissions and payments. **Private** shows Anonymous on the commission. If you supply a private order, your Temper and Tang maker, reforger, bowyer or jeweler credit reads **Anonymous** on the delivered item. Root and Remedy batches omit your maker credit. Other crafters keep theirs. The preview shows what the buyer will receive. If the order expires or both players cancel, you get your items back with their original stamps.
 
 Coinage still checks request text, samples and deliveries for identifying information such as a name in custom lore. The handoff, player list, chat and personal clues in your notes can still identify you. Operators can hold a scroll and run `/coinage commissions inspect`, or append the order ID or the account name used when signing to look up participants.
+
+### Operator tools
+
+- Run `/coinage commissions inspect Hazel` to find order IDs and see delivery progress. To close an abandoned or disputed order, run `/coinage commissions resolve <id> refund` with its ID. This bypasses mutual cancellation. The buyer gets the full payment back and the supplier can collect any partial deliveries. A paid or closed order cannot be reversed.
+- Run `/coinage balance offline Hazel` or supply a UUID to check a purse in bronze. This read-only command uses the current balance, including payments and refunds since logout. Coinage remembers account names when players connect. With Remnant installed, it can also look up older names from offline profiles. If a name is unknown or ambiguous, use the UUID.
 
 ## Staff
 

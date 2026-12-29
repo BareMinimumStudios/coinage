@@ -31,6 +31,9 @@ internal object CommissionService {
         val book = PurseLedger.get(server).commissions
         val now = System.currentTimeMillis()
         book.expire(now)
+        for (player in server.playerList.players) {
+            book.notifyPending(player.uuid) { notify(player, it) }
+        }
         book.remind(now, CurrencyValues.configuration?.commissions?.reminderSeconds?.get() ?: 0) { id, order ->
             val player = server.playerList.getPlayer(id) ?: return@remind false
             val time = OrderTime.format(((order.deadline - now + 999) / 1000).toInt())
@@ -38,6 +41,38 @@ internal object CommissionService {
                 order.terms.title.ifEmpty { order.publicItem().hoverName.string }, time).withStyle(ChatFormatting.GOLD))
             true
         }
+    }
+
+    private fun notify(player: ServerPlayer, order: Commission) {
+        val buyer = order.buyer == player.uuid
+        if (order.remaining == 0 && order.delivered > 0 && order.paid == buyer) return
+        val key = when {
+            order.active -> "progress"
+            order.paid -> if (buyer) "pickup" else "payment"
+            buyer -> if (order.refunded) "refund" else "retry"
+            order.delivered > 0 -> "return"
+            else -> "closed"
+        }
+        val color = when (key) {
+            "pickup", "payment", "refund" -> ChatFormatting.GREEN
+            "retry" -> ChatFormatting.RED
+            else -> ChatFormatting.GOLD
+        }
+        player.sendSystemMessage(Component.translatable("gui.coinage.order.notify_$key",
+            order.publicItem().hoverName, order.delivered, order.quantity).withStyle(color))
+    }
+
+    fun resolve(player: ServerPlayer, key: String): Int {
+        if (!player.isMarketOperator()) return 0
+        val book = book(player) ?: return 0
+        val order = runCatching { UUID.fromString(key) }.getOrNull()?.let { book[it] }
+        val closed = order?.let(book::resolve)
+        if (closed == null) {
+            player.sendSystemMessage(Component.translatable("gui.coinage.order.unavailable"))
+            return 0
+        }
+        player.sendSystemMessage(Component.translatable("gui.coinage.order.resolved", key))
+        return 1
     }
 
     fun inspect(player: ServerPlayer, key: String = ShopEditorData.commission(player.mainHandItem)): Int {
@@ -54,6 +89,8 @@ internal object CommissionService {
                 "${order.storage.workerName.ifBlank { order.supplier }} (${order.worker})"
             player.sendSystemMessage(Component.translatable("gui.coinage.order.audit", order.id.toString(),
                 order.item.hoverName, "$buyer (${order.buyer})", supplier))
+            if (order.active) player.sendSystemMessage(Component.translatable("gui.coinage.order.resolve_hint",
+                order.delivered, order.quantity, order.id.toString()))
         }
         return orders.size
     }
@@ -79,10 +116,11 @@ internal object CommissionService {
         send(player, CommissionPage(entries.getOrNull(page)?.visibleTo(player.uuid), page, entries.size, tab = selected))
     }
 
-    fun review(player: ServerPlayer, key: String): Boolean {
+    fun review(player: ServerPlayer, key: String, held: ItemStack): Boolean {
         val book = book(player) ?: return false
         val order = runCatching { UUID.fromString(key) }.getOrNull()?.let { book[it] }
-        if (order == null || (!order.involves(player.uuid) && order.state != CommissionState.OPEN)) {
+        if (order == null || !order.validScroll(held) ||
+            (!order.involves(player.uuid) && !order.invited(player.uuid))) {
             player.sendSystemMessage(Component.translatable("gui.coinage.order.unavailable"))
             return false
         }
@@ -113,22 +151,36 @@ internal object CommissionService {
         }
         val order = book[request.id] ?: return fail(player, "unavailable")
         val id = player.uuid
-        val scroll = InteractionHand.values().map { player.getItemInHand(it) }.firstOrNull {
-            it.item === CoinageItems.contract && ShopEditorData.commission(it) == order.id.toString()
-        }
-        if (!order.involves(id) && (scroll == null || order.state != CommissionState.OPEN)) {
+        val scroll = InteractionHand.values().map { player.getItemInHand(it) }.firstOrNull(order::validScroll)
+        if (!order.involves(id) && (scroll == null || !order.invited(id))) {
             return fail(player, "unavailable")
         }
         if (request.progress != order.revision) return show(player, book, order, "changed")
         val updated = when (request.action) {
+            CommissionAction.REISSUE -> {
+                if (order.buyer != id || order.state != CommissionState.OPEN) return fail(player, "unavailable")
+                val inventory = player.inventory
+                // Prefer a single blank so the new scroll fits even in a full inventory.
+                val blank = (0 until 36).asSequence().filter {
+                    val stack = inventory.getItem(it)
+                    stack.item === CoinageItems.contract && !stack.has(DataComponents.CUSTOM_DATA)
+                }.minByOrNull { inventory.getItem(it).count } ?: return fail(player, "need_blank")
+                val stack = inventory.getItem(blank)
+                val slot = if (stack.count == 1) blank else (0 until 36).firstOrNull { inventory.getItem(it).isEmpty }
+                    ?: return fail(player, "full")
+                val replacement = book.reissue(order, id) ?: return fail(player, "unavailable")
+                if (slot != blank) stack.shrink(1)
+                inventory.setItem(slot, contract(replacement))
+                replacement
+            }
             CommissionAction.ACCEPT, CommissionAction.DECLINE -> {
-                if (scroll == null || order.buyer == id) return fail(player, "unavailable")
+                if (scroll == null || !order.invited(id)) return fail(player, "unavailable")
                 val result = if (request.action == CommissionAction.ACCEPT) {
                     if (book.atLimit(id)) return fail(player, "limit")
                     val identity = player.identity(request) ?: return fail(player, request.identityError())
                     book.accept(order, id, identity, player.orderAccount(),
                         if (identity == PRIVATE_SIGNATURE) player.makerNames() else emptyList())
-                } else book.decline(order)
+                } else book.decline(order, id)
                 if (result != null) scroll.shrink(1)
                 result
             }
@@ -163,8 +215,8 @@ internal object CommissionService {
             else -> null
         } ?: return fail(player, "unavailable")
         player.inventoryMenu.broadcastChanges()
-        show(player, book, updated)
-        if (updated != order && request.action != CommissionAction.COLLECT) {
+        show(player, book, updated, if (request.action == CommissionAction.REISSUE) "replaced" else "")
+        if (updated.active && (request.action == CommissionAction.ACCEPT || request.action == CommissionAction.CANCEL)) {
             val other = if (id == order.buyer) order.worker else order.buyer
             if (other != id) player.level().server?.playerList?.getPlayer(other)?.sendSystemMessage(
                 Component.translatable("gui.coinage.order.update", updated.publicItem().hoverName)
@@ -203,9 +255,16 @@ internal object CommissionService {
                 return fail(player, "private_text")
             if (privacy.reveals(sample)) return fail(player, "private_item")
         }
+        val recipient = request.recipient.trim().takeIf { it.isNotEmpty() }?.let { name ->
+            player.level().server?.playerList?.players?.firstOrNull {
+                it.uuid != player.uuid && it.orderAccount().equals(name, ignoreCase = true)
+            } ?: return fail(player, "unknown_recipient")
+        }
         val now = System.currentTimeMillis()
         val order = Commission(UUID.randomUUID(), player.uuid, identity, sample, request.quantity, request.price,
-            now + request.seconds * 1000L, terms = terms, storage = OrderStorage(player.orderAccount(), created = now))
+            now + request.seconds * 1000L, terms = terms, storage = OrderStorage(player.orderAccount(), created = now,
+                recipient = recipient?.uuid?.toString().orEmpty(), recipientName = recipient?.orderAccount().orEmpty(),
+                seal = UUID.randomUUID().toString()))
         val ops = player.registryAccess().createSerializationContext(NbtOps.INSTANCE)
         if (!Commission.codec.encodeStart(ops, order).isSuccess) return fail(player, "invalid")
         val scroll = contract(order)
@@ -223,6 +282,7 @@ internal object CommissionService {
             else Component.literal(order.terms.title))
         set(DataComponents.CUSTOM_DATA, CustomData.of(CompoundTag().apply {
             putString("coinage_commission", order.id.toString())
+            putString("coinage_seal", order.storage.seal)
         }))
         set(DataComponents.LORE, menuLore(listOf(
             Component.translatable("gui.coinage.order.by", order.customer).withStyle(ChatFormatting.GOLD),

@@ -9,6 +9,7 @@ import me.fzzyhmstrs.fzzy_config.config.ConfigSection
 import me.fzzyhmstrs.fzzy_config.util.Translatable
 import me.fzzyhmstrs.fzzy_config.validation.number.ValidatedInt
 import net.minecraft.core.UUIDUtil
+import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.ItemStack
 
 @Translatable.Name("Item commissions")
@@ -58,12 +59,22 @@ internal data class Commission(
     val storage: OrderStorage = OrderStorage()
 ) {
     // Reject repeated clicks against a previous delivery, cancellation or collection.
-    val revision get() = (state.ordinal shl 19) + (if (cancellation.isEmpty()) 0 else 1 shl 18) + delivered + collected
+    val revision get() = if (state == CommissionState.OPEN) -storage.issue
+        else (state.ordinal shl 19) + (if (cancellation.isEmpty()) 0 else 1 shl 18) + delivered + collected
     val active get() = state == CommissionState.OPEN || state == CommissionState.ACCEPTED
     val paid get() = state == CommissionState.PAID
     val refundable get() = !active && !paid && !refunded
     val remaining get() = delivered - collected
     val settled get() = !active && !refundable && remaining == 0
+    fun invited(player: UUID) = state == CommissionState.OPEN && player != buyer &&
+        (storage.recipient.isEmpty() || storage.recipient == player.toString())
+
+    fun validScroll(stack: ItemStack): Boolean {
+        if (stack.item !== CoinageItems.contract) return false
+        val tag = stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: return false
+        return tag.stringValue("coinage_commission") == id.toString() && tag.stringValue("coinage_seal") == storage.seal
+    }
+
     fun involves(player: UUID) = player == buyer || player == worker
     fun canCollect(player: UUID) = !active && remaining > 0 && player == (if (paid) buyer else worker)
 
@@ -82,10 +93,11 @@ internal data class Commission(
         val hidden = UUID(0, 0)
         return copy(
             item = publicItem(),
+            supplier = if (state == CommissionState.OPEN && player == buyer) storage.recipientName else supplier,
             buyer = if (buyer == player) buyer else hidden,
             worker = if (worker == player) worker else hidden,
             cancellation = if (cancellation.isNotEmpty() && cancellation != player.toString()) "other" else cancellation,
-            storage = OrderStorage()
+            storage = OrderStorage(issue = storage.issue)
         )
     }
 
@@ -116,6 +128,7 @@ internal data class Commission(
 // Only called on the server thread. Balances and outstanding claims share a single save.
 internal class CommissionBook(private val ledger: PurseLedger, private val changed: () -> Unit) {
     private val orders = linkedMapOf<UUID, Commission>()
+    private val pending = mutableMapOf<UUID, MutableSet<UUID>>()
     private var nextExpiry = Long.MAX_VALUE
 
     // Keep orders for missing modded items intact until their registries are available again.
@@ -140,7 +153,11 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
     fun snapshot() = orders.values.toList()
     fun restore(saved: List<Commission>) {
         orders.clear()
-        saved.forEach { orders[it.id] = it }
+        pending.clear()
+        saved.forEach {
+            orders[it.id] = it
+            indexNotices(it)
+        }
         schedule()
     }
 
@@ -176,12 +193,35 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         return true
     }
 
+    private fun indexNotices(order: Commission) {
+        if (order.storage.notifyBuyer) pending.getOrPut(order.buyer) { mutableSetOf() }.add(order.id)
+        if (order.storage.notifyWorker) pending.getOrPut(order.worker) { mutableSetOf() }.add(order.id)
+    }
+
+    // Coalesce offline deliveries per order. Only visit the player's pending entries on login or tick.
+    fun notifyPending(player: UUID, send: (Commission) -> Unit) {
+        val ids = pending.remove(player) ?: return
+        for (id in ids) {
+            val order = orders[id] ?: continue
+            send(order)
+            val storage = if (player == order.buyer) order.storage.copy(notifyBuyer = false)
+                else order.storage.copy(notifyWorker = false)
+            orders[id] = order.copy(storage = storage)
+            changed()
+        }
+    }
+
     private fun save(order: Commission): Commission {
+        indexNotices(order)
         orders[order.id] = order
         if (order.settled) {
             // Never prune unpaid refunds, uncollected deliveries or returned goods.
             history(order.buyer).filter { it.settled && it.buyer == order.buyer }.drop(16)
-                .forEach { orders.remove(it.id) }
+                .forEach {
+                    orders.remove(it.id)
+                    pending[it.buyer]?.remove(it.id)
+                    pending[it.worker]?.remove(it.id)
+                }
         }
         changed()
         return order
@@ -194,7 +234,11 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         schedule()
     }
 
-    private fun refund(order: Commission) = save(order.copy(refunded = credit(order.buyer, order.price)))
+    private fun refund(order: Commission): Commission {
+        val returning = order.worker != order.buyer && orders[order.id]?.active == true
+        val storage = order.storage.copy(notifyBuyer = true, notifyWorker = returning || order.storage.notifyWorker)
+        return save(order.copy(refunded = credit(order.buyer, order.price), storage = storage))
+    }
 
     private var nextReminder = 0L
     private var previousLead = 0
@@ -223,16 +267,28 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
         }
     }
 
+    fun reissue(order: Commission, player: UUID): Commission? {
+        if (orders[order.id] !== order || order.buyer != player || order.state != CommissionState.OPEN ||
+            order.storage.issue == Int.MAX_VALUE) return null
+        return save(order.copy(storage = order.storage.copy(
+            issue = order.storage.issue + 1, seal = UUID.randomUUID().toString())))
+    }
+
+    fun resolve(order: Commission): Commission? {
+        if (orders[order.id] !== order || !order.active) return null
+        return refund(order.copy(state = CommissionState.CANCELLED, cancellation = "operator"))
+    }
+
     fun accept(order: Commission, id: UUID, name: String, account: String = name,
                privateNames: List<String> = emptyList()): Commission? {
-        if (orders[order.id] !== order || order.state != CommissionState.OPEN || id == order.buyer || atLimit(id)) return null
+        if (orders[order.id] !== order || !order.invited(id) || atLimit(id)) return null
         nextReminder = 0
         return save(order.copy(worker = id, supplier = name, state = CommissionState.ACCEPTED,
             storage = order.storage.copy(workerName = account, privateNames = privateNames)))
     }
 
-    fun decline(order: Commission): Commission? {
-        if (orders[order.id] !== order || order.state != CommissionState.OPEN) return null
+    fun decline(order: Commission, player: UUID): Commission? {
+        if (orders[order.id] !== order || !order.invited(player)) return null
         return refund(order.copy(state = CommissionState.DECLINED))
     }
 
@@ -259,7 +315,8 @@ internal class CommissionBook(private val ledger: PurseLedger, private val chang
             order.storage.copy(cargo = order.storage.cargo + goods.map { it.copy() })
         }
         val progress = order.copy(delivered = order.delivered + count,
-            storage = if (privateNames == storage.privateNames) storage else storage.copy(privateNames = privateNames))
+            storage = storage.copy(privateNames = privateNames, notifyBuyer = true,
+                notifyWorker = order.delivered + count == order.quantity))
         if (progress.delivered < order.quantity) return save(progress)
         if (!credit(id, order.price)) return null
         return save(progress.copy(state = CommissionState.PAID, cancellation = ""))

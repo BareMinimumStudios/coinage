@@ -96,9 +96,9 @@ Need a dozen golden apples for a festival? Use a blank **Shop Contract** and cho
 
 Ordering a steel sword? With **Temper and Tang**, ask for a Fine or better blade with Honed and Keen II. You can also specify armor finishes and bow quality. With **Root and Remedy**, request a particular recipe and minimum batch quality.
 
-Set a total payment and a deadline like `2d 6h 30m`. Add a title and notes, then sign with your player name, nickname, a custom name or **Private**. Hand the scroll to the supplier. They can review each stack and deliver in batches. The coins stay in escrow until the final delivery.
+Set a total payment and a deadline like `2d 6h 30m`. Add a title and notes, then sign with your player name, nickname, a custom name or **Private**. Enter an online account name to reserve the job for one player, or leave it open to anyone with the scroll. Hand it to the supplier. They can review each stack and deliver in batches. The coins stay in escrow until the final delivery.
 
-Open **Orders** in your purse to track requests, deliver items or collect finished work. Your items keep their names, enchantments and wear.
+Open **Orders** in your purse to track requests, deliver items or collect finished work. Lost the scroll? Before anyone accepts, use **Replace scroll** with a blank contract. Coinage alerts you when a batch arrives, payment clears or a refund is ready.
 
 <a href="docs/screenshots/50-item-commission.webp"><img src="docs/screenshots/50-item-commission.webp" loading="lazy" decoding="async" alt="Willow Farm orders 12 golden apples and an anonymous supplier delivers them in two batches" width="736"></a>
 
@@ -170,6 +170,9 @@ Coins stack to 100. The default rates are 100 bronze to 1 silver, 100 silver to 
 | Command | Use |
 | --- | --- |
 | `/coinage commissions` | Review your orders, deliver items or collect a delivery. |
+| `/coinage commissions inspect <account or ID>` | Operators can check an order and its delivery progress. |
+| `/coinage commissions resolve <ID> refund` | Operators can close an unfinished order and return coins and goods. |
+| `/coinage balance offline <name or UUID>` | Operators can check a saved purse balance. |
 | `/coinage balance` | Check your purse balance. |
 | `/coinage rates` | Show the server's exchange rates. |
 | `/coinage deposit` | Deposit currency from your inventory. |

@@ -17,6 +17,9 @@ internal class PurseLedger : SavedData() {
     val commissions = CommissionBook(this, ::setDirty)
     private var server: MinecraftServer? = null
     private val balances = HashMap<UUID, Long>()
+    val accounts = PurseAccounts(::setDirty)
+
+    fun known(player: UUID) = player in balances || accounts.name(player) != null
 
     private val autoCollectPlayers = HashSet<UUID>()
 
@@ -68,6 +71,7 @@ internal class PurseLedger : SavedData() {
         val purseBalances = CompoundTag()
         balances.forEach { (player, balance) -> purseBalances.putLong(player.toString(), balance) }
         tag.put("balances", purseBalances)
+        tag.put("accounts", PurseAccounts.codec.encodeStart(NbtOps.INSTANCE, accounts.snapshot()).getOrThrow())
         val ops = registries.createSerializationContext(NbtOps.INSTANCE)
         tag.put("commissions", CommissionBook.codec.encodeStart(ops, commissions.encode()).getOrThrow())
         tag.put("contracts", Contracts.codec.encodeStart(NbtOps.INSTANCE, contracts.snapshot()).getOrThrow())
@@ -88,6 +92,9 @@ internal class PurseLedger : SavedData() {
 
         internal fun load(tag: CompoundTag, registries: HolderLookup.Provider? = null): PurseLedger {
             val ledger = PurseLedger()
+            tag.get("accounts")?.let { saved ->
+                PurseAccounts.codec.parse(NbtOps.INSTANCE, saved).result().ifPresent(ledger.accounts::restore)
+            }
             tag.get("commissions")?.let { saved ->
                 val ops = registries?.createSerializationContext(NbtOps.INSTANCE) ?: NbtOps.INSTANCE
                 ledger.commissions.decode(CommissionBook.codec.parse(ops, saved).getOrThrow())

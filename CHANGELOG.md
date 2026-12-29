@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Commission items with a Shop Contract. Choose exact, any variant or custom requirements, add notes and set a deadline. Both players can sign with a display name or privately.
 - Specify Temper and Tang grades, traits, ranked finishes and bow quality, or a Root and Remedy recipe and minimum batch quality.
 - Review stacks before each delivery and track orders in the purse. Escrow pays the supplier on completion and returns coins and partial deliveries on cancellation or expiry.
+- Invite a specific player to a commission or replace an unsigned scroll from Orders without reserving coins twice.
+- Receive delivery, payment and refund notices, including updates missed while offline.
+- Operators can refund unfinished commissions and check offline purse balances by name or UUID. Remnant can supply missing offline profiles when installed.
 - Configure minimum and maximum durations and deadline reminders in Fzzy Config. Operators can inspect commission participants.
 - Use the minus and plus buttons to adjust an order one offer at a time. Market arrows compare the current price with the base price.
 - Review the signer and stack size on a parchment screen before signing shop contracts.

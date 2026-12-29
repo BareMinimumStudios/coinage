@@ -122,7 +122,13 @@ internal data class OrderStorage(
     val created: Long = 0,
     val buyerWarned: Boolean = false,
     val workerWarned: Boolean = false,
-    val privateNames: List<String> = emptyList()
+    val privateNames: List<String> = emptyList(),
+    val recipient: String = "",
+    val recipientName: String = "",
+    val seal: String = "",
+    val issue: Int = 0,
+    val notifyBuyer: Boolean = false,
+    val notifyWorker: Boolean = false
 ) {
     companion object {
         val codec: Codec<OrderStorage> = RecordCodecBuilder.create { b ->
@@ -133,7 +139,13 @@ internal data class OrderStorage(
                 Codec.LONG.fieldOf("created").forGetter(OrderStorage::created),
                 Codec.BOOL.fieldOf("buyer_warned").forGetter(OrderStorage::buyerWarned),
                 Codec.BOOL.fieldOf("worker_warned").forGetter(OrderStorage::workerWarned),
-                Codec.STRING.listOf().optionalFieldOf("private_names", emptyList()).forGetter(OrderStorage::privateNames)
+                Codec.STRING.listOf().optionalFieldOf("private_names", emptyList()).forGetter(OrderStorage::privateNames),
+                Codec.STRING.optionalFieldOf("recipient", "").forGetter(OrderStorage::recipient),
+                Codec.STRING.optionalFieldOf("recipient_name", "").forGetter(OrderStorage::recipientName),
+                Codec.STRING.optionalFieldOf("seal", "").forGetter(OrderStorage::seal),
+                Codec.intRange(0, Int.MAX_VALUE).optionalFieldOf("issue", 0).forGetter(OrderStorage::issue),
+                Codec.BOOL.optionalFieldOf("notify_buyer", false).forGetter(OrderStorage::notifyBuyer),
+                Codec.BOOL.optionalFieldOf("notify_worker", false).forGetter(OrderStorage::notifyWorker)
             ).apply(b, ::OrderStorage)
         }
     }

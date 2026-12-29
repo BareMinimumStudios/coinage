@@ -19,6 +19,9 @@ internal class PurseLedger : SavedData() {
     val commissions = CommissionBook(this, ::setDirty)
     private var server: MinecraftServer? = null
     private val balances = HashMap<UUID, Long>()
+    val accounts = PurseAccounts(::setDirty)
+
+    fun known(player: UUID) = player in balances || accounts.name(player) != null
 
     private val autoCollectPlayers = HashSet<UUID>()
 
@@ -69,6 +72,7 @@ internal class PurseLedger : SavedData() {
     companion object {
         internal val codec: Codec<PurseLedger> = RecordCodecBuilder.create { instance ->
             instance.group(
+                PurseAccounts.codec.optionalFieldOf("accounts", emptyMap()).forGetter<PurseLedger> { it.accounts.snapshot() },
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).fieldOf("balances")
                     .forGetter<PurseLedger> { it.balances.toMap() },
                 UUIDUtil.STRING_CODEC.listOf().optionalFieldOf("auto_collect", emptyList())
@@ -78,8 +82,9 @@ internal class PurseLedger : SavedData() {
                 CommissionBook.codec.optionalFieldOf("commissions", emptyList())
                     .forGetter<PurseLedger> { it.commissions.encode() },
                 ShopMarket.codec.optionalFieldOf("shop_market").forGetter<PurseLedger> { Optional.of(it.shopMarket) }
-            ).apply(instance) { values, autoCollect, signatures, orders, market ->
+            ).apply(instance) { names, values, autoCollect, signatures, orders, market ->
                 PurseLedger().apply {
+                    accounts.restore(names)
                     contracts.restore(signatures)
                     commissions.decode(orders)
                     autoCollectPlayers.addAll(autoCollect)

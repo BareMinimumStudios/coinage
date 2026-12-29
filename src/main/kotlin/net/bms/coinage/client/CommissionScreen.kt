@@ -75,9 +75,10 @@ internal class CommissionScreen(
     private var nickname = ""
     private var identity = OrderIdentity.ACCOUNT
     private var alias = ""
+    private var recipient = ""
     private var notice = page?.notice.orEmpty()
     private var pending = 0L
-    private var confirm = false
+    private var confirm: CommissionAction? = null
     private var received = System.nanoTime()
     private var batch = ""
     private var stackPage = 0
@@ -112,7 +113,7 @@ internal class CommissionScreen(
         notice = ""
         if (next == Step.INFO) infoPage = 0
         step = next
-        confirm = false
+        confirm = null
         rebuildWidgets()
     }
 
@@ -141,7 +142,7 @@ internal class CommissionScreen(
         if (reply.order == null && notice.isNotEmpty()) return
         page = reply
         received = System.nanoTime()
-        confirm = false
+        confirm = null
         step = if (reply.stacks.isEmpty()) Step.ORDER else Step.PREVIEW
         if (step == Step.PREVIEW) {
             stackPage = 0
@@ -405,7 +406,11 @@ internal class CommissionScreen(
     private fun sign() {
         val buyer = step == Step.SIGN
         if (buyer) {
-            field("caption", 12, 60, 244, caption) { caption = it }.setHint(label("caption_hint"))
+            field("recipient", 142, 60, 114, recipient, 16) { recipient = it }.apply {
+                setHint(label("anyone"))
+                setTooltip(ShopTips.hint(label("recipient"), label("recipient_hint")))
+            }
+            field("caption", 12, 60, 124, caption) { caption = it }.setHint(label("caption_hint"))
             field("notes", 12, 92, 244, notes, 120) { notes = it }.setHint(label("notes_hint"))
         }
         OrderIdentity.entries.forEachIndexed { i, option ->
@@ -442,7 +447,8 @@ internal class CommissionScreen(
                 send(CommissionRequest(CommissionAction.FUND, progress = blanks,
                     itemId = BuiltInRegistries.ITEM.getId(entry.stack.item), slot = entry.slot,
                     quantity = quantity.toInt(), price = checkNotNull(amount), seconds = checkNotNull(OrderTime.parse(duration, unit)),
-                    offhand = hand == InteractionHand.OFF_HAND, terms = terms, identity = identity, alias = chosenAlias))
+                    offhand = hand == InteractionHand.OFF_HAND, terms = terms, identity = identity, alias = chosenAlias,
+                    recipient = recipient.trim()))
             } else {
                 val order = checkNotNull(page?.order)
                 send(CommissionRequest(CommissionAction.ACCEPT, order.id, order.revision, identity = identity, alias = chosenAlias))
@@ -468,22 +474,31 @@ internal class CommissionScreen(
             button(label(key), 137, 164, 119, true) { send(CommissionRequest(type, order.id, order.revision)) }
         }
         when {
-            confirm -> {
+            confirm != null -> {
                 button(Component.translatable("gui.back"), 12, 164, 119) { go(Step.ORDER) }
-                action("confirm", if (order.state == CommissionState.OPEN && !buyer)
-                    CommissionAction.DECLINE else CommissionAction.CANCEL)
+                action("confirm", checkNotNull(confirm))
+            }
+            buyer && order.state == CommissionState.OPEN -> {
+                button(label("cancel"), 12, 164, 79) {
+                    confirm = CommissionAction.CANCEL
+                    rebuildWidgets()
+                }
+                button(label("reissue"), 95, 164, 94, true) {
+                    confirm = CommissionAction.REISSUE
+                    rebuildWidgets()
+                }.setTooltip(ShopTips.hint(label("reissue"), label("replace_hint")))
+                button(label("refresh"), 193, 164, 63) { browse(view.tab, view.page) }
             }
             order.active -> {
                 val open = order.state == CommissionState.OPEN
                 if (order.cancellation != me.toString()) {
                     val key = when {
-                        open && !buyer -> "decline"
-                        open -> "cancel"
+                        open -> "decline"
                         order.cancellation.isNotEmpty() -> "agree"
                         else -> "ask"
                     }
                     button(label(key), 12, 164, 119) {
-                        confirm = true
+                        confirm = if (open) CommissionAction.DECLINE else CommissionAction.CANCEL
                         rebuildWidgets()
                     }
                 }
@@ -631,6 +646,7 @@ internal class CommissionScreen(
             Step.SIGN, Step.ACCEPT -> {
                 if (step == Step.SIGN) {
                     text(label("caption").string, 12, 49)
+                    text(label("recipient").string, 142, 49)
                     text(label("notes").string, 12, 81)
                     val time = OrderTime.format(OrderTime.parse(duration, unit) ?: 0)
                     text(time, 247 - font.width(time), 30, ShopTheme.GOLD)
@@ -660,8 +676,9 @@ internal class CommissionScreen(
                     if (view.tab == null) text(label("review_hint").string, 12, 28, ShopTheme.MUTED)
                     text(label("customer").string, 12, 73, ShopTheme.MUTED)
                     right(order.customer, 73, ShopTheme.INK)
-                    text(label("supplier").string, 12, 86, ShopTheme.MUTED)
-                    right(order.supplier.ifEmpty { label("unsigned").string }, 86, ShopTheme.INK)
+                    text(label(if (order.state == CommissionState.OPEN) "recipient" else "supplier").string, 12, 86, ShopTheme.MUTED)
+                    val openRequest = order.state == CommissionState.OPEN && order.buyer == player?.uuid
+                    right(order.supplier.ifEmpty { label(if (openRequest) "anyone" else "unsigned").string }, 86, ShopTheme.INK)
                     coins(order.price, 100, when {
                         order.paid -> "paid"
                         order.refunded -> "refunded"
@@ -676,7 +693,7 @@ internal class CommissionScreen(
                         right(label("time_left", OrderTime.format(seconds.toInt())).string, 116, ShopTheme.MUTED, 116)
                     } else if (order.remaining > 0) right(label("remaining", order.remaining).string, 116)
                     bar(done, total, 129)
-                    text(hint(order), 12, 143, if (confirm) ShopTheme.ERROR else ShopTheme.MUTED)
+                    text(hint(order), 12, 143, if (confirm != null) ShopTheme.ERROR else ShopTheme.MUTED)
                 }
             }
             Step.INFO -> if (order != null) {
@@ -711,14 +728,15 @@ internal class CommissionScreen(
                 "bad_duration" -> label(notice, OrderTime.format(limits.first), OrderTime.format(limits.last))
                 else -> label(notice)
             }
-            text(error.string, 12, 185, ShopTheme.ERROR)
+            text(error.string, 12, 185, if (notice == "replaced") ShopTheme.SUCCESS else ShopTheme.ERROR)
         }
     }
 
     private fun hint(order: Commission): String {
         val buyer = player?.uuid == order.buyer
         return label(when {
-            confirm -> "sure"
+            confirm == CommissionAction.REISSUE -> "replace_hint"
+            confirm != null -> "sure"
             order.refundable -> "capacity"
             order.refunded -> "returned"
             order.paid && order.remaining == 0 -> "complete"

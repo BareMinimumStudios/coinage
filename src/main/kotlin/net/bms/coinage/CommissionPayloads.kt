@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.world.item.ItemStack
 
 internal enum class CommissionAction {
-    HISTORY, FUND, ACCEPT, DECLINE, DELIVER, COLLECT, CANCEL, REFUND, PREVIEW, NICKNAME
+    HISTORY, FUND, ACCEPT, DECLINE, DELIVER, COLLECT, CANCEL, REFUND, PREVIEW, NICKNAME, REISSUE
 }
 
 internal data class CommissionRequest(
@@ -26,7 +26,8 @@ internal data class CommissionRequest(
     val alias: String = "",
     val tab: OrderTab? = null,
     val preview: Long = 0,
-    val selection: Long = 0
+    val selection: Long = 0,
+    val recipient: String = ""
 ) : CustomPacketPayload {
     override fun type() = ShopEditPayloads.COMMISSION
 
@@ -47,7 +48,7 @@ internal data class CommissionRequest(
                                 repeat(readVarInt().also { require(it in 0..5) }) {
                                     require(put(readUtf(12), readUtf(80)) == null)
                                 }
-                            })
+                            }), recipient = readUtf(16)
                     )
                 }
                 else -> request
@@ -87,6 +88,7 @@ internal data class CommissionRequest(
                             writeUtf(key, 12)
                             writeUtf(rule, 80)
                         }
+                        writeUtf(value.recipient, 16)
                     }
                     else -> Unit
                 }

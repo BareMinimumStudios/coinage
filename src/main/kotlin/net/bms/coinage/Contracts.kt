@@ -89,7 +89,7 @@ internal class Contracts(private val changed: () -> Unit) {
         fun review(player: ServerPlayer, hand: InteractionHand): Boolean {
             val held = player.getItemInHand(hand)
             val commission = ShopEditorData.commission(held)
-            if (commission.isNotEmpty()) return CommissionService.review(player, commission)
+            if (commission.isNotEmpty()) return CommissionService.review(player, commission, held)
             val count = held.count
             if (!canSign(player, hand, count)) return false
             // A freshly crafted or handed-over stack must reach the client before the review.

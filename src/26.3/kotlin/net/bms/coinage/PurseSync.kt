@@ -27,6 +27,7 @@ internal object PurseSync {
         val session = state.sessions.getOrPut(player.uuid) { Session() }
         val now = System.nanoTime()
         if (session.lastHello != 0L && now - session.lastHello < 500_000_000L) return
+        if (session.lastHello == 0L) PurseLedger.get(player.level().server ?: return).accounts.remember(player)
         session.lastHello = now
         session.balance = -1
         state.dirty.add(player.uuid)
