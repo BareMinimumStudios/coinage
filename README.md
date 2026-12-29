@@ -33,11 +33,18 @@ By pokesmells and Bare Minimum Studios.
 <a href="docs/screenshots/41-orchard-market.webp"><img src="docs/screenshots/41-orchard-market.webp" loading="lazy" decoding="async" alt="A walk past priced merchant crates and a glass display case at the orchard stall" width="736"></a>
 </p>
 
-A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the item count and total before you trade.
+A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the quantity and total before selecting **Buy** or **Sell**. Item trades stay at a fixed price, even when coin prices change.
 
 <p align="center">
 <a href="docs/screenshots/01-player-shop.webp"><img src="docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" width="360"></a>
 <a href="docs/screenshots/03-bulk-order.webp"><img src="docs/screenshots/03-bulk-order.webp" loading="lazy" decoding="async" alt="Bulk order with the total in coins" width="360"></a>
+</p>
+
+Open the purse without losing your place. While it’s open, scrolling leaves the offers underneath alone. If another customer changes the shop before you confirm, choose the quantity again and check the new total.
+
+<p align="center">
+<a href="docs/screenshots/46-purse-overlay.webp"><img src="docs/screenshots/46-purse-overlay.webp" loading="lazy" decoding="async" alt="Choosing coins from the purse without leaving the shop" width="360"></a>
+<a href="docs/screenshots/47-barter-order.webp"><img src="docs/screenshots/47-barter-order.webp" loading="lazy" decoding="async" alt="A loaf of bread for two emeralds at a fixed price" width="360"></a>
 </p>
 
 ### Pick a display
@@ -66,11 +73,11 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 
 Open **Settings → Shop tools** to name your shop, copy offers between counters and check earnings after staff pay. Pawn shops show spending instead. Item trades have their own count.
 
-Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. In the example below, two silver in sales minus 30 bronze in staff pay leaves one silver and 70 bronze. Market Manager keeps the last six trades for each item.
+Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. Willow Farm took in one silver and ten bronze from two coin orders. The bread sold for emeralds counts as a separate item trade. Market Manager shows the last six trades for each item.
 
 <p align="center">
 <a href="docs/screenshots/39-shop-tools.webp"><img src="docs/screenshots/39-shop-tools.webp" loading="lazy" decoding="async" alt="Shop tools showing sales, payroll and net earnings" width="360"></a>
-<a href="docs/screenshots/40-price-history.webp"><img src="docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history for a four-carrot order" width="360"></a>
+<a href="docs/screenshots/40-price-history.webp"><img src="docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history showing five bronze per carrot" width="360"></a>
 </p>
 
 ### Manage stock and payments
@@ -91,7 +98,7 @@ Craft a **Shop Contract** with paper and an ink sac. Use it to review the stack,
 - Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.
 
 <p align="center">
-<a href="docs/screenshots/42-contract.webp"><img src="docs/screenshots/42-contract.webp" loading="lazy" decoding="async" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract" width="736"></a>
+<a href="docs/screenshots/42-contract.webp"><img src="docs/screenshots/42-contract.webp" loading="lazy" decoding="async" alt="From signing a contract to hiring Hazel as a manager for 25 bronze a day and 5% commission" width="736"></a>
 </p>
 
 ## Set prices across the server
@@ -118,6 +125,11 @@ Choose **History** on an item in Market Manager to compare recent prices and bun
 
 Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
 
+<p align="center">
+<a href="docs/screenshots/05-villager-trading.webp"><img src="docs/screenshots/05-villager-trading.webp" loading="lazy" decoding="async" alt="A librarian sells a book for ten bronze" width="360"></a>
+<a href="docs/screenshots/06-easynpc-trading.webp"><img src="docs/screenshots/06-easynpc-trading.webp" loading="lazy" decoding="async" alt="An Easy NPC merchant sells an apple for ten bronze" width="360"></a>
+</p>
+
 [Shop guide and operator commands](docs/shop-management.md) · [Full screenshot gallery](docs/screenshots/)
 
 ## Upgrading from 0.1.x
@@ -139,7 +151,7 @@ The [target files](targets/) record the versions used to build and test each rel
 
 ## Use the purse
 
-Press **B** in game or run `/coinage purse`. The purse button appears only in your inventory, the Creative inventory tab and Coinage shops. The walnut-and-gold popup shows your selection beside the four coin icons. Use the arrows to adjust the number of coins for each denomination. Hold **Shift** to adjust by ten. The extraction button withdraws the selected coins, and **Ctrl**-clicking it puts the selected value into one money bag. **Shift**-click the purse icon to deposit all currency from your inventory. Hold **Shift + Ctrl** while clicking the extraction button to withdraw the full balance as coins if they fit.
+Press **B** in game or run `/coinage purse`. The balance display hides while a Minecraft notification occupies the same corner. The purse button appears only in your inventory, the Creative inventory tab and Coinage shops. The walnut-and-gold popup shows your selection beside the four coin icons. Use the arrows to adjust the number of coins for each denomination. Hold **Shift** to adjust by ten. The extraction button withdraws the selected coins, and **Ctrl**-clicking it puts the selected value into one money bag. **Shift**-click the purse icon to deposit all currency from your inventory. Hold **Shift + Ctrl** while clicking the extraction button to withdraw the full balance as coins if they fit.
 
 Coins stack to 100. The default rates are 100 bronze to 1 silver, 100 silver to 1 gold, and 100 gold to 1 platinum. Servers can change the three ratios in Fzzy Config. Enter plain amounts in bronze or use expressions such as `2 * silver + 5 * bronze`. Press Tab in a command to complete a coin name and see its value in bronze.
 

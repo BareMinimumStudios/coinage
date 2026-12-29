@@ -23,7 +23,7 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 ## Coins and purses
 
 - **Bronze, silver, gold, and platinum.** Each coin tier stacks to 100. By default, 100 coins equal one coin of the next tier. Servers can adjust those rates.
-- **A purse for every player.** Press **B** in game or run `/coinage purse`. The button appears only in your inventory, the Creative inventory tab and Coinage shops. Use the walnut-and-gold popup to withdraw coins or bundle money into bags. Use `/coinage pay` when player payments are enabled.
+- **A purse for every player.** Press **B** in game or run `/coinage purse`. The button appears only in your inventory, the Creative inventory tab and Coinage shops. Use the popup to withdraw coins or fill a money bag. The balance display steps aside for Minecraft notifications. Use `/coinage pay` when player payments are enabled.
 - **Optional automatic collection.** Run `/coinage autocollect toggle` to send picked-up coins directly to your purse.
 - **Piggy banks and money bags.** Store spare change or carry a fixed amount in a bag. If the server drops purse money on death, compatible versions of You're in Grave Danger and GraveStone Mod can capture the dropped bag.
 
@@ -33,11 +33,18 @@ Coinage gives your world a physical currency and places to spend it. Pick up coi
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/41-orchard-market.webp" loading="lazy" decoding="async" alt="A walk past priced merchant crates and a glass display case at the orchard stall" style="width: min(100%, 736px); height: auto;"></a>
 </p>
 
-A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the item count and total before you trade.
+A **shop** sells your stock. A **pawn shop** buys goods from visitors and puts them in a separate register. Set a coin price or ask for an item in exchange. Use **−** and **+** to adjust an order, or choose **Once**, **Stack** or **Max**. Check the quantity and total before selecting **Buy** or **Sell**. Item trades stay at a fixed price, even when coin prices change.
 
 <p align="center" style="text-align: center;">
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/01-player-shop.webp" loading="lazy" decoding="async" alt="Shop selling items" style="width: min(100%, 360px); height: auto;"></a>
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/03-bulk-order.webp" loading="lazy" decoding="async" alt="Bulk order with the total in coins" style="width: min(100%, 360px); height: auto;"></a>
+</p>
+
+Open the purse without losing your place. While it’s open, scrolling leaves the offers underneath alone. If another customer changes the shop before you confirm, choose the quantity again and check the new total.
+
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/46-purse-overlay.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/46-purse-overlay.webp" loading="lazy" decoding="async" alt="Choosing coins from the purse without leaving the shop" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/47-barter-order.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/47-barter-order.webp" loading="lazy" decoding="async" alt="A loaf of bread for two emeralds at a fixed price" style="width: min(100%, 360px); height: auto;"></a>
 </p>
 
 ### Pick a display
@@ -66,11 +73,11 @@ Sneak and use a shop in the air to choose a design before placing it. A counter 
 
 Open **Settings → Shop tools** to name your shop, copy offers between counters and check earnings after staff pay. Pawn shops show spending instead. Item trades have their own count.
 
-Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. In the example below, two silver in sales minus 30 bronze in staff pay leaves one silver and 70 bronze. Market Manager keeps the last six trades for each item.
+Select a product, then choose **Paste as new** at the destination. This copies the offer and leaves stock and money in place. The summary covers the last nine orders. Willow Farm took in one silver and ten bronze from two coin orders. The bread sold for emeralds counts as a separate item trade. Market Manager shows the last six trades for each item.
 
 <p align="center" style="text-align: center;">
 <a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/39-shop-tools.webp" loading="lazy" decoding="async" alt="Shop tools showing sales, payroll and net earnings" style="width: min(100%, 360px); height: auto;"></a>
-<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history for a four-carrot order" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/40-price-history.webp" loading="lazy" decoding="async" alt="Market history showing five bronze per carrot" style="width: min(100%, 360px); height: auto;"></a>
 </p>
 
 ### Manage stock and payments
@@ -91,7 +98,7 @@ Craft a **Shop Contract** with paper and an ink sac. Use it to review the stack,
 - Choose a daily wage, a commission, both or neither. The first eligible coin order each Minecraft day triggers the wage. Barter and purchases by the owner or staff don’t count.
 
 <p align="center" style="text-align: center;">
-<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp" loading="lazy" decoding="async" alt="Choosing a role, daily wage and commission, then hiring a manager with a signed contract" style="width: min(100%, 736px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/42-contract.webp" loading="lazy" decoding="async" alt="From signing a contract to hiring Hazel as a manager for 25 bronze a day and 5% commission" style="width: min(100%, 736px); height: auto;"></a>
 </p>
 
 ## Set prices across the server
@@ -117,6 +124,11 @@ Choose **History** on an item in Market Manager to compare recent prices and bun
 ## Trade with villagers and NPCs
 
 Villagers and wandering traders show **You pay** and **You get** with coin icons and counts. Pay from your purse on eligible trades. Easy NPC can open a named shop by command or use shared market prices in its own trading screen. Pack makers can customize merchant offers and coin drops with datapacks.
+
+<p align="center" style="text-align: center;">
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/05-villager-trading.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/05-villager-trading.webp" loading="lazy" decoding="async" alt="A librarian sells a book for ten bronze" style="width: min(100%, 360px); height: auto;"></a>
+<a href="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.webp"><img src="https://raw.githubusercontent.com/BareMinimumStudios/coinage/main/docs/screenshots/06-easynpc-trading.webp" loading="lazy" decoding="async" alt="An Easy NPC merchant sells an apple for ten bronze" style="width: min(100%, 360px); height: auto;"></a>
+</p>
 
 [Shop guide and operator commands](https://github.com/BareMinimumStudios/coinage/blob/main/docs/shop-management.md) · [Full screenshot gallery](https://github.com/BareMinimumStudios/coinage/tree/main/docs/screenshots)
 

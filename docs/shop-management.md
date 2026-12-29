@@ -2,6 +2,16 @@
 
 Choose **Manage** to open the side tabs. Hover over an icon to see its name. Choose **Offers** to return to the customer view.
 
+## Buy or sell
+
+Choose an offer to check the total. Each tap of **−** or **+** changes the order by one bundle. **Once** selects one bundle, **Stack** aims for a stack, and **Max** checks what you and the shop can trade right now. If you click quickly, wait for the updated total before you confirm. If the shop changes in the meantime, select the amount again.
+
+![Three bundles of wheat cost 90 bronze](screenshots/03-bulk-order.webp)
+
+You can open the purse without changing shop pages. Close it to scroll through offers again. Recipe viewers stay on screen. The balance overlay briefly hides when a Minecraft notification occupies the same corner.
+
+![Purse open above the first page of Willow Farm](screenshots/46-purse-overlay.webp)
+
 ## Name a shop and copy offers
 
 Open **Manage → Settings → Shop tools** as the owner or an operator. Enter a name of up to 32 characters and select **Save**. Clear the field and save to restore the default title. The name appears above the customer offers. It doesn't change the command used to open a shop remotely.
@@ -26,7 +36,11 @@ Look toward a shop from within 12 blocks. The icon turns to face you. It can tak
 
 Turn off **Shop icons** in the client settings to hide these warnings. The text still shows availability. Price previews have a separate switch.
 
-![Owner view showing a full register, a sold-out offer and low stock from left to right](screenshots/30-shop-alerts.webp)
+![Owner view showing low stock, a sold-out offer and a full register from left to right](screenshots/30-shop-alerts.webp)
+
+Replacing a shop clears its warnings. On a hanging shop, look beside the chain for the low-stock icon.
+
+![Hanging hook with a low stock warning beside the chain](screenshots/32-chain-hook.webp)
 
 ## Display performance
 
@@ -53,19 +67,25 @@ To remove an offer, click the trash can and check the offer number and item. Cho
 
 ![Choosing a product from the inventory](screenshots/17-choose-product.webp)
 
-The price covers the entire stack. At the default rates, `200` buys four diamonds for two silver in this example. A regular shop sells the diamonds. A pawn shop buys them from the customer.
+The price covers the whole bundle. Seed Exchange pays 120 bronze for two wheat. At the default rates that’s one silver and 20 bronze.
 
-![Setting a pawn shop payout for four diamonds](screenshots/16-pawn-editor.webp)
+![Setting a payout of 120 bronze for two wheat](screenshots/16-pawn-editor.webp)
 
-![A pawn shop paying two emeralds for three apples](screenshots/11-barter.webp)
+![Willow Farm asks for two emeralds per loaf of bread](screenshots/11-barter.webp)
+
+The customer sees the requested item and count. **Fixed pricing** stays visible even if the customer can’t afford the order.
+
+![One loaf of bread costs two emeralds](screenshots/47-barter-order.webp)
 
 Choose a filled **Money Bag** as the payment item to require a matching physical pouch. Hover over the offer to see the coins inside. Each trade needs its own matching pouch. For example, buying twice requires two pouches with 20 silver and 3 bronze each. Choose **Coins** instead to accept the equivalent value without requiring a bag.
 
-![A pouch payment and an ordinary coin price](screenshots/18-pouch-payment.webp)
+![Hovering over the diamond offer shows a bag worth 20 silver and 3 bronze](screenshots/18-pouch-payment.webp)
 
-When selling to a pawn shop, choose **Once**, **Stack** or **Max**. Use **−** and **+** to change the order by one offer at a time, up to 64 offers. If the shop buys four apples at a time, pressing **+** once takes the order from four apples to eight. Check the payout before selecting **Sell**.
+![A diamond costs one filled bag](screenshots/19-pouch-order.webp)
 
-![Selling two apples for two emeralds](screenshots/22-pawn-bulk.webp)
+A pawn shop buys from you. At Seed Exchange, pressing **+** once takes the order from two wheat to four. Check the payout before selecting **Sell**. You can trade up to 64 bundles at once.
+
+![Selling two wheat for one silver and 20 bronze](screenshots/22-pawn-bulk.webp)
 
 ## Stock and purchases
 
@@ -83,9 +103,11 @@ Hover over **?** for a quick explanation. Click it to keep the instructions open
 - **Refund** returns the remaining coin balance to your purse.
 - **Purchases** lists recent orders. With automation enabled, hoppers can take purchases from the register. They cannot take payment items.
 
-Scroll through the trade history or use the arrows below the receipts.
+Scroll through the trade history or use the arrows below the receipts. The shop records what changed hands, including item payments.
 
-![Purchases paid in emeralds and silver](screenshots/21-pawn-purchases.webp)
+![Rowan and Hazel bought bread and wheat at Willow Farm](screenshots/49-recent-trades.webp)
+
+![Hazel sold carrots and wheat to the pawn shop](screenshots/21-pawn-purchases.webp)
 
 Each register has 27 slots. Anything that won’t fit in your inventory stays there. Even an inexhaustible pawn shop needs space for the goods it buys. A full register stops purchases that won’t fit before money or items change hands.
 
@@ -109,9 +131,8 @@ Both shelf levels show the same product. Hang a single hook below a chain or bea
 
 Item payments use the requested item’s icon and count. Their prices stay fixed even when the shared market is enabled. Each single-product display shows the quantity per trade in gold and the base price beside it or below it. The items on display are decorative. A shelf marked **×4** with two silver coins sells four items for two silver.
 
-![Display case, shelf, hanging hook and merchant crates holding logs and ingots](screenshots/31-shop-placement.webp)
-![Glass display case and two-tier shelf](screenshots/13-case-shelf.webp)
-![Hanging hook with a low stock warning beside the chain](screenshots/32-chain-hook.webp)
+![A glass case next to four produce crates at the orchard stall](screenshots/31-shop-placement.webp)
+![A bookshelf, hanging apple and diamond display case](screenshots/13-case-shelf.webp)
 ![Market blanket and window sill](screenshots/15-blanket-sill.webp)
 
 Look at the shop to see up to three offers at their base prices. The coin amount buys the whole quantity shown. Open the shop for current market prices. In client settings, **Show shop prices** controls this preview separately from your purse balance.
@@ -124,7 +145,7 @@ To move a pinned item, click the block icon. Cycle through the positions and cli
 
 Click the finish name to cycle through 11 woods on cases, shelves and hooks. Blankets have 16 colors and window sills have two finishes. The counter and merchant crate each have one finish. Drag in the preview to inspect the shop from another angle. This only changes your view.
 
-![Merchant crates displaying swords, bread, apples, oak logs and netherite ingots](screenshots/33-merchant-crates.webp)
+![Merchant crates displaying oak logs, apples and iron ingots](screenshots/33-merchant-crates.webp)
 
 ![Orange blanket in the display editor](screenshots/29-blanket-preview.webp)
 
@@ -139,6 +160,8 @@ Click the finish name to cycle through 11 woods on cases, shelves and hooks. Bla
 3. The owner holds it in their main hand and opens **Manage → Staff**.
 4. Choose the role, agree on any pay and select **Hire**. Each successful hire consumes one signed contract. Only give contracts to owners you want to work for.
 
+![Hazel reviews three contracts before signing](screenshots/48-contract-signing.webp)
+
 | Role | Access |
 | --- | --- |
 | Clerk | Add stock |
@@ -149,16 +172,16 @@ Shop owners control staffing, hopper settings, funding and collections. A contra
 
 ### Pay
 
-![Choosing a role and pay, then hiring a manager](screenshots/42-contract.webp)
+![Hazel signs a contract and Rowan chooses a role, daily wage and commission](screenshots/42-contract.webp)
 
 | Pay setting | Choices |
 | --- | --- |
 | Daily wage in bronze | Off, 5, 10, 25, 50, 100, 250 or 500 |
 | Commission per coin order | Off, 1%, 2%, 5%, 10%, 15% or 20% |
 
-Select each control to cycle through the choices. For example, a clerk on 25 bronze a day plus 5% earns 35 bronze on the first eligible two-silver order of the day at default rates. Another identical order that day pays 10 bronze. Orders by the owner or staff don’t trigger pay.
+Select each control to cycle through the choices. For example, a manager on 25 bronze a day plus 5% earns 35 bronze on the first eligible two-silver order of the day at default rates. Another identical order that day pays 10 bronze. Orders by the owner or staff don’t trigger pay.
 
-![Clerk with a daily wage of 25 bronze and 5% commission](screenshots/10-pay.webp)
+![Manager with a daily wage of 25 bronze and 5% commission](screenshots/10-pay.webp)
 
 Before hiring, click the daily amount and percentage to change them. Both start at zero. Inexhaustible shops only support unpaid roles.
 
@@ -203,7 +226,7 @@ Owners can change the quantity. For fixed and dynamic rules, the server calculat
 
 ### Price history
 
-In **Market Manager**, select an item and choose **History**. The latest six market orders show what a customer bought or sold and the price of one bundle. For example, buying two bundles of four carrots for 40 bronze records four carrots at 20 bronze per bundle.
+In **Market Manager**, select an item and choose **History**. The latest six market orders show what a customer bought or sold and the price of one bundle. In this example, Hazel bought four individual carrots for 20 bronze. History shows the price for a single carrot, five bronze.
 
 The world keeps the 256 most recently traded item types through price resets and restarts. Eligible Easy NPC trades count too. Owner self-trades, barter and independent shops stay out of this history.
 
