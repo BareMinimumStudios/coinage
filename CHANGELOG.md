@@ -6,9 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.1.4] - 2027-01-02
+
+### Changed
+
+- The shop owner screen now shows **Coin Balance** and **Item Payments** separately. Hover over **Collect** to see where payments will go.
+
 ### Fixed
 
-- Regular shops now count Coinage coins and filled money bags received as item payments in the coin balance. Collect sends their value to the owner’s purse, including payments left in existing registers.
+- Regular shops now credit coins and filled money bags received as item payments to the shop balance. **Collect** sends their value to your purse and other payments, such as emeralds, to your inventory.
+- Existing shops count coins and filled bags left in the register when they load. Reloading the shop or pressing **Collect** again cannot credit the same payment twice. Merchandise and pawn shop purchases stay in place.
 
 ## [2.1.3] - 2026-12-29
 
@@ -161,7 +168,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Open Coinage shops through Easy NPC or apply market prices to eligible Easy NPC trades.
 - Configure the economy through Fzzy Config and customize merchant offers and loot through datapacks.
 
-[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.3...HEAD
+[Unreleased]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.4...HEAD
+[2.1.4]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.3...v2.1.4
 [2.1.3]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.2...v2.1.3
 [2.1.2]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/BareMinimumStudios/coinage/compare/v2.1.0...v2.1.1
