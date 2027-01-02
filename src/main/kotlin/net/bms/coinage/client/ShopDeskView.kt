@@ -142,7 +142,12 @@ internal fun ShopDesk.draw(
         }
         stock && panel.owner -> {
             val coins = priceCoins(balance)
-            val caption = label("balance_short").string
+            val caption = label(if (pawn) "balance_short" else "coin_balance").string
+            if (!pawn) {
+                val status = label(if (hasPayments) "item_payments" else "no_item_payments")
+                graphics.write(font, ShopTheme.fit(font, status.string, 94), left + 9, top + 113,
+                    if (hasPayments) GOLD else MUTED)
+            }
             val amountWidth = font.width(coins)
             val space = if (pawn) 99 else 158
             val margin = font.width(caption) + 6

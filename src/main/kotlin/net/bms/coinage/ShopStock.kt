@@ -53,7 +53,7 @@ internal fun ShopEntity.collectRegister(player: ServerPlayer): Boolean {
     var collected = false
     for (slot in 0 until till.containerSize) {
         val stack = till.getItem(slot)
-        if (stack.isEmpty) continue
+        if (stack.isEmpty || !shopBlock.pawn && ShopReceipts.value(stack) != 0L) continue
         val before = stack.count
         InventoryTransactions.insert(inventory, stack, 36)
         if (before != stack.count) collected = true
@@ -62,6 +62,10 @@ internal fun ShopEntity.collectRegister(player: ServerPlayer): Boolean {
         till.commit()
         inventory.commit()
     }
-    if (!register.isEmpty) player.sendSystemMessage(Component.translatable("gui.coinage.register_space"))
+    if (!register.isEmpty) {
+        val key = if (!shopBlock.pawn && register.items.any { ShopReceipts.value(it) != 0L })
+            "gui.coinage.register_coins_waiting" else "gui.coinage.register_space"
+        player.sendSystemMessage(Component.translatable(key))
+    }
     return collected
 }

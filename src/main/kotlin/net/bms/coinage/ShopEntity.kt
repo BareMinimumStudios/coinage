@@ -107,7 +107,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
             stockAlert = ShopAlert.NONE
             fullRegister = false
             for (offer in orderedOffers()) {
-                if (shopBlock.pawn || offer.barter && !shopBlock.unlimited) {
+                if (shopBlock.pawn || offer.barter && !shopBlock.unlimited && ShopReceipts.value(offer.payment) == 0L) {
                     val incoming = if (shopBlock.pawn) offer.stack else offer.payment
                     if (ShopTrade.registerBatches(register, incoming) == 0) {
                         fullRegister = true
@@ -300,8 +300,13 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         if ((shopBlock.pawn && !fundsOnly) || storedCoins == 0L) return collected
         val ledger = PurseLedger.get(player.server)
         val balance = ledger.balance(player.uuid)
-        if (balance > Long.MAX_VALUE - storedCoins) return collected
+        if (balance > Long.MAX_VALUE - storedCoins) {
+            player.sendSystemMessage(Component.translatable("gui.coinage.trade_purse_full"))
+            return collected
+        }
         ledger.setBalance(player.uuid, balance + takeCoins())
+        // Another stack may now fit if the previous balance was near the limit.
+        storedCoins = ShopReceipts.deposit(register, storedCoins, shopBlock.pawn)
         setChanged()
         return true
     }
@@ -391,6 +396,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         val plan = result as ShopTrade.Plan
         if (!plan.commit()) return ShopTrade.Failure.OFFER_CHANGED
         ledger.setBalance(player.uuid, plan.balance)
+        val receipt = plan.storedCoins - storedCoins
         storedCoins = plan.storedCoins
         val units = offer.stack.count * batches
         val paid = if (offer.barter || shopBlock.unlimited || owner == player.uuid) 0L else
@@ -402,7 +408,9 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
                 }
             }
         storedCoins -= paid
-        activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units, total, paid, offer.payment.copy()))
+        val payment = if (receipt > 0) ItemStack.EMPTY else offer.payment.copy()
+        activity.addFirst(ShopActivity(player.name.string, offer.stack.copyWithCount(1), units,
+            if (receipt > 0) receipt else total, paid, payment))
         if (activity.size > ShopActivity.LIMIT) activity.removeLast()
         setChanged()
         if (market != null && owner != player.uuid) {
@@ -505,6 +513,7 @@ class ShopEntity(pos: BlockPos, state: BlockState) : BlockEntity(CoinageBlocks.s
         val destination = if (shopBlock.pawn && !tag.contains("register")) register else stock
         if (destination === register) stock.clearContent()
         for (slot in list.indices) destination.setItem(slot, list[slot])
+        storedCoins = ShopReceipts.deposit(register, storedCoins, shopBlock.pawn)
     }
 
     companion object {

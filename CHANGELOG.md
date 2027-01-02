@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Regular shops now count Coinage coins and filled money bags received as item payments in the coin balance. Collect sends their value to the owner’s purse, including payments left in existing registers.
+
 ## [2.1.3] - 2026-12-29
 
 ### Added

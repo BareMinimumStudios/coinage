@@ -65,6 +65,45 @@ class ShopTradeTest {
     }
 
     @Test
+    fun `existing payments credit once and leave merchandise and pawn purchases alone`() {
+        val till = SimpleContainer(3)
+        till.setItem(0, ItemStack(Items.PAPER, 20))
+        till.setItem(1, ItemStack(Items.GOLDEN_APPLE))
+        till.setItem(2, ItemStack(Items.EMERALD, 6))
+        // The unit test registry contains vanilla items only. Model two currency values and a barter item.
+        fun value(stack: ItemStack) = when (stack.item) {
+            Items.PAPER -> 100L * stack.count
+            Items.GOLDEN_APPLE -> 405L
+            else -> 0L
+        }
+        assertEquals(43L, ShopReceipts.deposit(till, 43, true, ::value))
+        val balance = ShopReceipts.deposit(till, 43, false, ::value)
+        assertEquals(2448L, balance)
+        assertTrue(till.getItem(0).isEmpty)
+        assertTrue(till.getItem(1).isEmpty)
+        assertEquals(6, till.countItem(Items.EMERALD))
+        assertEquals(balance, ShopReceipts.deposit(till, balance, false, ::value))
+    }
+
+    @Test
+    fun `a register that cannot release a payment or fit its value keeps the payment`() {
+        val till = object : SimpleContainer(1) {
+            var locked = true
+            override fun removeItemNoUpdate(slot: Int): ItemStack =
+                if (locked) getItem(slot).copy() else super.removeItemNoUpdate(slot)
+        }
+        till.setItem(0, ItemStack(Items.PAPER))
+        assertEquals(5L, ShopReceipts.deposit(till, 5, false) { 10L })
+        till.locked = false
+        assertEquals(5L, ShopReceipts.deposit(till, 5, false) { Long.MAX_VALUE })
+        assertEquals(5L, ShopReceipts.deposit(till, 5, false) { null })
+        assertEquals(1, till.countItem(Items.PAPER))
+        assertEquals(Long.MAX_VALUE, ShopReceipts.deposit(till, 0, false) { Long.MAX_VALUE })
+        assertTrue(till.isEmpty)
+        assertEquals(0L, ShopReceipts.deposit(till, 0, false) { Long.MAX_VALUE })
+    }
+
+    @Test
     fun barterMovesExactItemsToTheRegisterWithoutTouchingCoins() {
         val player = SimpleContainer(36)
         val stock = SimpleContainer(27)

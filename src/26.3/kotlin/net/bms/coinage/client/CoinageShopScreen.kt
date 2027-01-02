@@ -306,9 +306,9 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
         fundPurse.visible = fundCoins.visible
         refund.visible = fundCoins.visible
         if (ownerView) {
-            collect.setX(leftPos + if (pawn) 113 else 50)
+            collect.setX(leftPos + if (pawn) 113 else 108)
             collect.setY(topPos + if (pawn) 93 else 110)
-            collect.width = if (pawn) 55 else 76
+            collect.width = if (pawn) 55 else 60
             collect.setHeight(14)
             val data = menu.slots[53].item
             val hoppersOn = ShopEditorData.isAutomationEnabled(data)
@@ -322,7 +322,8 @@ internal class CoinageShopScreen(menu: ShopClientMenu, inventory: Inventory, tit
             collect.message = Component.translatable(if (pawn) "gui.coinage.take_goods" else "gui.coinage.owner_collect")
             collect.setTooltip(ShopTips.hint(collect.message, if (pawn) Component.translatable(
                 if (collect.active) "gui.coinage.take_goods_hint" else "gui.coinage.no_purchases")
-                else if (ShopEditorData.hasPayments(data)) Component.translatable("gui.coinage.collect_register")
+                else if (ShopEditorData.hasPayments(data)) Component.translatable(
+                    if (coins > 0L) "gui.coinage.collect_register" else "gui.coinage.collect_items")
                 else if (collect.active) CurrencyTooltip.inline(coins, ClientPurseState.rates, ChatFormatting.GREEN)
                 else Component.translatable("gui.coinage.owner_nothing_to_collect")))
             help.message = Component.literal(if (ownerHelp) "<" else "?")

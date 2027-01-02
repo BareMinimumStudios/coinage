@@ -42,6 +42,7 @@ internal class ShopDesk(
         private set
     val pending get() = panel.pending && !panel.owner
     val canRead get() = panel.owner || panel.role != ShopRole.CLERK
+    val hasPayments get() = ShopEditorData.hasPayments(menu.slots[53].item)
     val balance get() = ShopEditorData.storedCoins(menu.slots[53].item)
     val stock get() = tab == ShopTab.STOCK
     val settings get() = tab == ShopTab.SETTINGS

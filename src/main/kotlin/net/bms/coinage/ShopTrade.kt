@@ -67,9 +67,12 @@ internal object ShopTrade {
             inventory === stock || inventory === till || stock === till) return Rejected(Failure.OFFER_CHANGED)
         if (offer.barter) {
             if (unitPrice != offer.payment.count.toLong() || price > Int.MAX_VALUE) return Rejected(Failure.OFFER_CHANGED)
+            val credit = if (pawn) 0L else ShopReceipts.value(offer.payment)
+                ?: return Rejected(Failure.SHOP_BALANCE)
+            if (credit > (Long.MAX_VALUE - storedCoins) / batches) return Rejected(Failure.SHOP_BALANCE)
             val player = Staged(inventory)
             val merchandise = Staged(stock)
-            val register = till?.let(::Staged)
+            val register = if (credit > 0) null else till?.let(::Staged)
             val goods = offer.stack.copyWithCount(offer.stack.count * batches)
             val payment = offer.payment.copyWithCount(price.toInt())
             val incoming = if (pawn) goods else payment
@@ -77,10 +80,10 @@ internal object ShopTrade {
             if (!InventoryTransactions.removeMatching(player, incoming, minOf(36, player.containerSize)))
                 return Rejected(if (pawn) Failure.PLAYER_ITEMS else Failure.PAYMENT_MISSING)
             if (!unlimited && !InventoryTransactions.removeMatching(merchandise, outgoing)) return Rejected(Failure.SOLD_OUT)
-            if ((pawn || !unlimited) && (register == null || !InventoryTransactions.insert(register, incoming)))
+            if (credit == 0L && (pawn || !unlimited) && (register == null || !InventoryTransactions.insert(register, incoming)))
                 return Rejected(Failure.REGISTER_FULL)
             if (!InventoryTransactions.insert(player, outgoing, minOf(36, player.containerSize))) return Rejected(Failure.PLAYER_SPACE)
-            return Plan(player, merchandise, balance, storedCoins, register)
+            return Plan(player, merchandise, balance, storedCoins + credit * batches, register)
         }
         if (pawn && !unlimited && storedCoins < price) return Rejected(Failure.SHOP_FUNDS)
         if (pawn && balance > Long.MAX_VALUE - price) return Rejected(Failure.PURSE_FULL)
@@ -103,8 +106,14 @@ internal object ShopTrade {
     }
 
     fun availableUnits(stock: Container, coins: Long, offer: ShopOffer, price: Long, pawn: Boolean, unlimited: Boolean, till: Container? = null): Int {
-        if (unlimited && !pawn) return UNLIMITED
         if (price <= 0 || offer.stack.isEmpty) return 0
+        val credit = when {
+            pawn -> 0L
+            offer.barter -> ShopReceipts.value(offer.payment) ?: return 0
+            else -> price
+        }
+        val room = if (credit > 0) (Long.MAX_VALUE - coins) / credit else Long.MAX_VALUE
+        if (unlimited && !pawn) return if (room > 0) UNLIMITED else 0
         val batches = when {
             unlimited -> Long.MAX_VALUE
             pawn && !offer.barter -> coins / price
@@ -117,9 +126,7 @@ internal object ShopTrade {
                 (supply / outgoing.count).toLong()
             }
         }
-        if (!pawn && !offer.barter) {
-            return minOf(batches, (Long.MAX_VALUE - coins) / price).toInt() * offer.stack.count
-        }
+        if (credit > 0) return minOf(batches, room).toInt() * offer.stack.count
         val incoming = if (pawn) offer.stack else offer.payment
         if (till == null) return 0
         return minOf(batches, registerBatches(till, incoming).toLong()).toInt() * offer.stack.count

@@ -93,7 +93,9 @@ Hover over **?** for a quick explanation. Click it to keep the instructions open
 
 ![Regular shop stock and collection](screenshots/23-shop-merchandise.webp)
 
-**Regular shops** sell from **Merchandise**. Customers pay with coins or items. **Collect** moves the coin balance to your purse and item payments from the register to your inventory. **Sales** lists recent orders.
+**Regular shops** sell from **Merchandise**. **Collect** sends your **Coin Balance** to your purse and **Item Payments** such as emeralds to your inventory. **Sales** lists recent orders.
+
+If you ask for specific Coinage coins or a filled money bag as an item payment, buyers still hand over the exact items you requested. Their value goes into the shop’s coin balance. Existing shops also count coins and filled bags still in the register when the shop loads. Coins in your merchandise stay on sale.
 
 **Pawn shops** buy from customers at a multi-offer counter. Set the goods you want under **Wanted items**. Open **Payouts** to add payment items, deposit physical coins with **Coins**, or transfer your balance with **Purse**.
 
